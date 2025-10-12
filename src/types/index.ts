@@ -8,6 +8,8 @@ export interface WordDefinition {
   example?: string;
   partOfSpeech?: string;
   translation?: string;
+  synonyms?: string[];
+  antonyms?: string[];
 }
 
 export interface WordData {

@@ -16,6 +16,8 @@ export interface WordDefinition {
   example?: string;
   partOfSpeech?: string;
   translation?: string;
+  synonyms?: string[];
+  antonyms?: string[];
 }
 
 export interface WordDetails {
@@ -404,41 +406,56 @@ async function getFallbackExamplesWithTranslation(word: string): Promise<string[
   return examplesWithTranslation;
 }
 
-// Free Dictionary API - Kelime tanımlarını al
+// Free Dictionary API - Detaylı kelime bilgileri
 export async function getWordDefinitions(word: string): Promise<WordDetails> {
   try {
-    console.log(`🔍 Dictionary API'den "${word}" kelimesi için tanımlar alınıyor...`);
+    console.log(`🔍 Free Dictionary API'den "${word}" kelimesi için detaylı bilgi alınıyor...`);
     
-    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+    const response = await fetch(`https://freedictionaryapi.com/api/v1/entries/en/${word}?translations=true&pretty=true`);
     
     if (!response.ok) {
-      throw new Error(`Dictionary API hatası: ${response.status}`);
+      if (response.status === 404) {
+        throw new Error('Kelime bulunamadı');
+      }
+      throw new Error(`Free Dictionary API hatası: ${response.status}`);
     }
     
     const data = await response.json();
-    const entry = data[0];
-    
-    console.log(`📚 Dictionary API yanıtı:`, entry);
+    console.log('📥 Free Dictionary API yanıtı:', data);
     
     const definitions: WordDefinition[] = [];
     const translations: string[] = [];
     
-    // Her anlam türü için (noun, verb, adjective, etc.)
-    if (entry.meanings) {
-      entry.meanings.forEach((meaning: any) => {
-        if (meaning.definitions) {
-          meaning.definitions.forEach((def: any) => {
-            definitions.push({
-              definition: def.definition,
-              example: def.example,
-              partOfSpeech: meaning.partOfSpeech
-            });
+    // Her entry için (farklı dil varyantları olabilir)
+    data.entries?.forEach((entry: any) => {
+      // Her anlam türü için (noun, verb, adjective, etc.)
+      entry.senses?.forEach((sense: any) => {
+        if (sense.definition) {
+          definitions.push({
+            definition: sense.definition,
+            example: sense.examples?.[0], // İlk örneği al
+            partOfSpeech: entry.partOfSpeech,
+            synonyms: sense.synonyms,
+            antonyms: sense.antonyms
           });
         }
+        
+        // Alt anlamlar varsa onları da ekle
+        sense.subsenses?.forEach((subsense: any) => {
+          if (subsense.definition) {
+            definitions.push({
+              definition: subsense.definition,
+              example: subsense.examples?.[0],
+              partOfSpeech: entry.partOfSpeech,
+              synonyms: subsense.synonyms,
+              antonyms: subsense.antonyms
+            });
+          }
+        });
       });
-    }
+    });
     
-    console.log(`📝 Bulunan tanımlar:`, definitions);
+    console.log(`📊 ${definitions.length} adet tanım bulundu`);
     
     // Her tanımı Türkçe'ye çevir
     for (const def of definitions) {
@@ -454,12 +471,12 @@ export async function getWordDefinitions(word: string): Promise<WordDetails> {
     }
     
     return {
-      word: entry.word,
+      word: data.word || word,
       definitions,
       translations
     };
   } catch (error) {
-    console.error('❌ Dictionary API hatası:', error);
+    console.error('❌ Free Dictionary API hatası:', error);
     throw error;
   }
 }

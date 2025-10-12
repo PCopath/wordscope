@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import UploadBook from '@/components/UploadBook';
 import WordSearch from '@/components/WordSearch';
 import WordResults from '@/components/WordResults';
-import { BookData, SearchResult } from '@/types';
+import { BookData, SearchResult, WordDefinition } from '@/types';
 import { findSentencesWithWord, translateToTurkish, getExampleSentences } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
 import { getWordDefinitions } from '@/lib/api';
@@ -71,6 +71,22 @@ export default function Home() {
         translation = await translateToTurkish(word);
       }
       
+      // Get detailed word definitions from Free Dictionary API
+      let wordDefinitions: WordDefinition[] = [];
+      try {
+        console.log(`🔍 "${word}" kelimesi için detaylı tanımlar alınıyor...`);
+        const wordDetails = await getWordDefinitions(word);
+        wordDefinitions = wordDetails.definitions.map((def, index) => ({
+          ...def,
+          translation: wordDetails.translations[index]
+        }));
+        console.log(`✅ ${wordDefinitions.length} adet tanım alındı`);
+      } catch (error) {
+        console.error('❌ Kelime tanımları alınamadı:', error);
+        // Hata durumunda boş array kullan
+        wordDefinitions = [];
+      }
+      
       // Translate book sentences to Turkish (only current page)
       const startIndex = (currentPage - 1) * sentencesPerPage;
       const endIndex = startIndex + sentencesPerPage;
@@ -97,21 +113,6 @@ export default function Home() {
         }
       }
       
-      // Get detailed word definitions from Dictionary API
-      let wordDefinitions: any[] = [];
-      try {
-        console.log(`🔍 "${word}" kelimesi için detaylı tanımlar alınıyor...`);
-        const wordDetails = await getWordDefinitions(word);
-        wordDefinitions = wordDetails.definitions.map((def, index) => ({
-          ...def,
-          translation: wordDetails.translations[index]
-        }));
-        console.log(`✅ ${wordDefinitions.length} tanım bulundu:`, wordDefinitions);
-      } catch (error) {
-        console.error('❌ Kelime tanımları alınamadı:', error);
-        // Dictionary API başarısız olursa devam et, sadece tanımlar olmayacak
-      }
-
       // Try to get example sentences from API or mock data
       let exampleSentences: string[];
       if (mockExamples[wordLower]) {
