@@ -1,0 +1,44 @@
+[
+  {
+    "word": "obscure",
+    "translation": "belirsiz, anlaşılmaz",
+    "sentences": [
+      "The meaning was obscure to most readers.",
+      "His intentions were obscure at first.",
+      "The path through the forest was obscure and difficult to follow."
+    ],
+    "examples": [
+      "An obscure artist became famous overnight.",
+      "The origins of this tradition are obscure.",
+      "She spoke in obscure terms that no one understood."
+    ]
+  },
+  {
+    "word": "magnificent",
+    "translation": "muhteşem, görkemli",
+    "sentences": [
+      "The view from the mountain was magnificent.",
+      "She wore a magnificent dress to the ball.",
+      "The palace had magnificent architecture."
+    ],
+    "examples": [
+      "The sunset over the ocean was magnificent.",
+      "He gave a magnificent performance on stage.",
+      "The garden was filled with magnificent flowers."
+    ]
+  },
+  {
+    "word": "enormous",
+    "translation": "muazzam, çok büyük",
+    "sentences": [
+      "The elephant was enormous compared to other animals.",
+      "She felt enormous pressure to succeed.",
+      "The building had an enormous impact on the city."
+    ],
+    "examples": [
+      "The enormous tree provided shade for the entire park.",
+      "He made an enormous effort to help his friend.",
+      "The project required an enormous amount of resources."
+    ]
+  }
+]

@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📘 WordScope
 
-## Getting Started
+İngilizce kitaplarınız için akıllı okuma yardımcısı. PDF formatındaki İngilizce kitapları yükleyin, kelime arayın ve Türkçe çevirilerini görün.
 
-First, run the development server:
+## ✨ Özellikler
 
+- **PDF Yükleme**: İngilizce kitapları PDF formatında yükleyin
+- **Kelime Arama**: Kitapta geçen kelimeleri arayın
+- **Cümle Bulma**: Kelimenin geçtiği tüm cümleleri görün
+- **Türkçe Çeviri**: Kelimelerin Türkçe anlamlarını öğrenin
+- **Örnek Cümleler**: Ek örnek cümleler ile kelimeyi pekiştirin
+- **Yerel Depolama**: Yüklenen kitaplar ve arama sonuçları tarayıcıda saklanır
+
+## 🚀 Kurulum
+
+1. Projeyi klonlayın:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repository-url>
+cd wordscope
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Bağımlılıkları yükleyin:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Geliştirme sunucusunu başlatın:
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Tarayıcınızda `http://localhost:3000` adresini açın.
 
-## Learn More
+## 🛠️ Teknolojiler
 
-To learn more about Next.js, take a look at the following resources:
+- **Next.js 14** - React framework
+- **TypeScript** - Tip güvenliği
+- **TailwindCSS** - Styling
+- **pdfjs-dist** - PDF metin çıkarma
+- **localStorage** - Yerel veri depolama
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📁 Proje Yapısı
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/                 # Next.js App Router
+│   ├── layout.tsx      # Ana layout
+│   └── page.tsx        # Ana sayfa
+├── components/         # React bileşenleri
+│   ├── UploadBook.tsx  # PDF yükleme bileşeni
+│   ├── WordSearch.tsx  # Kelime arama bileşeni
+│   └── WordResults.tsx # Sonuç gösterme bileşeni
+├── lib/               # Yardımcı fonksiyonlar
+│   ├── db.ts          # Veritabanı işlemleri
+│   └── pdf.ts         # PDF işleme
+├── types/             # TypeScript tip tanımları
+│   └── index.ts       # Ana tip tanımları
+└── data/              # Veri dosyaları
+    ├── words.json     # Kelime veritabanı
+    └── examples.json  # Örnek cümleler
+```
 
-## Deploy on Vercel
+## 🎯 Kullanım
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Kitap Yükleme**: Ana sayfada PDF dosyanızı seçin ve yükleyin
+2. **Kelime Arama**: Yüklenen kitapta aramak istediğiniz kelimeyi yazın
+3. **Sonuçları İnceleme**: 
+   - Kelimenin Türkçe çevirisini görün
+   - Kitapta geçen cümleleri inceleyin
+   - Ek örnek cümlelerle kelimeyi pekiştirin
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🔧 Geliştirme
+
+### Yeni Özellik Ekleme
+
+1. Gerekli tipleri `src/types/index.ts` dosyasına ekleyin
+2. Bileşenleri `src/components/` klasörüne ekleyin
+3. Yardımcı fonksiyonları `src/lib/` klasörüne ekleyin
+
+### Çeviri API'si Entegrasyonu
+
+Şu anda çeviriler için dummy fonksiyon kullanılıyor. Gerçek bir çeviri API'si entegre etmek için:
+
+1. `src/lib/pdf.ts` dosyasındaki `translateToTurkish` fonksiyonunu güncelleyin
+2. API anahtarınızı environment variable olarak ekleyin
+3. Hata yönetimi ekleyin
+
+## 📝 Lisans
+
+Bu proje MIT lisansı altında lisanslanmıştır.
+
+## 🤝 Katkıda Bulunma
+
+1. Fork yapın
+2. Feature branch oluşturun (`git checkout -b feature/amazing-feature`)
+3. Commit yapın (`git commit -m 'Add amazing feature'`)
+4. Push yapın (`git push origin feature/amazing-feature`)
+5. Pull Request oluşturun
+
+## 📞 İletişim
+
+Sorularınız için issue açabilir veya iletişime geçebilirsiniz.

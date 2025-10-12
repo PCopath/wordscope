@@ -1,0 +1,96 @@
+'use client';
+
+import { useState } from 'react';
+import { UploadBookProps, BookData } from '@/types';
+import { extractTextFromPDF } from '@/lib/pdf';
+import { clientStorage } from '@/lib/db';
+
+export default function UploadBook({ onBookUploaded }: UploadBookProps) {
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadedBook, setUploadedBook] = useState<BookData | null>(null);
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.type !== 'application/pdf') {
+      setUploadError('Lütfen sadece PDF dosyası yükleyin.');
+      return;
+    }
+
+    setIsUploading(true);
+    setUploadError(null);
+
+    try {
+      const text = await extractTextFromPDF(file);
+      const bookData: BookData = {
+        title: file.name.replace('.pdf', ''),
+        text: text,
+        uploadedAt: new Date().toISOString()
+      };
+
+      // Save to localStorage
+      clientStorage.saveBook(bookData);
+      
+      setUploadedBook(bookData);
+      onBookUploaded(bookData);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Dosya yüklenirken hata oluştu.');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 className="text-xl font-semibold text-gray-800 mb-4">📚 Kitap Yükle</h2>
+      
+      {uploadedBook ? (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <div className="flex items-center">
+            <div className="text-green-600 mr-3">✅</div>
+            <div>
+              <p className="text-green-800 font-medium">{uploadedBook.title}</p>
+              <p className="text-green-600 text-sm">
+                Yüklendi: {new Date(uploadedBook.uploadedAt).toLocaleDateString('tr-TR')}
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-gray-400 transition-colors">
+          <input
+            type="file"
+            accept=".pdf"
+            onChange={handleFileUpload}
+            disabled={isUploading}
+            className="hidden"
+            id="pdf-upload"
+          />
+          <label
+            htmlFor="pdf-upload"
+            className="cursor-pointer flex flex-col items-center"
+          >
+            <div className="text-4xl mb-4">📄</div>
+            <p className="text-lg font-medium text-gray-700 mb-2">
+              {isUploading ? 'PDF işleniyor...' : 'PDF dosyası seçin'}
+            </p>
+            <p className="text-sm text-gray-500">
+              İngilizce kitabınızı yükleyin ve kelime aramaya başlayın
+            </p>
+          </label>
+        </div>
+      )}
+
+      {uploadError && (
+        <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex items-center">
+            <div className="text-red-600 mr-3">❌</div>
+            <p className="text-red-800">{uploadError}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

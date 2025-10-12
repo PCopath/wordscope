@@ -1,0 +1,182 @@
+import { WordData, SentenceWithPage } from '@/types';
+
+// Server-side functions (will be moved to API routes later)
+export async function getWordData(word: string): Promise<WordData | null> {
+  // For now, return null - we'll implement this with API routes
+  return null;
+}
+
+export async function saveWordData(wordData: WordData): Promise<void> {
+  // For now, do nothing - we'll implement this with API routes
+  console.log('Saving word data:', wordData);
+}
+
+export async function getAllWords(): Promise<WordData[]> {
+  // For now, return empty array - we'll implement this with API routes
+  return [];
+}
+
+// Client-side functions for localStorage
+export const clientStorage = {
+  saveBook: (bookData: any) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('wordscope_book', JSON.stringify(bookData));
+    }
+  },
+  
+  getBook: () => {
+    if (typeof window !== 'undefined') {
+      const book = localStorage.getItem('wordscope_book');
+      return book ? JSON.parse(book) : null;
+    }
+    return null;
+  },
+  
+  saveSearchResult: (word: string, result: any) => {
+    if (typeof window !== 'undefined') {
+      const key = `wordscope_search_${word.toLowerCase()}`;
+      localStorage.setItem(key, JSON.stringify(result));
+    }
+  },
+  
+  getSearchResult: (word: string) => {
+    if (typeof window !== 'undefined') {
+      const key = `wordscope_search_${word.toLowerCase()}`;
+      const result = localStorage.getItem(key);
+      return result ? JSON.parse(result) : null;
+    }
+    return null;
+  },
+  
+  clearAllCache: () => {
+    if (typeof window !== 'undefined') {
+      // Tüm wordscope cache'ini temizle
+      const keys = Object.keys(localStorage);
+      keys.forEach(key => {
+        if (key.startsWith('wordscope_')) {
+          localStorage.removeItem(key);
+        }
+      });
+      console.log('🗑️ Tüm WordScope cache temizlendi');
+    }
+  },
+  
+  clearWordCache: (word: string) => {
+    if (typeof window !== 'undefined') {
+      const key = `wordscope_search_${word.toLowerCase()}`;
+      localStorage.removeItem(key);
+      console.log(`🗑️ "${word}" kelimesi cache'den silindi`);
+    }
+  },
+  
+  getCacheInfo: () => {
+    if (typeof window !== 'undefined') {
+      const keys = Object.keys(localStorage);
+      const wordscopeKeys = keys.filter(key => key.startsWith('wordscope_search_'));
+      return {
+        totalCachedWords: wordscopeKeys.length,
+        cachedWords: wordscopeKeys.map(key => key.replace('wordscope_search_', ''))
+      };
+    }
+    return { totalCachedWords: 0, cachedWords: [] };
+  }
+};
+
+// Mock data for examples
+export const mockWordData: { [key: string]: WordData } = {
+  'obscure': {
+    word: 'obscure',
+    translation: 'belirsiz, anlaşılmaz',
+    sentences: [
+      { sentence: 'The meaning was obscure to most readers.', pageNumber: 1 },
+      { sentence: 'His intentions were obscure at first.', pageNumber: 2 },
+      { sentence: 'The path through the forest was obscure and difficult to follow.', pageNumber: 3 }
+    ],
+    examples: [
+      'An obscure artist became famous overnight.',
+      'The origins of this tradition are obscure.',
+      'She spoke in obscure terms that no one understood.'
+    ]
+  },
+  'magnificent': {
+    word: 'magnificent',
+    translation: 'muhteşem, görkemli',
+    sentences: [
+      { sentence: 'The view from the mountain was magnificent.', pageNumber: 1 },
+      { sentence: 'She wore a magnificent dress to the ball.', pageNumber: 2 },
+      { sentence: 'The palace had magnificent architecture.', pageNumber: 3 }
+    ],
+    examples: [
+      'The sunset over the ocean was magnificent.',
+      'He gave a magnificent performance on stage.',
+      'The garden was filled with magnificent flowers.'
+    ]
+  },
+  'enormous': {
+    word: 'enormous',
+    translation: 'muazzam, çok büyük',
+    sentences: [
+      { sentence: 'The elephant was enormous compared to other animals.', pageNumber: 1 },
+      { sentence: 'She felt enormous pressure to succeed.', pageNumber: 2 },
+      { sentence: 'The building had an enormous impact on the city.', pageNumber: 3 }
+    ],
+    examples: [
+      'The enormous tree provided shade for the entire park.',
+      'He made an enormous effort to help his friend.',
+      'The project required an enormous amount of resources.'
+    ]
+  }
+};
+
+export const mockExamples: { [key: string]: string[] } = {
+  'obscure': [
+    'The ancient manuscript contained obscure symbols.',
+    'His explanation was deliberately obscure.',
+    'The law was written in obscure language.'
+  ],
+  'magnificent': [
+    'The cathedral\'s stained glass windows were magnificent.',
+    'She had a magnificent voice that filled the concert hall.',
+    'The mountain range created a magnificent backdrop.'
+  ],
+  'enormous': [
+    'The enormous whale breached the surface of the water.',
+    'She inherited an enormous fortune from her grandfather.',
+    'The enormous crowd gathered in the square.'
+  ],
+  'beautiful': [
+    'The sunset painted the sky in beautiful colors.',
+    'She had beautiful handwriting that was easy to read.',
+    'The garden was filled with beautiful roses.'
+  ],
+  'wonderful': [
+    'It was a wonderful day for a picnic in the park.',
+    'She had a wonderful sense of humor.',
+    'The concert was absolutely wonderful.'
+  ],
+  'amazing': [
+    'The magician performed amazing tricks that amazed the audience.',
+    'She had an amazing ability to learn languages quickly.',
+    'The view from the top of the mountain was amazing.'
+  ],
+  'incredible': [
+    'The athlete\'s performance was incredible.',
+    'She told an incredible story about her adventures.',
+    'The technology has made incredible advances.'
+  ],
+  'fantastic': [
+    'The party was fantastic with great music and food.',
+    'He had a fantastic idea for the new project.',
+    'The weather was fantastic for our vacation.'
+  ],
+  'brilliant': [
+    'The scientist had a brilliant mind.',
+    'The diamond sparkled with brilliant light.',
+    'She gave a brilliant presentation to the board.'
+  ],
+  'excellent': [
+    'The restaurant served excellent food.',
+    'He received excellent grades in all his classes.',
+    'The team did an excellent job on the project.'
+  ]
+};

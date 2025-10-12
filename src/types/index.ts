@@ -1,0 +1,50 @@
+export interface SentenceWithPage {
+  sentence: string;
+  pageNumber: number;
+}
+
+export interface WordDefinition {
+  definition: string;
+  example?: string;
+  partOfSpeech?: string;
+  translation?: string;
+}
+
+export interface WordData {
+  word: string;
+  translation: string;
+  sentences: SentenceWithPage[];
+  examples: string[];
+}
+
+export interface SearchResult {
+  word: string;
+  translation: string;
+  definitions: WordDefinition[];
+  bookSentences: SentenceWithPage[];
+  exampleSentences: string[];
+  wordCount: number;
+  currentPage: number;
+  totalPages: number;
+  sentencesPerPage: number;
+}
+
+export interface BookData {
+  title: string;
+  text: string;
+  uploadedAt: string;
+}
+
+export interface UploadBookProps {
+  onBookUploaded: (bookData: BookData) => void;
+}
+
+export interface WordSearchProps {
+  onSearch: (word: string) => void;
+  isLoading?: boolean;
+}
+
+export interface WordResultsProps {
+  result: SearchResult | null;
+  isLoading?: boolean;
+}
