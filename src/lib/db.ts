@@ -1,7 +1,12 @@
-import { WordData, SentenceWithPage } from '@/types';
+import { WordData, BookData, SearchResult } from '@/types';
+
+interface CacheInfo {
+  totalCachedWords: number;
+  cachedWords: string[];
+}
 
 // Server-side functions (will be moved to API routes later)
-export async function getWordData(word: string): Promise<WordData | null> {
+export async function getWordData(_word: string): Promise<WordData | null> {
   // For now, return null - we'll implement this with API routes
   return null;
 }
@@ -18,13 +23,13 @@ export async function getAllWords(): Promise<WordData[]> {
 
 // Client-side functions for localStorage
 export const clientStorage = {
-  saveBook: (bookData: any) => {
+  saveBook: (bookData: BookData) => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('wordscope_book', JSON.stringify(bookData));
     }
   },
   
-  getBook: () => {
+  getBook: (): BookData | null => {
     if (typeof window !== 'undefined') {
       const book = localStorage.getItem('wordscope_book');
       return book ? JSON.parse(book) : null;
@@ -32,14 +37,14 @@ export const clientStorage = {
     return null;
   },
   
-  saveSearchResult: (word: string, result: any) => {
+  saveSearchResult: (word: string, result: SearchResult) => {
     if (typeof window !== 'undefined') {
       const key = `wordscope_search_${word.toLowerCase()}`;
       localStorage.setItem(key, JSON.stringify(result));
     }
   },
   
-  getSearchResult: (word: string) => {
+  getSearchResult: (word: string): SearchResult | null => {
     if (typeof window !== 'undefined') {
       const key = `wordscope_search_${word.toLowerCase()}`;
       const result = localStorage.getItem(key);
@@ -69,7 +74,7 @@ export const clientStorage = {
     }
   },
   
-  getCacheInfo: () => {
+  getCacheInfo: (): CacheInfo => {
     if (typeof window !== 'undefined') {
       const keys = Object.keys(localStorage);
       const wordscopeKeys = keys.filter(key => key.startsWith('wordscope_search_'));

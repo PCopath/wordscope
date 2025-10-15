@@ -1,0 +1,244 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+Title: Mobile‑First Design & Implementation Rule
+
+Applies to: All UI/UX, components, pages, layouts, images, interactions, and performance work
+
+Objective: Enforce a consistent, accessible, and fast mobile‑first experience across Real Estate Lisbon. All screens must be designed and implemented for small viewports first, then progressively enhanced for larger breakpoints.
+
+Foundational Principles
+
+- Mobile‑first baseline: Design for 360–428 px width first; scale up with responsive enhancements.
+- Progressive enhancement: Core content and actions must work without relying on large‑screen features.
+- Accessibility by default: WCAG 2.2 AA, keyboard/touch parity, readable typography, color contrast ≥ 4.5:1 for body text.
+- Performance first: Optimize for Core Web Vitals on 4G and mid‑tier devices; minimize JS/CSS and avoid layout shifts.
+- Consistency: Use shared primitives and tokens; prefer existing components before creating new ones.
+
+Layout & Spacing
+
+- Container strategy: Use a single column layout by default; introduce multi‑column only at ≥ md.
+- Safe areas: Respect notch/home‑indicator using env(safe-area-inset-*) padding on sticky/fixed bars.
+- Spacing scale: Use the project’s Tailwind spacing scale; never use arbitrary pixel values unless justified.
+- Section rhythm: Provide vertical spacing consistency (e.g., pt-6 pb-8 on mobile, scale up at md/lg).
+- Cards/Lists: Prefer stacked lists on mobile; switch to grid at ≥ md with gap utilities.
+
+Typography & Readability
+
+- Base size: Minimum 16px body text on mobile; avoid shrinking below 15px.
+- Line length: Target 45–75 characters per line for text blocks; constrain width with max-w utilities.
+- Heading scale: Define h1–h6 responsive sizes using Tailwind; avoid oversized mobile headings that cause wrapping.
+- Truncation: Use line-clamp for multi-line truncation; never hide essential information.
+
+Navigation & CTAs
+
+- Primary action visibility: Ensure the main CTA is visible without excessive scrolling on mobile.
+- Touch targets: Minimum 44×44 px interactive targets; maintain 8–12 px separation between controls.
+- Sticky affordances: Use sticky headers/footers sparingly; avoid obscuring content; account for safe areas.
+- Menus: Mobile nav uses a simple sheet/drawer; avoid nested deep menus—prefer in‑page anchors.
+
+Images, Media & Icons
+
+- Next/Image: Always use responsive layout with defined width/height or fill + sizes to eliminate CLS.
+- Source sets: Provide sizes for common breakpoints; never deliver desktop assets to mobile widths.
+- Format: Prefer WebP/AVIF with fallbacks. Compress aggressively for mobile.
+- Lazy loading: Lazy‑load below‑the‑fold media; preload only critical, above‑the‑fold images on pages that use them. Do not preload globally.
+- Icons: Use SVG; avoid heavy icon fonts. Inline critical icons to minimize network overhead.
+
+Interaction & Motion
+
+- Gesture safety: Do not rely solely on swipe/drag; provide visible controls.
+- Motion preferences: Respect prefers-reduced-motion; provide non‑animated fallbacks.
+- Feedback: Provide immediate, lightweight feedback on tap (active states, skeletons, spinners) without layout jump.
+
+Forms & Inputs
+
+- Input sizes: Use mobile‑friendly controls with adequate height (min 44 px).
+- Keyboard types: Set inputmode/type for numeric, email, tel, etc.
+- Labels & help: Persistent labels (not placeholders alone). Provide concise help/error messages.
+- Validation: Validate on blur/submit; avoid aggressive inline validation while typing on mobile.
+
+Performance & Core Web Vitals
+
+- Critical CSS: Keep above‑the‑fold styles lightweight. Avoid large global CSS.
+- JS discipline: Avoid client components unless necessary. Prefer server components and streaming where viable.
+- Bundle size: Code‑split routes and heavy components. Tree‑shake icon/libs. Avoid large moment‑like libs.
+- Fonts: Use system fonts or self‑hosted with display=swap; limit variants. Preload only used subsets per page.
+- Avoid global preloads for page‑specific assets. Preload only where the asset is used above the fold.
+- Network: Cache GET requests; reuse data across components; debounce high‑frequency actions.
+
+Accessibility
+
+- Semantics: Use correct HTML landmarks/roles; ensure headings are hierarchical (single h1 per page).
+- Focus states: Visible, high‑contrast focus outlines; trap focus in modals/drawers.
+- Contrast: Maintain AA contrast for text/icons; test in light and dark modes if applicable.
+- Language: Provide lang attributes; localize aria‑labels and alt text when needed.
+
+Tailwind & Breakpoint Conventions
+
+- Build mobile baseline classes first, then apply md:, lg:, xl: modifiers to enhance.
+- Breakpoints: sm≈640, md≈768, lg≈1024, xl≈1280 (use project defaults). Avoid adding custom breakpoints unless justified.
+- Utilities: Prefer composable utilities over custom CSS. Use @layer and theme extensions sparingly.
+
+Component Standards
+
+- Reuse over reinvent: Extend existing primitives; only create new components when requirements diverge.
+- Props: Keep prop surfaces minimal; avoid passing unstable object/array props that cause re‑renders.
+- Loading states: Use skeletons for lists/cards; reserve spinners for short operations.
+- Images in cards: Constrain aspect ratios; prevent layout shifts with fixed containers.
+
+Testing & QA
+
+- Device matrix: Test on iPhone 12/13/14, Pixel 6/7 widths, and small Androids (~360 px).
+- Network: Test on 4G throttling; ensure acceptable TTI/TBT.
+- Interaction: Verify tap targets, keyboard navigation, and screen reader flows.
+- Visual: Check for overflow/scroll traps; verify safe‑area adherence on notch devices.
+
+Do & Don’t (Quick Reference)
+
+- Do: Design single‑column first; scale up with md/lg.
+- Do: Define sizes for images to avoid CLS; lazy‑load non‑critical media.
+- Do: Keep CTAs visible and reachable; ensure 44×44 tap targets.
+- Don’t: Hide essential content behind drawers/tabs without alternatives.
+- Don’t: Preload page‑specific assets globally.
+- Don’t: Depend on hover for critical interactions.
+
+Acceptance Checklist (enforced on every UI change)
+
+[ ] Mobile design completed first (wireframe or mock) before desktop enhancements.
+[ ] Primary tasks/CTAs accessible within the first screenful on mobile.
+[ ] Typography readable (≥16px), adequate contrast, and logical heading hierarchy.
+[ ] Images use Next/Image with correct sizes to avoid CLS; lazy‑loaded below the fold.
+[ ] Touch targets meet 44×44 px minimum with proper spacing.
+[ ] No horizontal scrolling or content overflow at 360–428 px widths.
+[ ] No global preloads for assets only used on specific pages.
+[ ] Core Web Vitals pass on mobile (LCP ≤ 2.5s, CLS ≤ 0.1, INP ≤ 200ms) under 4G throttling.
+[ ] Accessible: keyboard operable, focus visible, ARIA correct, reduced‑motion respected.
+[ ] Tested on at least one iOS and one Android device/emulator.
+
+Notes
+
+- This project prioritizes a mobile‑first approach across all UI components and flows; treat desktop as progressive enhancement.
+- When in doubt, choose simplicity and legibility on small screens over ornamental desktop layouts.
+Title: Mobile‑First Design & Implementation Rule
+
+Applies to: All UI/UX, components, pages, layouts, images, interactions, and performance work
+
+Objective: Enforce a consistent, accessible, and fast mobile‑first experience across Real Estate Lisbon. All screens must be designed and implemented for small viewports first, then progressively enhanced for larger breakpoints.
+
+Foundational Principles
+
+- Mobile‑first baseline: Design for 360–428 px width first; scale up with responsive enhancements.
+- Progressive enhancement: Core content and actions must work without relying on large‑screen features.
+- Accessibility by default: WCAG 2.2 AA, keyboard/touch parity, readable typography, color contrast ≥ 4.5:1 for body text.
+- Performance first: Optimize for Core Web Vitals on 4G and mid‑tier devices; minimize JS/CSS and avoid layout shifts.
+- Consistency: Use shared primitives and tokens; prefer existing components before creating new ones.
+
+Layout & Spacing
+
+- Container strategy: Use a single column layout by default; introduce multi‑column only at ≥ md.
+- Safe areas: Respect notch/home‑indicator using env(safe-area-inset-*) padding on sticky/fixed bars.
+- Spacing scale: Use the project’s Tailwind spacing scale; never use arbitrary pixel values unless justified.
+- Section rhythm: Provide vertical spacing consistency (e.g., pt-6 pb-8 on mobile, scale up at md/lg).
+- Cards/Lists: Prefer stacked lists on mobile; switch to grid at ≥ md with gap utilities.
+
+Typography & Readability
+
+- Base size: Minimum 16px body text on mobile; avoid shrinking below 15px.
+- Line length: Target 45–75 characters per line for text blocks; constrain width with max-w utilities.
+- Heading scale: Define h1–h6 responsive sizes using Tailwind; avoid oversized mobile headings that cause wrapping.
+- Truncation: Use line-clamp for multi-line truncation; never hide essential information.
+
+Navigation & CTAs
+
+- Primary action visibility: Ensure the main CTA is visible without excessive scrolling on mobile.
+- Touch targets: Minimum 44×44 px interactive targets; maintain 8–12 px separation between controls.
+- Sticky affordances: Use sticky headers/footers sparingly; avoid obscuring content; account for safe areas.
+- Menus: Mobile nav uses a simple sheet/drawer; avoid nested deep menus—prefer in‑page anchors.
+
+Images, Media & Icons
+
+- Next/Image: Always use responsive layout with defined width/height or fill + sizes to eliminate CLS.
+- Source sets: Provide sizes for common breakpoints; never deliver desktop assets to mobile widths.
+- Format: Prefer WebP/AVIF with fallbacks. Compress aggressively for mobile.
+- Lazy loading: Lazy‑load below‑the‑fold media; preload only critical, above‑the‑fold images on pages that use them. Do not preload globally.
+- Icons: Use SVG; avoid heavy icon fonts. Inline critical icons to minimize network overhead.
+
+Interaction & Motion
+
+- Gesture safety: Do not rely solely on swipe/drag; provide visible controls.
+- Motion preferences: Respect prefers-reduced-motion; provide non‑animated fallbacks.
+- Feedback: Provide immediate, lightweight feedback on tap (active states, skeletons, spinners) without layout jump.
+
+Forms & Inputs
+
+- Input sizes: Use mobile‑friendly controls with adequate height (min 44 px).
+- Keyboard types: Set inputmode/type for numeric, email, tel, etc.
+- Labels & help: Persistent labels (not placeholders alone). Provide concise help/error messages.
+- Validation: Validate on blur/submit; avoid aggressive inline validation while typing on mobile.
+
+Performance & Core Web Vitals
+
+- Critical CSS: Keep above‑the‑fold styles lightweight. Avoid large global CSS.
+- JS discipline: Avoid client components unless necessary. Prefer server components and streaming where viable.
+- Bundle size: Code‑split routes and heavy components. Tree‑shake icon/libs. Avoid large moment‑like libs.
+- Fonts: Use system fonts or self‑hosted with display=swap; limit variants. Preload only used subsets per page.
+- Avoid global preloads for page‑specific assets. Preload only where the asset is used above the fold.
+- Network: Cache GET requests; reuse data across components; debounce high‑frequency actions.
+
+Accessibility
+
+- Semantics: Use correct HTML landmarks/roles; ensure headings are hierarchical (single h1 per page).
+- Focus states: Visible, high‑contrast focus outlines; trap focus in modals/drawers.
+- Contrast: Maintain AA contrast for text/icons; test in light and dark modes if applicable.
+- Language: Provide lang attributes; localize aria‑labels and alt text when needed.
+
+Tailwind & Breakpoint Conventions
+
+- Build mobile baseline classes first, then apply md:, lg:, xl: modifiers to enhance.
+- Breakpoints: sm≈640, md≈768, lg≈1024, xl≈1280 (use project defaults). Avoid adding custom breakpoints unless justified.
+- Utilities: Prefer composable utilities over custom CSS. Use @layer and theme extensions sparingly.
+
+Component Standards
+
+- Reuse over reinvent: Extend existing primitives; only create new components when requirements diverge.
+- Props: Keep prop surfaces minimal; avoid passing unstable object/array props that cause re‑renders.
+- Loading states: Use skeletons for lists/cards; reserve spinners for short operations.
+- Images in cards: Constrain aspect ratios; prevent layout shifts with fixed containers.
+
+Testing & QA
+
+- Device matrix: Test on iPhone 12/13/14, Pixel 6/7 widths, and small Androids (~360 px).
+- Network: Test on 4G throttling; ensure acceptable TTI/TBT.
+- Interaction: Verify tap targets, keyboard navigation, and screen reader flows.
+- Visual: Check for overflow/scroll traps; verify safe‑area adherence on notch devices.
+
+Do & Don’t (Quick Reference)
+
+- Do: Design single‑column first; scale up with md/lg.
+- Do: Define sizes for images to avoid CLS; lazy‑load non‑critical media.
+- Do: Keep CTAs visible and reachable; ensure 44×44 tap targets.
+- Don’t: Hide essential content behind drawers/tabs without alternatives.
+- Don’t: Preload page‑specific assets globally.
+- Don’t: Depend on hover for critical interactions.
+
+Acceptance Checklist (enforced on every UI change)
+
+[ ] Mobile design completed first (wireframe or mock) before desktop enhancements.
+[ ] Primary tasks/CTAs accessible within the first screenful on mobile.
+[ ] Typography readable (≥16px), adequate contrast, and logical heading hierarchy.
+[ ] Images use Next/Image with correct sizes to avoid CLS; lazy‑loaded below the fold.
+[ ] Touch targets meet 44×44 px minimum with proper spacing.
+[ ] No horizontal scrolling or content overflow at 360–428 px widths.
+[ ] No global preloads for assets only used on specific pages.
+[ ] Core Web Vitals pass on mobile (LCP ≤ 2.5s, CLS ≤ 0.1, INP ≤ 200ms) under 4G throttling.
+[ ] Accessible: keyboard operable, focus visible, ARIA correct, reduced‑motion respected.
+[ ] Tested on at least one iOS and one Android device/emulator.
+
+Notes
+
+- This project prioritizes a mobile‑first approach across all UI components and flows; treat desktop as progressive enhancement.
+- When in doubt, choose simplicity and legibility on small screens over ornamental desktop layouts.

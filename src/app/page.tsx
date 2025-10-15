@@ -4,10 +4,11 @@ import { useState, useEffect } from 'react';
 import UploadBook from '@/components/UploadBook';
 import WordSearch from '@/components/WordSearch';
 import WordResults from '@/components/WordResults';
+import { Header, Footer, CacheManagement } from './components';
 import { BookData, SearchResult, WordDefinition } from '@/types';
-import { findSentencesWithWord, translateToTurkish, getExampleSentences } from '@/lib/pdf';
+import { findSentencesWithWord } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
-import { getWordDefinitions } from '@/lib/api';
+import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace } from '@/lib/api';
 
 export default function Home() {
   const [bookData, setBookData] = useState<BookData | null>(null);
@@ -16,10 +17,18 @@ export default function Home() {
   const [cacheInfo, setCacheInfo] = useState({ totalCachedWords: 0, cachedWords: [] as string[] });
   const [allBookSentences, setAllBookSentences] = useState<{ sentence: string; pageNumber: number }[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isClient, setIsClient] = useState(false);
   const sentencesPerPage = 10;
 
-  // Load book from localStorage on component mount
+  // Client-side rendering kontrolü
   useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  // Load book from localStorage on component mount (sadece client-side'da)
+  useEffect(() => {
+    if (!isClient) return;
+    
     const savedBook = clientStorage.getBook();
     if (savedBook) {
       setBookData(savedBook);
@@ -28,7 +37,7 @@ export default function Home() {
     // Cache bilgilerini yükle
     const info = clientStorage.getCacheInfo();
     setCacheInfo(info);
-  }, []);
+  }, [isClient]);
 
   const handleBookUploaded = (book: BookData) => {
     setBookData(book);
@@ -68,7 +77,13 @@ export default function Home() {
       if (mockData?.translation) {
         translation = mockData.translation;
       } else {
-        translation = await translateToTurkish(word);
+        try {
+          const result = await translateWithGoogle(word, 'tr', 'en');
+          translation = result.translatedText;
+        } catch (error) {
+          console.error('Translation error:', error);
+          translation = `${word}: çeviri bulunamadı`;
+        }
       }
       
       // Get detailed word definitions from Free Dictionary API
@@ -96,13 +111,13 @@ export default function Home() {
       for (const sentenceData of currentPageSentences) {
         try {
           console.log(`🔄 Kitap cümlesi çevriliyor: ${sentenceData.sentence}`);
-          const sentenceTranslation = await translateToTurkish(sentenceData.sentence);
-          const combinedSentence = `${sentenceData.sentence}\n${sentenceTranslation}`;
+          const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
+          const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
           bookSentencesWithTranslation.push({
             sentence: combinedSentence,
             pageNumber: sentenceData.pageNumber
           });
-          console.log(`✅ Kitap cümlesi çeviri tamamlandı: ${sentenceTranslation}`);
+          console.log(`✅ Kitap cümlesi çeviri tamamlandı: ${result.translatedText}`);
         } catch (error) {
           console.error(`❌ Kitap cümlesi çeviri hatası:`, error);
           // Çeviri başarısız olursa sadece İngilizce cümleyi ekle
@@ -118,7 +133,13 @@ export default function Home() {
       if (mockExamples[wordLower]) {
         exampleSentences = mockExamples[wordLower];
       } else {
-        exampleSentences = await getExampleSentences(word, 3);
+        try {
+          const result = await generateExamplesWithHuggingFace(word, 3);
+          exampleSentences = result.examples;
+        } catch (error) {
+          console.error('Example sentences error:', error);
+          exampleSentences = [];
+        }
       }
 
       const totalPages = Math.ceil(allSentences.length / sentencesPerPage);
@@ -187,8 +208,8 @@ export default function Home() {
       for (const sentenceData of currentPageSentences) {
         try {
           console.log(`🔄 Sayfa ${newPage} cümlesi çevriliyor: ${sentenceData.sentence}`);
-          const sentenceTranslation = await translateToTurkish(sentenceData.sentence);
-          const combinedSentence = `${sentenceData.sentence}\n${sentenceTranslation}`;
+          const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
+          const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
           bookSentencesWithTranslation.push({
             sentence: combinedSentence,
             pageNumber: sentenceData.pageNumber
@@ -220,25 +241,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-4xl mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold text-gray-800 flex items-center">
-            📘 WordScope
-          </h1>
-          <p className="text-gray-600 mt-2">
-            İngilizce kitaplarınız için akıllı okuma yardımcısı
-          </p>
-        </div>
-      </header>
+      <Header />
 
-      {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 py-8">
-        <div className="space-y-6">
-          {/* Upload Section */}
+      <main className="max-w-4xl mx-auto px-4 py-6 md:py-8">
+        <div className="space-y-4 md:space-y-6">
           <UploadBook onBookUploaded={handleBookUploaded} />
           
-          {/* Search Section */}
           {bookData && (
             <WordSearch 
               onSearch={handleWordSearch} 
@@ -246,44 +254,15 @@ export default function Home() {
             />
           )}
           
-          {/* Cache Management Section */}
-          {cacheInfo.totalCachedWords > 0 && (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-lg font-semibold text-yellow-800 flex items-center">
-                  🗄️ Cache Yönetimi
-                </h3>
-                <button
-                  onClick={handleClearAllCache}
-                  className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600 transition-colors"
-                >
-                  Tümünü Temizle
-                </button>
-              </div>
-              
-              <p className="text-yellow-700 mb-3">
-                <strong>{cacheInfo.totalCachedWords}</strong> kelime cache'de saklanıyor. 
-                Bu kelimeler tekrar arandığında API'ye istek atılmayacak.
-              </p>
-              
-              <div className="flex flex-wrap gap-2">
-                {cacheInfo.cachedWords.map((word, index) => (
-                  <div key={index} className="flex items-center bg-white rounded px-3 py-1 border">
-                    <span className="text-sm text-gray-700 mr-2">{word}</span>
-                    <button
-                      onClick={() => handleClearWordCache(word)}
-                      className="text-red-500 hover:text-red-700 text-xs"
-                      title={`${word} cache'ini temizle`}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
+          {isClient && cacheInfo.totalCachedWords > 0 && (
+            <CacheManagement
+              totalCachedWords={cacheInfo.totalCachedWords}
+              cachedWords={cacheInfo.cachedWords}
+              onClearAllCache={handleClearAllCache}
+              onClearWordCache={handleClearWordCache}
+            />
           )}
           
-          {/* Results Section */}
           <WordResults 
             result={searchResult} 
             isLoading={isSearching}
@@ -292,14 +271,7 @@ export default function Home() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-white border-t mt-12">
-        <div className="max-w-4xl mx-auto px-4 py-6">
-          <p className="text-center text-gray-500 text-sm">
-            WordScope - İngilizce öğrenme yolculuğunuzda yanınızda
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

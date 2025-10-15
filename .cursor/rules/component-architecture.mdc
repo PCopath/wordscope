@@ -1,0 +1,118 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+Title: Component Architecture & Page Composition Rule
+
+Applies to: All new pages, layouts, route groups, and UI implementations
+
+Objective: Prevent monolithic files and enforce a consistent component-driven structure. All pages must be composed from small, focused components with clear ownership and colocation.
+
+Core Principles
+
+- Compose pages from components: No single page file should exceed 300 lines. Extract UI and logic into well-named child components.
+ - Compose pages from components: Aim for small files. Targets and caps:
+   - Page files: target ≤ 400 lines; mandatory decomposition ≥ 500 lines; hard cap 800 lines with a documented waiver and follow-up decomposition plan.
+   - Leaf components: target ≤ 250 lines; mandatory decomposition ≥ 350 lines; hard cap 500 lines with waiver.
+   - Hooks/utilities: target ≤ 200 lines; mandatory decomposition ≥ 300 lines.
+   Extract UI and logic into well-named child components.
+- Colocate by default: Page-specific components live next to the page in a dedicated `components/` subfolder.
+- Share intentionally: Only promote a component to `src/components/` when it is reused across routes or has generic utility.
+- Server-first: Prefer server components; use client components only for interactive needs.
+- Stable props: Keep prop surfaces minimal and stable; avoid passing unstable objects/functions that cause re-renders.
+
+Folder Structure Policy
+
+- Page-local components (preferred):
+  - `src/app/{route}/components/{ComponentName}.tsx`
+  - Use when the component is specific to that page/route.
+- Shared components:
+  - `src/components/{domain}/...` (e.g., `market-insights/`, `internal-linking/`, `ui/`)
+  - Use when the component is reused across multiple routes or belongs to a broader domain.
+- Barrel files:
+  - Use `index.ts` for exports in shared component folders; avoid deep relative imports between pages.
+
+When to Colocate vs Share
+
+- Colocate if:
+  - The component is only used by one route/page.
+  - It tightly couples to that page’s data model or layout decisions.
+  - It is experimental or likely to change with that page.
+- Share if:
+  - The component is used by ≥ 2 distinct routes.
+  - It represents a stable UI primitive or domain module.
+  - It has documented, generic props and no page-specific assumptions.
+
+File Size & Decomposition Thresholds
+
+- Treat the targets and caps above as guardrails. If a file is trending toward the cap, plan decomposition before hitting it.
+- Extract concerns into subcomponents/hooks:
+  - UI pieces → `ComponentName.tsx`
+  - Data fetching (server) → keep near page or in `/lib/` if shared
+  - Client interactivity → `ComponentName.client.tsx` or `"use client"` scoped files
+- Avoid god components: one component should own one responsibility.
+
+Exceptions & Waivers (use sparingly)
+
+- Complex, highly interactive flows (e.g., large forms, maps, media tooling) may exceed targets but must:
+  - Document a short waiver note at the top of the file with a link to the tracking issue.
+  - Provide a decomposition plan with concrete subcomponents and owners.
+  - Keep within the hard caps above unless explicitly approved.
+- Likely candidates today: `src/components/company-form/CompanyForm.tsx`, `src/components/InteractiveMap.tsx`, `src/components/BuyerProfileForm.tsx`.
+  - For these, plan phased decomposition (e.g., step wizards, field groups, tabs, map layers as modules).
+
+Server/Client Component Guidance
+
+- Default to server components for rendering and data.
+- Use client components only for:
+  - Form interactions, inputs, modals, toasts, client-side charts
+  - Real-time or media controls (video, maps) requiring browser APIs
+- Isolate client boundaries at leaf components; keep parents on the server when possible.
+
+Naming & Props
+
+- Components: PascalCase; files named after component. Example: `BuyingGuideHero.tsx`.
+- Hooks: `use` prefix; colocate with component if page-specific; otherwise `src/hooks/`.
+- Types: export explicit prop types; avoid `any`.
+- Avoid prop drilling: prefer context only when multiple siblings need the same state and it is page-local.
+
+Coding Standards (project-aligned)
+
+- Naming: Use meaningful, descriptive names. Components in PascalCase; hooks `useX`; variables use full words.
+- Types: Strongly type public APIs/exports; avoid `any` and unsafe casts; prefer explicit prop types.
+- Control flow: Use guard clauses; handle edge cases early; avoid deep nesting beyond 2–3 levels.
+- Errors: Don’t swallow errors; handle meaningfully or surface to caller/UX.
+- Comments: Explain “why”, not “how”; avoid trivial comments; no inline narration.
+- Formatting: Match existing style and Tailwind conventions; prefer multi-line readability over one-liners.
+- Client/Server: Default to server components; isolate client boundaries at leaves; minimize client state.
+- Props stability: Avoid passing unstable objects/functions; memoize or lift where necessary to prevent rerenders.
+
+Promotion Workflow (from colocated → shared)
+
+- Confirm ≥2 routes use the component.
+- Remove page-specific assumptions; document props.
+- Move to `src/components/{domain}/` and add a barrel `index.ts`.
+- Search and update imports; ensure no circular deps.
+
+Testing & Linting Expectations
+
+- Keep files small and focused to simplify tests.
+- Run lints after decomposition; fix unstable dependencies.
+- Ensure accessibility semantics remain intact after extraction.
+
+Acceptance Checklist (required on PRs)
+
+[ ] Page file ≤ 300 lines; complex sections extracted into components.
+[ ] Page-specific pieces live in `src/app/{route}/components/`.
+[ ] Shared/generic components live under `src/components/{domain}/` with `index.ts` exports.
+[ ] Server-first; client-only where interactivity requires it; client boundaries isolated.
+[ ] Prop surfaces minimal, well-typed, and stable; no unnecessary rerenders.
+[ ] No deep relative imports across routes; shared imports via barrels.
+[ ] No visual regressions; accessibility preserved (roles, headings, labels, focus).
+
+Notes
+
+- Prefer colocation for faster iteration and clearer ownership. Promote to shared only when reuse is proven.
+- This rule complements the Mobile‑First Design Rule; both apply concurrently.
