@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "İngilizce kitaplar için akıllı okuma yardımcısı",
   "private": true,
+  "icon": "/android-chrome-512x512.png",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",

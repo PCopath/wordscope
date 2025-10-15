@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Moon, Sun, BookOpen, Menu } from 'lucide-react';
+import Image from 'next/image';
 import { useTheme } from '@/context/ThemeContext';
 import { fadeInDown, smoothTransition } from '@/lib/animations';
 
@@ -29,10 +30,17 @@ export default function Header() {
         <div className="flex items-center justify-between">
           <div className="flex-1">
             <motion.h1 
-              className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-2"
+              className="text-2xl md:text-3xl font-bold text-foreground flex items-center"
               whileHover={{ scale: 1.02 }}
             >
-              📘 WordScope
+              <Image
+                src="/android-chrome-512x512.png"
+                alt="WordScope"
+                width={56}
+                height={56}
+                className="w-14 h-14 md:w-20 md:h-20 -mr-1"
+              />
+              WordScope
             </motion.h1>
             <p className="text-muted-foreground mt-1 text-sm md:text-base">
               İngilizce kitaplarınız için akıllı okuma yardımcısı

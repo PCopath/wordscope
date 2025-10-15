@@ -16,6 +16,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "WordScope - İngilizce Okuma Yardımcısı",
   description: "İngilizce kitaplarınız için akıllı okuma yardımcısı. Kelime arayın, çevirileri görün ve örnek cümleler bulun.",
+  icons: {
+    icon: '/android-chrome-512x512.png',
+    shortcut: '/android-chrome-512x512.png',
+    apple: '/android-chrome-512x512.png',
+  },
 };
 
 export default function RootLayout({
