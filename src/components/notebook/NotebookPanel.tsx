@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, ExternalLink, ChevronUp, ChevronDown } from 'lucide-react';
 import { SavedWord } from '@/types';
 import { clientStorage } from '@/lib/db';
+import { notebookEvents } from '@/lib/events';
 import WordCard from './WordCard';
 import { slideInRight, slideInUp, fadeInUp, smoothTransition } from '@/lib/animations';
 
@@ -22,14 +23,25 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
     setIsClient(true);
   }, []);
 
-  useEffect(() => {
+  const loadWords = () => {
     if (isClient) {
       const words = bookTitle 
         ? clientStorage.getBookWords(bookTitle)
         : clientStorage.getNotebookWords();
       setSavedWords(words);
     }
+  };
+
+  useEffect(() => {
+    loadWords();
   }, [isClient, bookTitle]);
+
+  useEffect(() => {
+    if (isClient) {
+      const cleanup = notebookEvents.listen(loadWords);
+      return cleanup;
+    }
+  }, [isClient]);
 
   const handleRemoveWord = (word: string, bookTitle: string) => {
     clientStorage.removeFromNotebook(word, bookTitle);
@@ -156,14 +168,25 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
     setIsClient(true);
   }, []);
 
-  useEffect(() => {
+  const loadWords = () => {
     if (isClient) {
       const words = bookTitle 
         ? clientStorage.getBookWords(bookTitle)
         : clientStorage.getNotebookWords();
       setSavedWords(words);
     }
+  };
+
+  useEffect(() => {
+    loadWords();
   }, [isClient, bookTitle]);
+
+  useEffect(() => {
+    if (isClient) {
+      const cleanup = notebookEvents.listen(loadWords);
+      return cleanup;
+    }
+  }, [isClient]);
 
   const handleRemoveWord = (word: string, bookTitle: string) => {
     clientStorage.removeFromNotebook(word, bookTitle);

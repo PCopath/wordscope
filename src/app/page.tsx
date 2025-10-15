@@ -268,6 +268,7 @@ export default function Home() {
             result={searchResult} 
             isLoading={isSearching}
             onPageChange={handlePageChange}
+            bookTitle={bookData?.title || 'Unknown Book'}
           />
         </div>
       </main>
