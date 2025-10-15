@@ -262,25 +262,20 @@ export default function NotebookPage() {
             </motion.button>
           </motion.div>
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
             {filteredWords.map((word, index) => (
-              <motion.div
+              <div
                 key={`${word.word}-${word.bookTitle}`}
-                variants={staggerItem}
+                className="relative z-10"
               >
                 <WordCard
                   word={word}
                   onRemove={handleRemoveWord}
                   onSearch={handleSearchWord}
                 />
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         )}
 
         {/* Quiz Section Placeholder */}
@@ -290,7 +285,7 @@ export default function NotebookPage() {
             animate="visible"
             variants={fadeInUp}
             transition={{ delay: 0.4 }}
-            className="mt-12 bg-gradient-to-r from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 rounded-2xl p-8 border border-primary/20"
+            className="mt-12 bg-gradient-to-r from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 rounded-2xl p-8 border border-primary/20 relative z-0"
           >
             <div className="text-center">
               <div className="w-16 h-16 bg-primary/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
