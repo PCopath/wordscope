@@ -9,8 +9,6 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['@next/font'],
   },
-  // Font optimizasyonu için
-  optimizeFonts: true,
 };
 
 export default nextConfig;
