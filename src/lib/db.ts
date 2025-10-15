@@ -1,4 +1,5 @@
 import { WordData, BookData, SearchResult, SavedWord, VocabularyNotebook } from '@/types';
+import { notebookEvents } from './events';
 
 interface CacheInfo {
   totalCachedWords: number;
@@ -102,6 +103,7 @@ export const clientStorage = {
       
       localStorage.setItem('wordscope_notebook', JSON.stringify(notebook));
       console.log(`📚 "${savedWord.word}" kelimesi notebook'a kaydedildi`);
+      notebookEvents.dispatch();
     }
   },
 
@@ -111,6 +113,7 @@ export const clientStorage = {
       const filteredNotebook = notebook.filter(w => !(w.word === word && w.bookTitle === bookTitle));
       localStorage.setItem('wordscope_notebook', JSON.stringify(filteredNotebook));
       console.log(`🗑️ "${word}" kelimesi notebook'dan silindi`);
+      notebookEvents.dispatch();
     }
   },
 
@@ -142,6 +145,7 @@ export const clientStorage = {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('wordscope_notebook');
       console.log('🗑️ Tüm notebook temizlendi');
+      notebookEvents.dispatch();
     }
   }
 };

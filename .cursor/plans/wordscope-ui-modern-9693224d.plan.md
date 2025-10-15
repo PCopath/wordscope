@@ -1,260 +1,172 @@
-<!-- 9693224d-a1a4-4a07-8b36-53045f43289e e9c91291-bf13-4c84-a84d-ead4fb0093d8 -->
-# WordScope UI/UX Modernizasyonu ve Özellik Geliştirme Planı
+<!-- 9693224d-a1a4-4a07-8b36-53045f43289e 4a29d353-fb41-4a58-8e6e-a91aa52743a9 -->
+# Vocabulary Notebook & Quiz Sistemi Implementasyonu
 
-## 1. Paket Bağımlılıkları ve Konfigürasyon
+## 1. Notebook Entegrasyonu Düzeltmeleri
 
-**Eklenecek paketler:**
+### 1.1 WordDetailCard'a bookTitle Prop'u Ekleme
+**Dosya:** `src/components/word-detail/WordDetailCard.tsx`
+- `bookTitle` prop'unu ekle
+- WordHeader'a bookTitle'ı geçir
 
-- `framer-motion` - smooth animasyonlar için
-- `lucide-react` - modern, temiz ikonlar için
+### 1.2 Ana Sayfa Entegrasyonu
+**Dosya:** `src/app/page.tsx`
+- WordDetailCard'a `bookTitle={bookData?.title || 'Unknown Book'}` prop'unu ekle
+- NotebookPanel ve NotebookPanelMobile'a refresh callback ekle
 
-**Dosya:** `package.json`
+### 1.3 Notebook Real-Time Updates
+**Dosya:** `src/components/notebook/NotebookPanel.tsx`
+- `useEffect` ile localStorage değişikliklerini dinle
+- Custom event ile kelime eklenince/silinince paneli güncelle
+- `window.addEventListener('storage')` kullan
 
-```json
-"dependencies": {
-  "framer-motion": "^11.15.0",
-  "lucide-react": "^0.468.0"
-}
-```
+**Dosya:** `src/app/notebook/page.tsx`
+- Sayfa açıldığında otomatik refresh
+- Custom event listener ekle
 
-## 2. Theme Context ve Dark Mode Yapısı
-
-**Yeni dosya:** `src/context/ThemeContext.tsx`
-
-- Light/dark mode state yönetimi
-- localStorage ile persistence
-- System preference desteği
-
-**Güncellenecek:** `src/app/layout.tsx`
-
-- ThemeProvider sarmalayıcı ekleme
-- Dark mode için `<html>` tag'ine `dark` class binding
-
-## 3. Vocabulary Notebook Sistemi
-
-### 3.1 Type Tanımları
-
-**Güncellenecek:** `src/types/index.ts`
-
+### 1.4 Storage Event System
+**Yeni dosya:** `src/lib/events.ts`
 ```typescript
-export interface SavedWord {
-  word: string;
-  translation: string;
-  bookTitle: string;
-  savedAt: string;
-  occurrenceCount: number;
-  firstDefinition?: string;
-}
-
-export interface VocabularyNotebook {
-  words: SavedWord[];
-  bookContext: { [bookTitle: string]: SavedWord[] };
-}
+// Custom event dispatcher for notebook updates
+export const notebookEvents = {
+  dispatch: () => {
+    window.dispatchEvent(new CustomEvent('notebook-updated'));
+  },
+  listen: (callback: () => void) => {
+    window.addEventListener('notebook-updated', callback);
+    return () => window.removeEventListener('notebook-updated', callback);
+  }
+};
 ```
-
-### 3.2 Storage Katmanı
 
 **Güncellenecek:** `src/lib/db.ts`
+- `saveToNotebook` ve `removeFromNotebook` fonksiyonlarında event dispatch et
 
-- `saveToNotebook(word: SavedWord)` fonksiyonu
-- `removeFromNotebook(word: string)` fonksiyonu
-- `getNotebookWords()` fonksiyonu
-- `getBookWords(bookTitle: string)` fonksiyonu
-- `isWordSaved(word: string)` kontrolü
+## 2. Quiz Sistemi
 
-## 4. Bileşen Refactoring - Mobil First
+### 2.1 Quiz Types
+**Güncellenecek:** `src/types/index.ts`
+```typescript
+export interface QuizQuestion {
+  id: string;
+  word: SavedWord;
+  type: 'translation' | 'definition' | 'usage';
+  question: string;
+  correctAnswer: string;
+  options: string[];
+}
 
-### 4.1 Upload Section
+export interface QuizSession {
+  questions: QuizQuestion[];
+  currentQuestionIndex: number;
+  answers: { [questionId: string]: string };
+  score: number;
+  isCompleted: boolean;
+  startedAt: string;
+  completedAt?: string;
+}
 
-**Yeni dosya:** `src/components/upload/UploadSection.tsx`
+export interface QuizSettings {
+  questionCount: number;
+  questionTypes: ('translation' | 'definition' | 'usage')[];
+  selectedBooks: string[];
+  difficulty: 'easy' | 'medium' | 'hard';
+}
+```
 
-- Mevcut `UploadBook.tsx` kodunu mobil-first yaklaşımla yeniden yaz
-- Drag & drop desteği ekle
-- Framer Motion ile yumuşak geçişler
-- Tailwind: `rounded-2xl`, `shadow-lg`, daha fazla padding/spacing
+### 2.2 Quiz Generator
+**Yeni dosya:** `src/lib/quiz-generator.ts`
+- `generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQuestion[]`
+- Translation questions: "What does X mean in Turkish?"
+- Definition questions: "Which word matches this definition?"
+- Usage questions: "Fill in the blank" (gelecekte)
+- Random option generator (3 yanlış + 1 doğru)
 
-### 4.2 Search Bar
+### 2.3 Quiz Components
 
-**Yeni dosya:** `src/components/search/SearchBar.tsx`
+**Yeni dosya:** `src/components/quiz/QuizSetup.tsx`
+- Quiz ayarları seçimi (soru sayısı, tip, kitap)
+- "Start Quiz" butonu
+- Kaydedilen kelime sayısı kontrolü (min 4 kelime)
 
-- Enter tuşu desteği (mevcut zaten var, iyileştir)
-- Loading spinner animasyonu (Framer Motion)
-- Focus ring ve hover effects iyileştir
-- Auto-complete önerisi için placeholder (opsiyonel, gelecekte)
+**Yeni dosya:** `src/components/quiz/QuizQuestion.tsx`
+- Soru gösterimi
+- 4 seçenek (A, B, C, D)
+- Cevap seçimi
+- Timer (opsiyonel)
+- Progress bar
 
-### 4.3 Word Detail Bileşenleri
+**Yeni dosya:** `src/components/quiz/QuizResults.tsx`
+- Skor gösterimi
+- Doğru/yanlış cevaplar listesi
+- Yanlış cevaplanan kelimeleri tekrar çalış butonu
+- Ana sayfaya dön / Yeni quiz başlat
 
-**Yeni klasör:** `src/components/word-detail/`
+**Yeni dosya:** `src/components/quiz/QuizProgress.tsx`
+- Soru sayacı (3/10)
+- Progress bar
+- Skor göstergesi
 
-- `WordDetailCard.tsx` - Ana container (mevcut WordResults yerine)
-- `WordHeader.tsx` - Başlık, çeviri, kaydet butonu
-- `DefinitionsList.tsx` - Tanımlar listesi
-- `BookSentencesList.tsx` - Kitaptan cümleler
-- `ExampleSentencesList.tsx` - Örnek cümleler
+### 2.4 Quiz Page
+**Yeni dosya:** `src/app/quiz/page.tsx`
+- Quiz setup → Quiz session → Results flow
+- State management (useState)
+- Timer logic
+- Answer checking
+- Score calculation
 
-**Özellikler:**
+### 2.5 Notebook'tan Quiz Başlatma
+**Güncellenecek:** `src/app/notebook/page.tsx`
+- "Quiz Başlat" butonunu aktif et
+- `/quiz` sayfasına yönlendir
+- Selected words'ü query param ile geçir (opsiyonel)
 
-- Her bileşende "Save to Notebook" butonu (kalp ikonu, toggle)
-- Loading skeleton states
-- Framer Motion ile expand/collapse animasyonları
-- Mobile: tam genişlik cards, Desktop: grid layout
+## 3. UI/UX İyileştirmeleri
 
-### 4.4 Vocabulary Notebook Panel
+### 3.1 Animasyonlar
+- Quiz soru geçişlerinde smooth transition
+- Doğru/yanlış cevap feedback (yeşil/kırmızı flash)
+- Skor artışında confetti effect (opsiyonel)
 
-**Yeni dosya:** `src/components/notebook/NotebookPanel.tsx`
+### 3.2 Responsive Design
+- Mobile: Tek sütun, büyük butonlar
+- Desktop: İki sütun (soru + progress)
 
-- Sağ tarafta sticky panel (desktop: w-80, mobile: bottom sheet)
-- Mini word cards (word, short meaning, occurrence count)
-- "View All" butonu → ayrı sayfaya yönlendir
-- Framer Motion slide-in/out animasyonları
-- Book filter dropdown
+### 3.3 Accessibility
+- Keyboard navigation (1-4 tuşları ile cevap)
+- Screen reader support
+- Focus management
 
-**Yeni dosya:** `src/components/notebook/WordCard.tsx`
+## 4. Implementasyon Sırası
 
-- Kompakt görünüm
-- Remove butonu
-- Tıklayınca kelimeyi ara
+1. Event system oluştur
+2. Storage'a event dispatch ekle
+3. WordDetailCard ve ana sayfayı düzelt
+4. Notebook real-time updates
+5. Quiz types tanımla
+6. Quiz generator yaz
+7. Quiz components oluştur
+8. Quiz page implement et
+9. Notebook'tan quiz başlatma
+10. Test ve polish
 
-### 4.5 Vocabulary Notebook Sayfası
+## 5. Bonus Özellikler (Zaman Kalırsa)
 
-**Yeni dosya:** `src/app/notebook/page.tsx`
+- Quiz history (localStorage)
+- Streak tracking (günlük quiz)
+- Difficulty ayarı (kolay: 4 seçenek, zor: 6 seçenek)
+- Flashcard mode (quiz'den ayrı)
+- Spaced repetition (yanlış cevaplanan kelimeler daha sık çıksın)
 
-- Tam ekran Vocabulary Notebook
-- Tüm kaydedilmiş kelimeleri listele
-- Book context tabs
-- Gelecekte quiz, flashcard için yer tutucu UI
-- Export/import fonksiyonları için butonlar (placeholder)
-
-### 4.6 Cache Management
-
-**Güncellenecek:** `src/app/components/CacheManagement.tsx`
-
-- Accordion/collapsible yapı (başlangıçta kapalı)
-- Framer Motion ile açılma/kapanma
-- Mobil-first: stack, desktop: horizontal chips
-- Daha soft renkler (yellow → amber/blue)
-
-## 5. Layout ve Navigation
-
-**Güncellenecek:** `src/app/components/Header.tsx`
-
-- Dark mode toggle butonu (ay/güneş ikonu)
-- Notebook sayfasına link
-- Mobil hamburger menü (eğer gerekirse)
-- Sticky header with backdrop blur
-
-**Güncellenecek:** `src/app/page.tsx`
-
-- Ana layout: mobilde tek sütun, desktop'ta sidebar + content
-- NotebookPanel'i conditionally render et
-- Theme context kullan
-- State management iyileştirmeleri
-
-## 6. Styling ve Animasyon İyileştirmeleri
-
-### 6.1 Global Styles
-
-**Güncellenecek:** `src/app/globals.css`
-
-- Dark mode CSS variables
-- Smooth transitions için global utilities
-- Focus-visible ring styles
-- Safe area insets
-
-### 6.2 Tailwind Yapılandırması
-
-- Dark mode: 'class' strategy (zaten varsayılan)
-- Custom colors (opsiyonel accent renkleri)
-- Shadow utilities
-
-### 6.3 Framer Motion Presets
-
-**Yeni dosya:** `src/lib/animations.ts`
-
-- `fadeIn`, `slideIn`, `scaleIn` variants
-- Reusable animation configs
-- Stagger children animations
-
-## 7. UX İyileştirmeleri
-
-### 7.1 Loading States
-
-- Skeleton screens (her majör bileşen için)
-- Spinner animasyonları (Framer Motion)
-- Progressive loading (örn. önce word header, sonra definitions)
-
-### 7.2 Empty States
-
-- "No book uploaded" → friendly illustration/emoji
-- "No search results" → suggest similar words
-- "Notebook empty" → onboarding mesajı
-
-### 7.3 Error Handling
-
-- Toast notifications (basit, kenarda)
-- Inline error messages
-- Retry butonları
-
-## 8. Responsive Design Checklist
-
-- **Mobile (360-428px):** Tek sütun, bottom sheet notebook
-- **Tablet (768-1024px):** İki sütun layout başlangıcı
-- **Desktop (1280px+):** Sidebar notebook, geniş content area
-- Tüm touch targets minimum 44x44px
-- Typography: 16px base, responsive scale
-- Images: Next/Image with proper sizes (şu an PDF, ileride cover image)
-
-## 9. Accessibility
-
-- ARIA labels tüm interactive elements
-- Keyboard navigation (Tab, Enter, Esc)
-- Focus management (modal/drawer açılışlarında)
-- Color contrast check (dark mode dahil)
-- Screen reader friendly
-
-## 10. İş Akışı ve Entegrasyon
-
-### Uygulama akışı:
-
-1. PDF yükle → `UploadSection`
-2. Kelime ara → `SearchBar` 
-3. Sonuçları gör → `WordDetailCard`
-4. Notebook'a kaydet → `NotebookPanel` (sağda)
-5. Notebook sayfasına git → `/notebook` route
-6. Quiz/flashcard (gelecek) → placeholder butonlar
-
-### State management:
-
-- Ana sayfa: `useState` ile mevcut yapı devam
-- Theme: Context API
-- Notebook: localStorage + context (opsiyonel, başta useState yeterli)
-
-## Implementasyon Sırası
-
-1. Paket kurulumu ve theme context
-2. Dark mode toggle ve global styles
-3. Vocabulary notebook storage katmanı
-4. Bileşen refactoring (upload, search, word detail)
-5. Notebook panel ve sayfası
-6. Animasyonlar ve polish
-7. Responsive test ve fixes
-8. Accessibility audit
 
 ### To-dos
 
-- [ ] Framer Motion ve Lucide React paketlerini kur
-- [ ] ThemeContext oluştur, layout.tsx'e entegre et, dark mode toggle ekle
-- [ ] Vocabulary Notebook için type tanımlarını ekle
-- [ ] db.ts'ye notebook storage fonksiyonlarını ekle
-- [ ] Framer Motion için reusable animation variants oluştur
-- [ ] UploadSection bileşenini yeniden yaz (mobil-first, animasyonlar, dark mode)
-- [ ] SearchBar bileşenini iyileştir (animasyonlar, loading states)
-- [ ] Word detail bileşenlerini parçala ve yeniden yaz (WordHeader, Definitions, Sentences)
-- [ ] NotebookPanel bileşenini oluştur (sidebar/bottom sheet, mini cards)
-- [ ] /notebook sayfasını oluştur (tam liste, book context, quiz placeholder)
-- [ ] CacheManagement'ı collapsible yap, animasyon ekle
-- [ ] Header ve Footer'ı güncelle (dark toggle, notebook link, sticky)
-- [ ] Ana page.tsx'i yeni bileşenlerle entegre et, layout düzenle
-- [ ] globals.css'e dark mode variables, smooth transitions ekle
-- [ ] Responsive tasarım testi, mobil-first iyileştirmeleri
-- [ ] ARIA labels, keyboard navigation, focus management ekle
+- [ ] Event system oluştur ve db.ts'ye entegre et
+- [ ] WordDetailCard ve ana sayfaya bookTitle prop'unu ekle
+- [ ] Notebook panel ve sayfasına real-time update ekle
+- [ ] Quiz için type tanımlarını ekle
+- [ ] Quiz generator fonksiyonunu yaz
+- [ ] QuizSetup bileşenini oluştur
+- [ ] QuizQuestion bileşenini oluştur
+- [ ] QuizResults bileşenini oluştur
+- [ ] Quiz sayfasını implement et
+- [ ] Notebook'tan quiz başlatma entegrasyonu

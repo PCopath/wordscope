@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Search, Trash2, Download, Play, BookMarked } from 'lucide-react';
 import { SavedWord } from '@/types';
 import { clientStorage } from '@/lib/db';
+import { notebookEvents } from '@/lib/events';
 import WordCard from '@/components/notebook/WordCard';
 import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
 
@@ -19,11 +20,22 @@ export default function NotebookPage() {
     setIsClient(true);
   }, []);
 
-  useEffect(() => {
+  const loadWords = () => {
     if (isClient) {
       const words = clientStorage.getNotebookWords();
       setSavedWords(words);
       setFilteredWords(words);
+    }
+  };
+
+  useEffect(() => {
+    loadWords();
+  }, [isClient]);
+
+  useEffect(() => {
+    if (isClient) {
+      const cleanup = notebookEvents.listen(loadWords);
+      return cleanup;
     }
   }, [isClient]);
 
@@ -292,6 +304,7 @@ export default function NotebookPage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <motion.button
+                  onClick={() => window.location.href = '/quiz'}
                   className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -307,7 +320,7 @@ export default function NotebookPage() {
                 </motion.button>
               </div>
               <p className="text-xs text-muted-foreground mt-4">
-                Bu özellik yakında eklenecek
+                Flashcard modu yakında eklenecek
               </p>
             </div>
           </motion.div>

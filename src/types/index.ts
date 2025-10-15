@@ -64,3 +64,29 @@ export interface VocabularyNotebook {
   words: SavedWord[];
   bookContext: { [bookTitle: string]: SavedWord[] };
 }
+
+export interface QuizQuestion {
+  id: string;
+  word: SavedWord;
+  type: 'translation' | 'definition' | 'usage';
+  question: string;
+  correctAnswer: string;
+  options: string[];
+}
+
+export interface QuizSession {
+  questions: QuizQuestion[];
+  currentQuestionIndex: number;
+  answers: { [questionId: string]: string };
+  score: number;
+  isCompleted: boolean;
+  startedAt: string;
+  completedAt?: string;
+}
+
+export interface QuizSettings {
+  questionCount: number;
+  questionTypes: ('translation' | 'definition' | 'usage')[];
+  selectedBooks: string[];
+  difficulty: 'easy' | 'medium' | 'hard';
+}
