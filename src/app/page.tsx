@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import UploadBook from '@/components/UploadBook';
-import WordSearch from '@/components/WordSearch';
-import WordResults from '@/components/WordResults';
+import UploadSection from '@/components/upload/UploadSection';
+import SearchBar from '@/components/search/SearchBar';
+import { WordDetailCard } from '@/components/word-detail';
+import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook';
 import { Header, Footer, CacheManagement } from './components';
 import { BookData, SearchResult, WordDefinition } from '@/types';
 import { findSentencesWithWord } from '@/lib/pdf';
@@ -240,15 +241,15 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Header />
 
-      <main className="max-w-4xl mx-auto px-4 py-6 md:py-8">
-        <div className="space-y-4 md:space-y-6">
-          <UploadBook onBookUploaded={handleBookUploaded} />
+      <main className="max-w-6xl mx-auto px-4 py-6 md:py-8">
+        <div className="space-y-6">
+          <UploadSection onBookUploaded={handleBookUploaded} />
           
           {bookData && (
-            <WordSearch 
+            <SearchBar 
               onSearch={handleWordSearch} 
               isLoading={isSearching}
             />
@@ -263,13 +264,29 @@ export default function Home() {
             />
           )}
           
-          <WordResults 
+          <WordDetailCard 
             result={searchResult} 
             isLoading={isSearching}
             onPageChange={handlePageChange}
           />
         </div>
       </main>
+
+      {/* Notebook Panel - Desktop */}
+      {bookData && (
+        <NotebookPanel 
+          onSearchWord={handleWordSearch}
+          bookTitle={bookData.title}
+        />
+      )}
+
+      {/* Notebook Panel - Mobile */}
+      {bookData && (
+        <NotebookPanelMobile 
+          onSearchWord={handleWordSearch}
+          bookTitle={bookData.title}
+        />
+      )}
 
       <Footer />
     </div>

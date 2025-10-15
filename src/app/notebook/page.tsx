@@ -1,0 +1,318 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { BookOpen, Search, Trash2, Download, Play, BookMarked } from 'lucide-react';
+import { SavedWord } from '@/types';
+import { clientStorage } from '@/lib/db';
+import WordCard from '@/components/notebook/WordCard';
+import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
+
+export default function NotebookPage() {
+  const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
+  const [filteredWords, setFilteredWords] = useState<SavedWord[]>([]);
+  const [selectedBook, setSelectedBook] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (isClient) {
+      const words = clientStorage.getNotebookWords();
+      setSavedWords(words);
+      setFilteredWords(words);
+    }
+  }, [isClient]);
+
+  useEffect(() => {
+    let filtered = savedWords;
+
+    // Filter by book
+    if (selectedBook !== 'all') {
+      filtered = filtered.filter(word => word.bookTitle === selectedBook);
+    }
+
+    // Filter by search term
+    if (searchTerm) {
+      filtered = filtered.filter(word => 
+        word.word.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        word.translation.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    setFilteredWords(filtered);
+  }, [savedWords, selectedBook, searchTerm]);
+
+  const handleRemoveWord = (word: string, bookTitle: string) => {
+    clientStorage.removeFromNotebook(word, bookTitle);
+    setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+  };
+
+  const handleSearchWord = (word: string) => {
+    // Navigate back to main page with search
+    window.location.href = `/?search=${encodeURIComponent(word)}`;
+  };
+
+  const handleClearAll = () => {
+    if (confirm('Tüm kelimeleri silmek istediğinizden emin misiniz?')) {
+      clientStorage.clearNotebook();
+      setSavedWords([]);
+      setFilteredWords([]);
+    }
+  };
+
+  const handleExport = () => {
+    const dataStr = JSON.stringify(savedWords, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'wordscope-notebook.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const getUniqueBooks = () => {
+    const books = [...new Set(savedWords.map(word => word.bookTitle))];
+    return books;
+  };
+
+  const getTotalWords = () => savedWords.length;
+  const getTotalOccurrences = () => savedWords.reduce((sum, word) => sum + word.occurrenceCount, 0);
+
+  if (!isClient) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        variants={fadeInUp}
+        transition={smoothTransition}
+        className="bg-white dark:bg-card border-b border-border sticky top-0 z-10"
+      >
+        <div className="max-w-6xl mx-auto px-4 py-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-3">
+                <BookMarked className="w-8 h-8 text-primary" />
+                📚 Kelime Defteri
+              </h1>
+              <p className="text-muted-foreground mt-1">
+                Kaydettiğiniz kelimeleri yönetin ve çalışın
+              </p>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <motion.button
+                onClick={handleExport}
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Download className="w-4 h-4" />
+                <span>Dışa Aktar</span>
+              </motion.button>
+              
+              <motion.button
+                onClick={handleClearAll}
+                className="flex items-center gap-2 px-4 py-2 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 transition-colors"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Temizle</span>
+              </motion.button>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      <main className="max-w-6xl mx-auto px-4 py-8">
+        {/* Stats */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={fadeInUp}
+          transition={{ delay: 0.1 }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8"
+        >
+          <div className="bg-white dark:bg-card rounded-2xl p-6 border border-border">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
+                <BookOpen className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">{getTotalWords()}</p>
+                <p className="text-sm text-muted-foreground">Toplam Kelime</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-white dark:bg-card rounded-2xl p-6 border border-border">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center">
+                <Search className="w-6 h-6 text-green-600 dark:text-green-400" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">{getTotalOccurrences()}</p>
+                <p className="text-sm text-muted-foreground">Toplam Geçiş</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-white dark:bg-card rounded-2xl p-6 border border-border">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center">
+                <BookMarked className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">{getUniqueBooks().length}</p>
+                <p className="text-sm text-muted-foreground">Kitap Sayısı</p>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Filters */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={fadeInUp}
+          transition={{ delay: 0.2 }}
+          className="bg-white dark:bg-card rounded-2xl p-6 border border-border mb-8"
+        >
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Kelime ara..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-background text-foreground"
+                />
+              </div>
+            </div>
+            
+            <div className="md:w-64">
+              <select
+                value={selectedBook}
+                onChange={(e) => setSelectedBook(e.target.value)}
+                className="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-background text-foreground"
+              >
+                <option value="all">Tüm Kitaplar</option>
+                {getUniqueBooks().map(book => (
+                  <option key={book} value={book}>{book}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Words Grid */}
+        {filteredWords.length === 0 ? (
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={fadeInUp}
+            transition={{ delay: 0.3 }}
+            className="bg-white dark:bg-card rounded-2xl p-12 border border-border text-center"
+          >
+            <div className="text-6xl mb-4">📚</div>
+            <h3 className="text-xl font-semibold text-foreground mb-2">
+              {savedWords.length === 0 ? 'Henüz kelime kaydedilmedi' : 'Arama sonucu bulunamadı'}
+            </h3>
+            <p className="text-muted-foreground mb-6">
+              {savedWords.length === 0 
+                ? 'Ana sayfada kelime arayıp kaydetmeye başlayın'
+                : 'Farklı bir arama terimi deneyin'
+              }
+            </p>
+            <motion.button
+              onClick={() => window.location.href = '/'}
+              className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              Ana Sayfaya Dön
+            </motion.button>
+          </motion.div>
+        ) : (
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            {filteredWords.map((word, index) => (
+              <motion.div
+                key={`${word.word}-${word.bookTitle}`}
+                variants={staggerItem}
+              >
+                <WordCard
+                  word={word}
+                  onRemove={handleRemoveWord}
+                  onSearch={handleSearchWord}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+        )}
+
+        {/* Quiz Section Placeholder */}
+        {savedWords.length > 0 && (
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={fadeInUp}
+            transition={{ delay: 0.4 }}
+            className="mt-12 bg-gradient-to-r from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 rounded-2xl p-8 border border-primary/20"
+          >
+            <div className="text-center">
+              <div className="w-16 h-16 bg-primary/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Play className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="text-xl font-semibold text-foreground mb-2">
+                🎯 Quiz ve Flashcard
+              </h3>
+              <p className="text-muted-foreground mb-6">
+                Kaydettiğiniz kelimelerle quiz yapın ve öğrenmenizi pekiştirin
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <motion.button
+                  className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  Quiz Başlat
+                </motion.button>
+                <motion.button
+                  className="px-6 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  Flashcard Modu
+                </motion.button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-4">
+                Bu özellik yakında eklenecek
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,265 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { BookOpen, ExternalLink, ChevronUp, ChevronDown } from 'lucide-react';
+import { SavedWord } from '@/types';
+import { clientStorage } from '@/lib/db';
+import WordCard from './WordCard';
+import { slideInRight, slideInUp, fadeInUp, smoothTransition } from '@/lib/animations';
+
+interface NotebookPanelProps {
+  onSearchWord: (word: string) => void;
+  bookTitle?: string;
+}
+
+export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanelProps) {
+  const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (isClient) {
+      const words = bookTitle 
+        ? clientStorage.getBookWords(bookTitle)
+        : clientStorage.getNotebookWords();
+      setSavedWords(words);
+    }
+  }, [isClient, bookTitle]);
+
+  const handleRemoveWord = (word: string, bookTitle: string) => {
+    clientStorage.removeFromNotebook(word, bookTitle);
+    setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+  };
+
+  const handleViewAll = () => {
+    window.location.href = '/notebook';
+  };
+
+  if (!isClient || savedWords.length === 0) {
+    return null;
+  }
+
+  const displayWords = isExpanded ? savedWords : savedWords.slice(0, 3);
+  const hasMoreWords = savedWords.length > 3;
+
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={slideInRight}
+      transition={smoothTransition}
+      className="hidden lg:block fixed right-4 top-1/2 transform -translate-y-1/2 w-80 max-h-[80vh] z-10"
+    >
+      <motion.div
+        className="bg-white dark:bg-card rounded-2xl shadow-xl border border-border overflow-hidden"
+        whileHover={{ scale: 1.02 }}
+        transition={smoothTransition}
+      >
+        {/* Header */}
+        <div className="bg-gradient-to-r from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 p-4 border-b border-border">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-primary" />
+              <h3 className="font-semibold text-foreground">
+                📚 Kelime Defteri
+              </h3>
+            </div>
+            <span className="text-sm text-muted-foreground bg-primary/10 px-2 py-1 rounded-full">
+              {savedWords.length}
+            </span>
+          </div>
+          
+          {bookTitle && (
+            <p className="text-xs text-muted-foreground mt-1 truncate">
+              {bookTitle}
+            </p>
+          )}
+        </div>
+
+        {/* Content */}
+        <div className="p-4 max-h-[60vh] overflow-y-auto">
+          <AnimatePresence>
+            <motion.div
+              variants={fadeInUp}
+              initial="hidden"
+              animate="visible"
+              className="space-y-3"
+            >
+              {displayWords.map((word, index) => (
+                <motion.div
+                  key={`${word.word}-${word.bookTitle}`}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                >
+                  <WordCard
+                    word={word}
+                    onRemove={handleRemoveWord}
+                    onSearch={onSearchWord}
+                  />
+                </motion.div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+
+          {hasMoreWords && (
+            <motion.button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="w-full mt-3 p-2 text-sm text-primary hover:bg-primary/10 rounded-lg transition-colors flex items-center justify-center gap-2"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              {isExpanded ? (
+                <>
+                  <ChevronUp className="w-4 h-4" />
+                  Daha Az Göster
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="w-4 h-4" />
+                  {savedWords.length - 3} Daha Fazla
+                </>
+              )}
+            </motion.button>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="p-4 border-t border-border bg-muted/30">
+          <motion.button
+            onClick={handleViewAll}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <ExternalLink className="w-4 h-4" />
+            <span>Tümünü Gör</span>
+          </motion.button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// Mobile version - Bottom Sheet
+export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelProps) {
+  const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (isClient) {
+      const words = bookTitle 
+        ? clientStorage.getBookWords(bookTitle)
+        : clientStorage.getNotebookWords();
+      setSavedWords(words);
+    }
+  }, [isClient, bookTitle]);
+
+  const handleRemoveWord = (word: string, bookTitle: string) => {
+    clientStorage.removeFromNotebook(word, bookTitle);
+    setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+  };
+
+  if (!isClient || savedWords.length === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      {/* Floating Button */}
+      <motion.button
+        onClick={() => setIsOpen(true)}
+        className="lg:hidden fixed bottom-6 right-6 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg hover:shadow-xl transition-shadow z-20"
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ delay: 0.5 }}
+      >
+        <BookOpen className="w-6 h-6 mx-auto" />
+        <span className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+          {savedWords.length}
+        </span>
+      </motion.button>
+
+      {/* Bottom Sheet */}
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsOpen(false)}
+              className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+            />
+            
+            {/* Sheet */}
+            <motion.div
+              initial="hidden"
+              animate="visible"
+              exit="hidden"
+              variants={slideInUp}
+              transition={smoothTransition}
+              className="fixed bottom-0 left-0 right-0 bg-white dark:bg-card rounded-t-2xl shadow-xl z-40 lg:hidden max-h-[70vh]"
+            >
+              {/* Handle */}
+              <div className="flex justify-center pt-3 pb-2">
+                <div className="w-12 h-1 bg-muted-foreground/30 rounded-full" />
+              </div>
+
+              {/* Header */}
+              <div className="px-6 pb-4 border-b border-border">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-primary" />
+                    <h3 className="font-semibold text-foreground">
+                      📚 Kelime Defteri
+                    </h3>
+                  </div>
+                  <span className="text-sm text-muted-foreground bg-primary/10 px-2 py-1 rounded-full">
+                    {savedWords.length}
+                  </span>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="px-6 py-4 max-h-[50vh] overflow-y-auto">
+                <div className="space-y-3">
+                  {savedWords.map((word, index) => (
+                    <motion.div
+                      key={`${word.word}-${word.bookTitle}`}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                    >
+                      <WordCard
+                        word={word}
+                        onRemove={handleRemoveWord}
+                        onSearch={(word) => {
+                          onSearchWord(word);
+                          setIsOpen(false);
+                        }}
+                      />
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

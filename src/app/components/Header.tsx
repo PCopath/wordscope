@@ -1,14 +1,84 @@
+'use client';
+
+import { motion } from 'framer-motion';
+import { Moon, Sun, BookOpen, Menu } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
+import { fadeInDown, smoothTransition } from '@/lib/animations';
+
 export default function Header() {
+  const { theme, setTheme, resolvedTheme } = useTheme();
+
+  const toggleTheme = () => {
+    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+  };
+
+  const goToNotebook = () => {
+    window.location.href = '/notebook';
+  };
+
   return (
-    <header className="bg-white shadow-sm border-b sticky top-0 z-10" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-      <div className="max-w-4xl mx-auto px-4 py-4 md:py-6">
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-800 flex items-center">
-          📘 WordScope
-        </h1>
-        <p className="text-gray-600 mt-2 text-sm md:text-base">
-          İngilizce kitaplarınız için akıllı okuma yardımcısı
-        </p>
+    <motion.header
+      initial="hidden"
+      animate="visible"
+      variants={fadeInDown}
+      transition={{ duration: 0.3, ease: 'easeInOut' }}
+      className="bg-white/80 dark:bg-card/80 backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-20"
+      style={{ paddingTop: 'env(safe-area-inset-top)' }}
+    >
+      <div className="max-w-6xl mx-auto px-4 py-4 md:py-6">
+        <div className="flex items-center justify-between">
+          <div className="flex-1">
+            <motion.h1 
+              className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-2"
+              whileHover={{ scale: 1.02 }}
+            >
+              📘 WordScope
+            </motion.h1>
+            <p className="text-muted-foreground mt-1 text-sm md:text-base">
+              İngilizce kitaplarınız için akıllı okuma yardımcısı
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* Notebook Link */}
+            <motion.button
+              onClick={goToNotebook}
+              className="hidden md:flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-colors"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              title="Kelime Defteri"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span className="text-sm font-medium">Defter</span>
+            </motion.button>
+
+            {/* Theme Toggle */}
+            <motion.button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg bg-muted hover:bg-muted/80 text-foreground transition-colors"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              title={resolvedTheme === 'dark' ? 'Açık tema' : 'Koyu tema'}
+            >
+              {resolvedTheme === 'dark' ? (
+                <Sun className="w-5 h-5" />
+              ) : (
+                <Moon className="w-5 h-5" />
+              )}
+            </motion.button>
+
+            {/* Mobile Menu Button */}
+            <motion.button
+              className="md:hidden p-2 rounded-lg bg-muted hover:bg-muted/80 text-foreground transition-colors"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              title="Menü"
+            >
+              <Menu className="w-5 h-5" />
+            </motion.button>
+          </div>
+        </div>
       </div>
-    </header>
+    </motion.header>
   );
 }

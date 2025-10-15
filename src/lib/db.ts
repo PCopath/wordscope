@@ -1,4 +1,4 @@
-import { WordData, BookData, SearchResult } from '@/types';
+import { WordData, BookData, SearchResult, SavedWord, VocabularyNotebook } from '@/types';
 
 interface CacheInfo {
   totalCachedWords: number;
@@ -84,6 +84,65 @@ export const clientStorage = {
       };
     }
     return { totalCachedWords: 0, cachedWords: [] };
+  },
+
+  // Vocabulary Notebook functions
+  saveToNotebook: (savedWord: SavedWord) => {
+    if (typeof window !== 'undefined') {
+      const notebook = clientStorage.getNotebookWords();
+      const existingIndex = notebook.findIndex(w => w.word === savedWord.word && w.bookTitle === savedWord.bookTitle);
+      
+      if (existingIndex >= 0) {
+        // Update existing word
+        notebook[existingIndex] = savedWord;
+      } else {
+        // Add new word
+        notebook.push(savedWord);
+      }
+      
+      localStorage.setItem('wordscope_notebook', JSON.stringify(notebook));
+      console.log(`📚 "${savedWord.word}" kelimesi notebook'a kaydedildi`);
+    }
+  },
+
+  removeFromNotebook: (word: string, bookTitle: string) => {
+    if (typeof window !== 'undefined') {
+      const notebook = clientStorage.getNotebookWords();
+      const filteredNotebook = notebook.filter(w => !(w.word === word && w.bookTitle === bookTitle));
+      localStorage.setItem('wordscope_notebook', JSON.stringify(filteredNotebook));
+      console.log(`🗑️ "${word}" kelimesi notebook'dan silindi`);
+    }
+  },
+
+  getNotebookWords: (): SavedWord[] => {
+    if (typeof window !== 'undefined') {
+      const notebook = localStorage.getItem('wordscope_notebook');
+      return notebook ? JSON.parse(notebook) : [];
+    }
+    return [];
+  },
+
+  getBookWords: (bookTitle: string): SavedWord[] => {
+    if (typeof window !== 'undefined') {
+      const notebook = clientStorage.getNotebookWords();
+      return notebook.filter(w => w.bookTitle === bookTitle);
+    }
+    return [];
+  },
+
+  isWordSaved: (word: string, bookTitle: string): boolean => {
+    if (typeof window !== 'undefined') {
+      const notebook = clientStorage.getNotebookWords();
+      return notebook.some(w => w.word === word && w.bookTitle === bookTitle);
+    }
+    return false;
+  },
+
+  clearNotebook: () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('wordscope_notebook');
+      console.log('🗑️ Tüm notebook temizlendi');
+    }
   }
 };
 
