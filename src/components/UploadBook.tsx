@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { UploadBookProps, BookData } from '@/types';
 import { extractTextFromPDF } from '@/lib/pdf';
 import { clientStorage } from '@/lib/db';
@@ -9,6 +9,20 @@ export default function UploadBook({ onBookUploaded }: UploadBookProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadedBook, setUploadedBook] = useState<BookData | null>(null);
+  const [formattedDate, setFormattedDate] = useState<string>('');
+  const [isClient, setIsClient] = useState(false);
+
+  // Client-side rendering kontrolü
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  // Tarih formatlamasını client-side'da yap
+  useEffect(() => {
+    if (uploadedBook && isClient) {
+      setFormattedDate(new Date(uploadedBook.uploadedAt).toLocaleDateString('tr-TR'));
+    }
+  }, [uploadedBook, isClient]);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -43,23 +57,23 @@ export default function UploadBook({ onBookUploaded }: UploadBookProps) {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">📚 Kitap Yükle</h2>
+    <div className="bg-white rounded-lg shadow-md p-4 md:p-6 mb-4 md:mb-6">
+      <h2 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">📚 Kitap Yükle</h2>
       
       {uploadedBook ? (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4">
           <div className="flex items-center">
             <div className="text-green-600 mr-3">✅</div>
             <div>
-              <p className="text-green-800 font-medium">{uploadedBook.title}</p>
-              <p className="text-green-600 text-sm">
-                Yüklendi: {new Date(uploadedBook.uploadedAt).toLocaleDateString('tr-TR')}
+              <p className="text-green-800 font-medium text-sm md:text-base">{uploadedBook.title}</p>
+              <p className="text-green-600 text-xs md:text-sm">
+                Yüklendi: {isClient ? formattedDate : 'Yükleniyor...'}
               </p>
             </div>
           </div>
         </div>
       ) : (
-        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-gray-400 transition-colors">
+        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 md:p-8 text-center hover:border-gray-400 transition-colors">
           <input
             type="file"
             accept=".pdf"
@@ -70,10 +84,10 @@ export default function UploadBook({ onBookUploaded }: UploadBookProps) {
           />
           <label
             htmlFor="pdf-upload"
-            className="cursor-pointer flex flex-col items-center"
+            className="cursor-pointer flex flex-col items-center min-h-[44px]"
           >
-            <div className="text-4xl mb-4">📄</div>
-            <p className="text-lg font-medium text-gray-700 mb-2">
+            <div className="text-3xl md:text-4xl mb-4">📄</div>
+            <p className="text-base md:text-lg font-medium text-gray-700 mb-2">
               {isUploading ? 'PDF işleniyor...' : 'PDF dosyası seçin'}
             </p>
             <p className="text-sm text-gray-500">
@@ -87,7 +101,7 @@ export default function UploadBook({ onBookUploaded }: UploadBookProps) {
         <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
           <div className="flex items-center">
             <div className="text-red-600 mr-3">❌</div>
-            <p className="text-red-800">{uploadError}</p>
+            <p className="text-red-800 text-sm md:text-base">{uploadError}</p>
           </div>
         </div>
       )}
