@@ -50,3 +50,17 @@ export interface WordResultsProps {
   result: SearchResult | null;
   isLoading?: boolean;
 }
+
+export interface SavedWord {
+  word: string;
+  translation: string;
+  bookTitle: string;
+  savedAt: string;
+  occurrenceCount: number;
+  firstDefinition?: string;
+}
+
+export interface VocabularyNotebook {
+  words: SavedWord[];
+  bookContext: { [bookTitle: string]: SavedWord[] };
+}

@@ -1,0 +1,222 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Upload, FileText, CheckCircle, AlertCircle } from 'lucide-react';
+import { UploadBookProps, BookData } from '@/types';
+import { extractTextFromPDF } from '@/lib/pdf';
+import { clientStorage } from '@/lib/db';
+import { fadeInUp, scaleIn, smoothTransition } from '@/lib/animations';
+
+export default function UploadSection({ onBookUploaded }: UploadBookProps) {
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadedBook, setUploadedBook] = useState<BookData | null>(null);
+  const [formattedDate, setFormattedDate] = useState<string>('');
+  const [isClient, setIsClient] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
+
+  // Client-side rendering kontrolü
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  // Tarih formatlamasını client-side'da yap
+  useEffect(() => {
+    if (uploadedBook && isClient) {
+      setFormattedDate(new Date(uploadedBook.uploadedAt).toLocaleDateString('tr-TR'));
+    }
+  }, [uploadedBook, isClient]);
+
+  const handleFileUpload = async (file: File) => {
+    if (file.type !== 'application/pdf') {
+      setUploadError('Lütfen sadece PDF dosyası yükleyin.');
+      return;
+    }
+
+    setIsUploading(true);
+    setUploadError(null);
+
+    try {
+      const text = await extractTextFromPDF(file);
+      const bookData: BookData = {
+        title: file.name.replace('.pdf', ''),
+        text: text,
+        uploadedAt: new Date().toISOString()
+      };
+
+      // Save to localStorage
+      clientStorage.saveBook(bookData);
+      
+      setUploadedBook(bookData);
+      onBookUploaded(bookData);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Dosya yüklenirken hata oluştu.');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleFileInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      handleFileUpload(file);
+    }
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragOver(false);
+    
+    const file = event.dataTransfer.files[0];
+    if (file) {
+      handleFileUpload(file);
+    }
+  };
+
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragOver(false);
+  };
+
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={fadeInUp}
+      transition={smoothTransition}
+      className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6 md:p-8 mb-6"
+    >
+      <motion.h2 
+        className="text-xl md:text-2xl font-semibold text-foreground mb-6 flex items-center gap-3"
+        variants={fadeInUp}
+      >
+        <FileText className="w-6 h-6 text-primary" />
+        📚 Kitap Yükle
+      </motion.h2>
+      
+      <AnimatePresence mode="wait">
+        {uploadedBook ? (
+          <motion.div
+            key="uploaded"
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+            variants={scaleIn}
+            transition={smoothTransition}
+            className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6"
+          >
+            <div className="flex items-center gap-4">
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+              >
+                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+              </motion.div>
+              <div className="flex-1">
+                <h3 className="text-green-800 dark:text-green-200 font-semibold text-lg mb-1">
+                  {uploadedBook.title}
+                </h3>
+                <p className="text-green-600 dark:text-green-400 text-sm">
+                  Yüklendi: {isClient ? formattedDate : 'Yükleniyor...'}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="upload-area"
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+            variants={fadeInUp}
+            transition={smoothTransition}
+            className="relative"
+          >
+            <motion.div
+              className={`
+                border-2 border-dashed rounded-xl p-8 md:p-12 text-center transition-all duration-300
+                ${isDragOver 
+                  ? 'border-primary bg-primary/5 dark:bg-primary/10' 
+                  : 'border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/50'
+                }
+                ${isUploading ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+              `}
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <input
+                type="file"
+                accept=".pdf"
+                onChange={handleFileInputChange}
+                disabled={isUploading}
+                className="hidden"
+                id="pdf-upload"
+              />
+              <label
+                htmlFor="pdf-upload"
+                className="cursor-pointer flex flex-col items-center gap-4 min-h-[44px]"
+              >
+                <motion.div
+                  animate={isUploading ? { rotate: 360 } : { rotate: 0 }}
+                  transition={{ duration: 2, repeat: isUploading ? Infinity : 0, ease: 'linear' }}
+                >
+                  {isUploading ? (
+                    <Upload className="w-12 h-12 text-primary animate-pulse" />
+                  ) : (
+                    <Upload className="w-12 h-12 text-muted-foreground" />
+                  )}
+                </motion.div>
+                
+                <div className="space-y-2">
+                  <p className="text-lg font-medium text-foreground">
+                    {isUploading ? 'PDF işleniyor...' : 'PDF dosyası seçin'}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    İngilizce kitabınızı yükleyin ve kelime aramaya başlayın
+                  </p>
+                </div>
+
+                {isUploading && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="flex items-center gap-2 text-primary"
+                  >
+                    <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                    <span className="text-sm">İşleniyor...</span>
+                  </motion.div>
+                )}
+              </label>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {uploadError && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={smoothTransition}
+            className="mt-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4"
+          >
+            <div className="flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" />
+              <p className="text-red-800 dark:text-red-200 text-sm">{uploadError}</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}

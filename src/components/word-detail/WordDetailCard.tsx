@@ -1,0 +1,128 @@
+'use client';
+
+import { motion, AnimatePresence } from 'framer-motion';
+import { SearchResult } from '@/types';
+import WordHeader from './WordHeader';
+import DefinitionsList from './DefinitionsList';
+import BookSentencesList from './BookSentencesList';
+import ExampleSentencesList from './ExampleSentencesList';
+import { fadeInUp, smoothTransition } from '@/lib/animations';
+
+interface WordDetailCardProps {
+  result: SearchResult | null;
+  isLoading?: boolean;
+  onPageChange?: (page: number) => void;
+}
+
+export default function WordDetailCard({ result, isLoading = false, onPageChange }: WordDetailCardProps) {
+  if (isLoading) {
+    return (
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        variants={fadeInUp}
+        transition={smoothTransition}
+        className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6"
+      >
+        <div className="animate-pulse space-y-6">
+          {/* Header skeleton */}
+          <div className="space-y-4">
+            <div className="h-8 bg-muted rounded w-1/3"></div>
+            <div className="h-6 bg-muted rounded w-1/2"></div>
+            <div className="h-4 bg-muted rounded w-1/4"></div>
+          </div>
+          
+          {/* Content skeleton */}
+          <div className="space-y-4">
+            <div className="h-4 bg-muted rounded"></div>
+            <div className="h-4 bg-muted rounded w-5/6"></div>
+            <div className="h-4 bg-muted rounded w-4/6"></div>
+          </div>
+          
+          <div className="space-y-4">
+            <div className="h-4 bg-muted rounded"></div>
+            <div className="h-4 bg-muted rounded w-3/4"></div>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
+  if (!result) {
+    return (
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        variants={fadeInUp}
+        transition={smoothTransition}
+        className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6"
+      >
+        <div className="text-center text-muted-foreground py-12">
+          <div className="text-6xl mb-6">🔍</div>
+          <h3 className="text-xl font-semibold mb-2">Kelime Arayın</h3>
+          <p className="text-sm">
+            Bir kelime arayarak detaylı sonuçları burada görebilirsiniz.
+          </p>
+        </div>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={fadeInUp}
+      transition={smoothTransition}
+      className="space-y-6"
+    >
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={result.word}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={smoothTransition}
+          className="space-y-6"
+        >
+          <WordHeader
+            word={result.word}
+            translation={result.translation}
+            wordCount={result.wordCount}
+            bookTitle="Current Book" // Bu değer ana component'ten gelecek
+            firstDefinition={result.definitions[0]?.definition}
+          />
+
+          <DefinitionsList definitions={result.definitions} />
+
+          <BookSentencesList
+            bookSentences={result.bookSentences}
+            word={result.word}
+            currentPage={result.currentPage}
+            totalPages={result.totalPages}
+            onPageChange={onPageChange}
+          />
+
+          <ExampleSentencesList
+            exampleSentences={result.exampleSentences}
+            word={result.word}
+          />
+
+          {result.bookSentences.length === 0 && result.exampleSentences.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2 }}
+              className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6"
+            >
+              <div className="text-center text-muted-foreground py-8">
+                <div className="text-4xl mb-4">😔</div>
+                <p>Bu kelime için cümle bulunamadı.</p>
+              </div>
+            </motion.div>
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </motion.div>
+  );
+}
