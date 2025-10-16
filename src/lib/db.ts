@@ -37,6 +37,12 @@ export const clientStorage = {
     }
     return null;
   },
+
+  clearBook: () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('wordscope_book');
+    }
+  },
   
   saveSearchResult: (word: string, result: SearchResult) => {
     if (typeof window !== 'undefined') {

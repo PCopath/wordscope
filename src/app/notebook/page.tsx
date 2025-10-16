@@ -6,6 +6,8 @@ import { BookOpen, Search, Trash2, Download, Play, BookMarked } from 'lucide-rea
 import { SavedWord } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { notebookEvents } from '@/lib/events';
+import { useAuth } from '@/context/AuthContext';
+import { getNotebookWords, removeWordFromNotebook } from '@/lib/supabase/saved-words';
 import WordCard from '@/components/notebook/WordCard';
 import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
 
@@ -15,22 +17,49 @@ export default function NotebookPage() {
   const [selectedBook, setSelectedBook] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [isClient, setIsClient] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const loadWords = () => {
+  const loadWords = async () => {
+    console.log('📚 Notebook: loadWords çağrıldı, isClient:', isClient, 'user:', user?.id);
+    
     if (isClient) {
-      const words = clientStorage.getNotebookWords();
-      setSavedWords(words);
-      setFilteredWords(words);
+      if (user) {
+        // Load from Supabase for authenticated users
+        try {
+          console.log('📚 Notebook: Supabase\'den kelimeler yükleniyor...');
+          const words = await getNotebookWords(user.id);
+          console.log('📚 Notebook: Supabase\'den yüklenen kelimeler:', words.length);
+          console.log('📚 Notebook: Kelimeler detayı:', words);
+          setSavedWords(words);
+          setFilteredWords(words);
+        } catch (error) {
+          console.error('❌ Error loading words from Supabase:', error);
+          console.error('❌ Error details:', error);
+          // Fallback to localStorage
+          console.log('📚 Notebook: localStorage\'dan fallback yapılıyor...');
+          const words = clientStorage.getNotebookWords();
+          console.log('📚 Notebook: localStorage\'dan yüklenen kelimeler:', words.length);
+          setSavedWords(words);
+          setFilteredWords(words);
+        }
+      } else {
+        // Load from localStorage for non-authenticated users
+        console.log('📚 Notebook: localStorage\'dan kelimeler yükleniyor...');
+        const words = clientStorage.getNotebookWords();
+        console.log('📚 Notebook: localStorage\'dan yüklenen kelimeler:', words.length);
+        setSavedWords(words);
+        setFilteredWords(words);
+      }
     }
   };
 
   useEffect(() => {
     loadWords();
-  }, [isClient]);
+  }, [isClient, user]);
 
   useEffect(() => {
     if (isClient) {
@@ -58,9 +87,23 @@ export default function NotebookPage() {
     setFilteredWords(filtered);
   }, [savedWords, selectedBook, searchTerm]);
 
-  const handleRemoveWord = (word: string, bookTitle: string) => {
-    clientStorage.removeFromNotebook(word, bookTitle);
-    setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+  const handleRemoveWord = async (word: string, bookTitle: string) => {
+    if (user) {
+      // Remove from Supabase for authenticated users
+      try {
+        await removeWordFromNotebook(user.id, word, bookTitle);
+        setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+      } catch (error) {
+        console.error('Error removing word from Supabase:', error);
+        // Fallback to localStorage
+        clientStorage.removeFromNotebook(word, bookTitle);
+        setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+      }
+    } else {
+      // Remove from localStorage for non-authenticated users
+      clientStorage.removeFromNotebook(word, bookTitle);
+      setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+    }
   };
 
   const handleSearchWord = (word: string) => {

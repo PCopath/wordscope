@@ -55,6 +55,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
       // Save to localStorage temporarily and notify parent
       clientStorage.saveBook(bookData);
       
+      console.log('📚 UploadSection: Kitap yüklendi, parent\'a bildiriliyor:', bookData);
       setUploadedBook(bookData);
       onBookUploaded(bookData);
     } catch (error) {

@@ -9,6 +9,7 @@ export async function saveWordToNotebook(
     translation: string
     occurrenceCount: number
     firstDefinition?: string
+    bookTitle?: string
   }
 ): Promise<SavedWord> {
   const supabase = createClient()
@@ -50,7 +51,8 @@ export async function saveWordToNotebook(
         word: wordData.word,
         translation: wordData.translation,
         occurrence_count: wordData.occurrenceCount,
-        first_definition: wordData.firstDefinition
+        first_definition: wordData.firstDefinition,
+        book_title: wordData.bookTitle
       })
       .select()
       .single()
@@ -64,24 +66,64 @@ export async function saveWordToNotebook(
   }
 }
 
-export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
-  const supabase = createClient()
+export async function getNotebookWords(userId: string): Promise<any[]> {
+  console.log('🔍 getNotebookWords: userId:', userId);
   
-  const { data, error } = await supabase
-    .from('saved_words')
-    .select(`
-      *,
-      books!inner(title)
-    `)
-    .eq('user_id', userId)
-    .order('saved_at', { ascending: false })
+  try {
+    // Try direct REST API call as fallback
+    console.log('🔍 getNotebookWords: Trying REST API...');
+    
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    
+    if (!supabaseUrl || !supabaseAnonKey) {
+      throw new Error('Missing Supabase environment variables')
+    }
+    
+    const response = await fetch(
+      `${supabaseUrl}/rest/v1/saved_words?user_id=eq.${userId}&order=saved_at.desc`,
+      {
+        headers: {
+          'apikey': supabaseAnonKey,
+          'Authorization': `Bearer ${supabaseAnonKey}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    )
+    
+    console.log('🔍 getNotebookWords: REST API response status:', response.status);
+    
+    if (!response.ok) {
+      const errorText = await response.text()
+      console.error('❌ REST API error:', errorText);
+      throw new Error(`REST API error: ${response.status} ${errorText}`);
+    }
+    
+    const data = await response.json()
+    console.log('🔍 getNotebookWords: REST API data length:', data?.length || 0);
+    console.log('🔍 getNotebookWords: REST API data:', data);
 
-  if (error) {
-    console.error('Error fetching notebook words:', error)
-    throw error
+    // Transform data to match the expected format
+    const transformedData = (data || []).map(item => ({
+      id: item.id,
+      userId: item.user_id,
+      bookId: item.book_id,
+      word: item.word,
+      translation: item.translation,
+      bookTitle: item.book_title,
+      savedAt: item.saved_at,
+      occurrenceCount: item.occurrence_count,
+      firstDefinition: item.first_definition
+    }))
+    
+    console.log('🔍 getNotebookWords: Transformed data length:', transformedData.length);
+    console.log('🔍 getNotebookWords: Transformed data:', transformedData);
+    
+    return transformedData
+  } catch (error) {
+    console.error('❌ getNotebookWords: Caught error:', error);
+    throw error;
   }
-
-  return data || []
 }
 
 export async function getBookWords(userId: string, bookId: string): Promise<SavedWord[]> {
@@ -102,14 +144,15 @@ export async function getBookWords(userId: string, bookId: string): Promise<Save
   return data || []
 }
 
-export async function removeWordFromNotebook(userId: string, wordId: string): Promise<void> {
+export async function removeWordFromNotebook(userId: string, word: string, bookTitle: string): Promise<void> {
   const supabase = createClient()
   
   const { error } = await supabase
     .from('saved_words')
     .delete()
-    .eq('id', wordId)
     .eq('user_id', userId)
+    .eq('word', word)
+    .eq('book_title', bookTitle)
 
   if (error) {
     console.error('Error removing word from notebook:', error)

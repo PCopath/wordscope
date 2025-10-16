@@ -6,6 +6,8 @@ import { BookOpen, ExternalLink, ChevronUp, ChevronDown } from 'lucide-react';
 import { SavedWord } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { notebookEvents } from '@/lib/events';
+import { useAuth } from '@/context/AuthContext';
+import { getNotebookWords } from '@/lib/supabase/saved-words';
 import WordCard from './WordCard';
 import { slideInRight, slideInUp, fadeInUp, smoothTransition } from '@/lib/animations';
 
@@ -18,23 +20,43 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
   const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const loadWords = () => {
+  const loadWords = async () => {
     if (isClient) {
-      const words = bookTitle 
-        ? clientStorage.getBookWords(bookTitle)
-        : clientStorage.getNotebookWords();
-      setSavedWords(words);
+      if (user) {
+        // Load from Supabase for authenticated users
+        try {
+          const words = await getNotebookWords(user.id);
+          const filteredWords = bookTitle 
+            ? words.filter(word => word.bookTitle === bookTitle)
+            : words;
+          setSavedWords(filteredWords);
+        } catch (error) {
+          console.error('Error loading words from Supabase:', error);
+          // Fallback to localStorage
+          const words = bookTitle 
+            ? clientStorage.getBookWords(bookTitle)
+            : clientStorage.getNotebookWords();
+          setSavedWords(words);
+        }
+      } else {
+        // Load from localStorage for non-authenticated users
+        const words = bookTitle 
+          ? clientStorage.getBookWords(bookTitle)
+          : clientStorage.getNotebookWords();
+        setSavedWords(words);
+      }
     }
   };
 
   useEffect(() => {
     loadWords();
-  }, [isClient, bookTitle]);
+  }, [isClient, bookTitle, user]);
 
   useEffect(() => {
     if (isClient) {
@@ -163,23 +185,43 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
   const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const loadWords = () => {
+  const loadWords = async () => {
     if (isClient) {
-      const words = bookTitle 
-        ? clientStorage.getBookWords(bookTitle)
-        : clientStorage.getNotebookWords();
-      setSavedWords(words);
+      if (user) {
+        // Load from Supabase for authenticated users
+        try {
+          const words = await getNotebookWords(user.id);
+          const filteredWords = bookTitle 
+            ? words.filter(word => word.bookTitle === bookTitle)
+            : words;
+          setSavedWords(filteredWords);
+        } catch (error) {
+          console.error('Error loading words from Supabase:', error);
+          // Fallback to localStorage
+          const words = bookTitle 
+            ? clientStorage.getBookWords(bookTitle)
+            : clientStorage.getNotebookWords();
+          setSavedWords(words);
+        }
+      } else {
+        // Load from localStorage for non-authenticated users
+        const words = bookTitle 
+          ? clientStorage.getBookWords(bookTitle)
+          : clientStorage.getNotebookWords();
+        setSavedWords(words);
+      }
     }
   };
 
   useEffect(() => {
     loadWords();
-  }, [isClient, bookTitle]);
+  }, [isClient, bookTitle, user]);
 
   useEffect(() => {
     if (isClient) {

@@ -25,19 +25,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     console.log('🔧 Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL ? 'Set' : 'Missing')
     console.log('🔧 Supabase Anon Key:', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? 'Set' : 'Missing')
+    console.log('🔧 Full URL:', process.env.NEXT_PUBLIC_SUPABASE_URL)
+    console.log('🔧 Key prefix:', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.substring(0, 20) + '...')
   }, [])
 
   useEffect(() => {
     // Get initial session
     const getInitialSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      setUser(session?.user ?? null)
+      console.log('🔍 Getting initial session...')
       
-      if (session?.user) {
-        await fetchUserProfile(session.user.id)
+      try {
+        // Add timeout to prevent hanging - increased to 60 seconds
+        const sessionPromise = supabase.auth.getSession()
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Session timeout')), 60000)
+        )
+        
+        const { data: { session }, error } = await Promise.race([sessionPromise, timeoutPromise]) as any
+        
+        if (error) {
+          console.error('❌ Error getting session:', error)
+          // Don't set loading to false immediately on error, let it retry
+          return
+        }
+        
+        console.log('📡 Initial session:', session)
+        setUser(session?.user ?? null)
+        
+        if (session?.user) {
+          console.log('👤 User found, fetching profile...')
+          await fetchUserProfile(session.user.id)
+        } else {
+          console.log('❌ No user in session')
+        }
+        
+      } catch (error) {
+        console.error('❌ Session loading error:', error)
+        // If it's a timeout error, try again without timeout
+        if (error instanceof Error && error.message === 'Session timeout') {
+          console.log('🔄 Retrying session fetch without timeout...')
+          try {
+            const { data: { session }, error: retryError } = await supabase.auth.getSession()
+            if (!retryError) {
+              console.log('📡 Retry successful, session:', session)
+              setUser(session?.user ?? null)
+              if (session?.user) {
+                await fetchUserProfile(session.user.id)
+              }
+            }
+          } catch (retryError) {
+            console.error('❌ Retry also failed:', retryError)
+          }
+        }
+      } finally {
+        setLoading(false)
       }
-      
-      setLoading(false)
     }
 
     getInitialSession()
@@ -45,11 +87,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        console.log('🔄 Auth state change:', event, session?.user?.email)
         setUser(session?.user ?? null)
         
         if (session?.user) {
+          console.log('👤 User authenticated, fetching profile...')
           await fetchUserProfile(session.user.id)
         } else {
+          console.log('❌ User signed out')
           setAppUser(null)
         }
         
@@ -62,6 +107,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchUserProfile = async (userId: string) => {
     try {
+      console.log('🔍 Fetching profile for user:', userId)
+      
+      // Wait a bit for session to be fully established
+      await new Promise(resolve => setTimeout(resolve, 100))
+      
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
@@ -69,13 +119,71 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .single()
 
       if (error) {
-        console.error('Error fetching user profile:', error)
+        console.error('❌ Error fetching user profile:', error)
+        console.error('❌ Error details:', {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint
+        })
+        
+        // If profile doesn't exist, try to create one
+        if (error.code === 'PGRST116' || error.message?.includes('No rows found')) {
+          console.log('🔄 Profile not found, attempting to create...')
+          await createUserProfile(userId)
+          return
+        }
+        
+        // For other errors, just log and continue
+        console.warn('⚠️ Could not fetch profile, continuing without profile data')
         return
       }
 
+      console.log('✅ Profile fetched:', data)
       setAppUser(data)
     } catch (error) {
-      console.error('Error fetching user profile:', error)
+      console.error('❌ Error fetching user profile:', error)
+      console.error('❌ Error type:', typeof error)
+      console.error('❌ Error constructor:', error?.constructor?.name)
+    }
+  }
+
+  const createUserProfile = async (userId: string) => {
+    try {
+      console.log('🔄 Creating profile for user:', userId)
+      
+      // Get user info from auth
+      const { data: { user }, error: userError } = await supabase.auth.getUser()
+      
+      if (userError || !user) {
+        console.error('❌ Could not get user info for profile creation:', userError)
+        return
+      }
+
+      const profileData = {
+        id: userId,
+        email: user.email,
+        full_name: user.user_metadata?.full_name || user.user_metadata?.name || '',
+        avatar_url: user.user_metadata?.avatar_url || user.user_metadata?.picture || '',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .insert(profileData)
+        .select()
+        .single()
+
+      if (error) {
+        console.error('❌ Error creating user profile:', error)
+        return
+      }
+
+      console.log('✅ Profile created successfully:', data)
+      setAppUser(data)
+    } catch (error) {
+      console.error('❌ Error creating user profile:', error)
     }
   }
 
