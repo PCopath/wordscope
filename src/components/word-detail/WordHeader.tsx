@@ -2,10 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, BookOpen, Volume2 } from 'lucide-react';
+import { Heart, BookOpen, Volume2, LogIn } from 'lucide-react';
 import { clientStorage } from '@/lib/db';
 import { SavedWord } from '@/types';
 import { scaleIn, smoothTransition } from '@/lib/animations';
+import { useAuth } from '@/context/AuthContext';
+import { saveWordToNotebook, removeWordFromNotebook, isWordSaved } from '@/lib/supabase/saved-words';
 
 interface WordHeaderProps {
   word: string;
@@ -13,6 +15,8 @@ interface WordHeaderProps {
   wordCount: number;
   bookTitle: string;
   firstDefinition?: string;
+  bookId?: string;
+  onWordSaved?: () => void;
 }
 
 export default function WordHeader({ 
@@ -20,10 +24,14 @@ export default function WordHeader({
   translation, 
   wordCount, 
   bookTitle,
-  firstDefinition 
+  firstDefinition,
+  bookId,
+  onWordSaved
 }: WordHeaderProps) {
   const [isSaved, setIsSaved] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     setIsClient(true);
@@ -31,27 +39,64 @@ export default function WordHeader({
 
   useEffect(() => {
     if (isClient) {
-      setIsSaved(clientStorage.isWordSaved(word, bookTitle));
-    }
-  }, [word, bookTitle, isClient]);
-
-  const handleSaveToggle = () => {
-    if (!isClient) return;
-
-    if (isSaved) {
-      clientStorage.removeFromNotebook(word, bookTitle);
-      setIsSaved(false);
-    } else {
-      const savedWord: SavedWord = {
-        word,
-        translation,
-        bookTitle,
-        savedAt: new Date().toISOString(),
-        occurrenceCount: wordCount,
-        firstDefinition
+      const checkSavedStatus = async () => {
+        if (user && bookId) {
+          try {
+            const saved = await isWordSaved(user.id, word, bookId);
+            setIsSaved(saved);
+          } catch (error) {
+            console.error('Error checking saved status:', error);
+          }
+        } else {
+          // For non-authenticated users, check localStorage
+          setIsSaved(clientStorage.isWordSaved(word, bookTitle));
+        }
       };
-      clientStorage.saveToNotebook(savedWord);
-      setIsSaved(true);
+      
+      checkSavedStatus();
+    }
+  }, [word, bookTitle, bookId, user, isClient]);
+
+  const handleSaveToggle = async () => {
+    if (!isClient || isLoading) return;
+
+    if (!user) {
+      // Redirect to login for non-authenticated users
+      window.location.href = '/login';
+      return;
+    }
+
+    if (!bookId) {
+      alert('Kitap bilgisi bulunamadı. Lütfen kitabı tekrar yükleyin.');
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      if (isSaved) {
+        // Remove from notebook
+        // Note: We need the saved word ID to remove it, but we don't have it here
+        // This is a limitation of the current implementation
+        alert('Kelime silme özelliği henüz tamamlanmadı.');
+        setIsLoading(false);
+        return;
+      } else {
+        // Save to notebook
+        await saveWordToNotebook(user.id, bookId, {
+          word,
+          translation,
+          occurrenceCount: wordCount,
+          firstDefinition
+        });
+        setIsSaved(true);
+        onWordSaved?.();
+      }
+    } catch (error) {
+      console.error('Error saving/removing word:', error);
+      alert('Kelime kaydedilirken bir hata oluştu.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -124,13 +169,15 @@ export default function WordHeader({
         >
           <motion.button
             onClick={handleSaveToggle}
-            disabled={!isClient}
+            disabled={!isClient || isLoading}
             className={`
               flex items-center gap-2 px-4 py-3 rounded-xl font-medium
               transition-all duration-200 min-h-[44px]
-              ${isSaved 
-                ? 'bg-red-500 hover:bg-red-600 text-white' 
-                : 'bg-white dark:bg-card border border-border hover:border-red-300 text-foreground hover:text-red-500'
+              ${!user 
+                ? 'bg-blue-500 hover:bg-blue-600 text-white' 
+                : isSaved 
+                  ? 'bg-red-500 hover:bg-red-600 text-white' 
+                  : 'bg-white dark:bg-card border border-border hover:border-red-300 text-foreground hover:text-red-500'
               }
               disabled:opacity-50 disabled:cursor-not-allowed
             `}
@@ -139,7 +186,18 @@ export default function WordHeader({
             transition={smoothTransition}
           >
             <AnimatePresence mode="wait">
-              {isSaved ? (
+              {!user ? (
+                <motion.div
+                  key="login"
+                  initial={{ scale: 0, rotate: -180 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  exit={{ scale: 0, rotate: 180 }}
+                  className="flex items-center gap-2"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>Giriş Yap</span>
+                </motion.div>
+              ) : isSaved ? (
                 <motion.div
                   key="saved"
                   initial={{ scale: 0, rotate: -180 }}
@@ -159,7 +217,7 @@ export default function WordHeader({
                   className="flex items-center gap-2"
                 >
                   <Heart className="w-4 h-4" />
-                  <span>Kaydet</span>
+                  <span>{isLoading ? 'Kaydediliyor...' : 'Kaydet'}</span>
                 </motion.div>
               )}
             </AnimatePresence>
