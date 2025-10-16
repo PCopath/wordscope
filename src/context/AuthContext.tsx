@@ -21,6 +21,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true)
   const supabase = createClient()
 
+  // Debug: Check if Supabase client is properly configured
+  useEffect(() => {
+    console.log('🔧 Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL ? 'Set' : 'Missing')
+    console.log('🔧 Supabase Anon Key:', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? 'Set' : 'Missing')
+  }, [])
+
   useEffect(() => {
     // Get initial session
     const getInitialSession = async () => {
@@ -94,15 +100,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     try {
+      console.log('🔄 Signing out...')
+      
+      // Try Supabase signOut first
       const { error } = await supabase.auth.signOut()
       
       if (error) {
-        console.error('Error signing out:', error)
-        throw error
+        console.warn('⚠️ Supabase signOut error:', error)
+        // Don't throw error, continue with manual cleanup
+      } else {
+        console.log('✅ Supabase signOut successful')
       }
+      
+      // Manual cleanup as backup
+      console.log('🔄 Manual cleanup...')
+      
+      // Clear local state
+      setUser(null)
+      setAppUser(null)
+      
+      // Clear any local storage
+      if (typeof window !== 'undefined') {
+        localStorage.clear()
+        sessionStorage.clear()
+      }
+      
+      console.log('✅ Manual cleanup completed')
+      
     } catch (error) {
-      console.error('Error signing out:', error)
-      throw error
+      console.error('❌ Sign out error:', error)
+      // Even if there's an error, try manual cleanup
+      setUser(null)
+      setAppUser(null)
+      if (typeof window !== 'undefined') {
+        localStorage.clear()
+        sessionStorage.clear()
+      }
     }
   }
 
