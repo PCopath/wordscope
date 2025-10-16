@@ -299,7 +299,13 @@ export default function NotebookPage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <motion.button
-                  onClick={() => window.location.href = '/quiz'}
+                  onClick={() => {
+                    if (savedWords.length < 4) {
+                      alert('Quiz başlatmak için en az 4 kelime gerekli. Şu anda ' + savedWords.length + ' kelime var.');
+                      return;
+                    }
+                    window.location.href = '/quiz';
+                  }}
                   className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
