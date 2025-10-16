@@ -7,6 +7,7 @@ import { UploadBookProps, BookData } from '@/types';
 import { extractTextFromPDF } from '@/lib/pdf';
 import { clientStorage } from '@/lib/db';
 import { fadeInUp, scaleIn, smoothTransition } from '@/lib/animations';
+import { useAuth } from '@/context/AuthContext';
 
 export default function UploadSection({ onBookUploaded }: UploadBookProps) {
   const [isUploading, setIsUploading] = useState(false);
@@ -15,6 +16,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
   const [formattedDate, setFormattedDate] = useState<string>('');
   const [isClient, setIsClient] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
+  const { user } = useAuth();
 
   // Client-side rendering kontrolü
   useEffect(() => {
@@ -34,6 +36,11 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
       return;
     }
 
+    if (!user) {
+      setUploadError('Kitap yüklemek için giriş yapmanız gerekiyor.');
+      return;
+    }
+
     setIsUploading(true);
     setUploadError(null);
 
@@ -45,7 +52,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
         uploadedAt: new Date().toISOString()
       };
 
-      // Save to localStorage
+      // Save to localStorage temporarily and notify parent
       clientStorage.saveBook(bookData);
       
       setUploadedBook(bookData);
@@ -99,6 +106,22 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
         📚 Kitap Yükle
       </motion.h2>
       
+      {!user && (
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={fadeInUp}
+          className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-6"
+        >
+          <div className="flex items-center gap-3">
+            <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <p className="text-blue-800 dark:text-blue-200 text-sm">
+              Kitap yüklemek için giriş yapmanız gerekiyor.
+            </p>
+          </div>
+        </motion.div>
+      )}
+
       <AnimatePresence mode="wait">
         {uploadedBook ? (
           <motion.div
@@ -145,19 +168,19 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
                   ? 'border-primary bg-primary/5 dark:bg-primary/10' 
                   : 'border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/50'
                 }
-                ${isUploading ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                ${isUploading || !user ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
               `}
-              onDrop={handleDrop}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              onDrop={user ? handleDrop : undefined}
+              onDragOver={user ? handleDragOver : undefined}
+              onDragLeave={user ? handleDragLeave : undefined}
+              whileHover={user ? { scale: 1.02 } : {}}
+              whileTap={user ? { scale: 0.98 } : {}}
             >
               <input
                 type="file"
                 accept=".pdf"
                 onChange={handleFileInputChange}
-                disabled={isUploading}
+                disabled={isUploading || !user}
                 className="hidden"
                 id="pdf-upload"
               />

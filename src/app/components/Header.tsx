@@ -1,13 +1,15 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Moon, Sun, BookOpen, Menu } from 'lucide-react';
+import { Moon, Sun, BookOpen, Menu, LogOut, User } from 'lucide-react';
 import Image from 'next/image';
 import { useTheme } from '@/context/ThemeContext';
+import { useAuth } from '@/context/AuthContext';
 import { fadeInDown, smoothTransition } from '@/lib/animations';
 
 export default function Header() {
   const { theme, setTheme, resolvedTheme } = useTheme();
+  const { user, signOut } = useAuth();
 
   const toggleTheme = () => {
     setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
@@ -15,6 +17,19 @@ export default function Header() {
 
   const goToNotebook = () => {
     window.location.href = '/notebook';
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      window.location.href = '/';
+    } catch (error) {
+      console.error('Sign out error:', error);
+    }
+  };
+
+  const goToLogin = () => {
+    window.location.href = '/login';
   };
 
   return (
@@ -48,17 +63,53 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Notebook Link */}
-            <motion.button
-              onClick={goToNotebook}
-              className="hidden md:flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-colors"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              title="Kelime Defteri"
-            >
-              <BookOpen className="w-4 h-4" />
-              <span className="text-sm font-medium">Defter</span>
-            </motion.button>
+            {/* User Menu */}
+            {user ? (
+              <>
+                {/* Notebook Link */}
+                <motion.button
+                  onClick={goToNotebook}
+                  className="hidden md:flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-colors"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  title="Kelime Defteri"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span className="text-sm font-medium">Defter</span>
+                </motion.button>
+
+                {/* User Info */}
+                <div className="hidden md:flex items-center gap-2 px-3 py-2 bg-muted rounded-lg">
+                  <User className="w-4 h-4" />
+                  <span className="text-sm font-medium text-foreground">
+                    {user.email}
+                  </span>
+                </div>
+
+                {/* Sign Out Button */}
+                <motion.button
+                  onClick={handleSignOut}
+                  className="hidden md:flex items-center gap-2 px-3 py-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  title="Çıkış Yap"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span className="text-sm font-medium">Çıkış</span>
+                </motion.button>
+              </>
+            ) : (
+              <motion.button
+                onClick={goToLogin}
+                className="hidden md:flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg transition-colors"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                title="Giriş Yap"
+              >
+                <User className="w-4 h-4" />
+                <span className="text-sm font-medium">Giriş Yap</span>
+              </motion.button>
+            )}
 
             {/* Theme Toggle */}
             <motion.button

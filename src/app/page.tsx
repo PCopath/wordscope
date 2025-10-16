@@ -10,6 +10,9 @@ import { BookData, SearchResult, WordDefinition } from '@/types';
 import { findSentencesWithWord } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
 import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
+import { createBook, getBooksByUser } from '@/lib/supabase/books';
+import { saveWordToNotebook, getNotebookWords } from '@/lib/supabase/saved-words';
 
 export default function Home() {
   const [bookData, setBookData] = useState<BookData | null>(null);
@@ -19,29 +22,76 @@ export default function Home() {
   const [allBookSentences, setAllBookSentences] = useState<{ sentence: string; pageNumber: number }[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [isClient, setIsClient] = useState(false);
+  const [savedWords, setSavedWords] = useState<any[]>([]);
   const sentencesPerPage = 10;
+  
+  const { user } = useAuth();
 
   // Client-side rendering kontrolü
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  // Load book from localStorage on component mount (sadece client-side'da)
+  // Load book and saved words on component mount
   useEffect(() => {
     if (!isClient) return;
     
-    const savedBook = clientStorage.getBook();
-    if (savedBook) {
-      setBookData(savedBook);
-    }
+    const loadData = async () => {
+      if (user) {
+        // Load from Supabase for authenticated users
+        try {
+          const books = await getBooksByUser(user.id);
+          if (books.length > 0) {
+            const latestBook = books[0];
+            setBookData({
+              id: latestBook.id,
+              userId: latestBook.user_id,
+              title: latestBook.title,
+              text: latestBook.text,
+              uploadedAt: latestBook.uploaded_at
+            });
+          }
+          
+          const words = await getNotebookWords(user.id);
+          setSavedWords(words);
+        } catch (error) {
+          console.error('Error loading user data:', error);
+        }
+      } else {
+        // Load from localStorage for non-authenticated users (read-only mode)
+        const savedBook = clientStorage.getBook();
+        if (savedBook) {
+          setBookData(savedBook);
+        }
+      }
+      
+      // Cache bilgilerini yükle
+      const info = clientStorage.getCacheInfo();
+      setCacheInfo(info);
+    };
     
-    // Cache bilgilerini yükle
-    const info = clientStorage.getCacheInfo();
-    setCacheInfo(info);
-  }, [isClient]);
+    loadData();
+  }, [isClient, user]);
 
-  const handleBookUploaded = (book: BookData) => {
-    setBookData(book);
+  const handleBookUploaded = async (book: BookData) => {
+    if (user) {
+      // Save to Supabase for authenticated users
+      try {
+        const savedBook = await createBook(user.id, book.title, book.text);
+        setBookData({
+          ...book,
+          id: savedBook.id,
+          userId: savedBook.user_id
+        });
+      } catch (error) {
+        console.error('Error saving book:', error);
+        alert('Kitap kaydedilirken bir hata oluştu.');
+      }
+    } else {
+      // Save to localStorage for non-authenticated users (temporary)
+      clientStorage.saveBook(book);
+      setBookData(book);
+    }
   };
 
   const handleWordSearch = async (word: string) => {
@@ -269,6 +319,13 @@ export default function Home() {
             isLoading={isSearching}
             onPageChange={handlePageChange}
             bookTitle={bookData?.title || 'Unknown Book'}
+            bookId={bookData?.id}
+            onWordSaved={() => {
+              // Refresh saved words when a word is saved
+              if (user) {
+                getNotebookWords(user.id).then(setSavedWords).catch(console.error);
+              }
+            }}
           />
         </div>
       </main>

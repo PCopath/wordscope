@@ -8,6 +8,9 @@ import { clientStorage } from '@/lib/db';
 import { generateQuiz } from '@/lib/quiz-generator';
 import { QuizSetup, QuizQuestion as QuizQuestionComponent, QuizResults } from '@/components/quiz';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
+import { useAuth } from '@/context/AuthContext';
+import { getNotebookWords } from '@/lib/supabase/saved-words';
+import { createQuizSession, saveQuizAnswer, completeQuizSession } from '@/lib/supabase/quiz';
 
 type QuizState = 'setup' | 'question' | 'results';
 
@@ -17,6 +20,8 @@ export default function QuizPage() {
   const [quizSettings, setQuizSettings] = useState<QuizSettings | null>(null);
   const [quizSession, setQuizSession] = useState<QuizSession | null>(null);
   const [isClient, setIsClient] = useState(false);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+  const { user } = useAuth();
 
   useEffect(() => {
     setIsClient(true);
@@ -24,17 +29,37 @@ export default function QuizPage() {
 
   useEffect(() => {
     if (isClient) {
-      const words = clientStorage.getNotebookWords();
-      setSavedWords(words);
+      const loadWords = async () => {
+        if (user) {
+          try {
+            const words = await getNotebookWords(user.id);
+            setSavedWords(words);
+            
+            // If no words, redirect to home
+            if (words.length < 4) {
+              window.location.href = '/';
+            }
+          } catch (error) {
+            console.error('Error loading words:', error);
+            window.location.href = '/';
+          }
+        } else {
+          // For non-authenticated users, use localStorage
+          const words = clientStorage.getNotebookWords();
+          setSavedWords(words);
+          
+          // If no words, redirect to home
+          if (words.length < 4) {
+            window.location.href = '/';
+          }
+        }
+      };
       
-      // If no words, redirect to home
-      if (words.length < 4) {
-        window.location.href = '/';
-      }
+      loadWords();
     }
-  }, [isClient]);
+  }, [isClient, user]);
 
-  const handleStartQuiz = (settings: QuizSettings) => {
+  const handleStartQuiz = async (settings: QuizSettings) => {
     try {
       const questions = generateQuiz(savedWords, settings);
       const session: QuizSession = {
@@ -46,6 +71,17 @@ export default function QuizPage() {
         startedAt: new Date().toISOString()
       };
       
+      // Create quiz session in Supabase if user is authenticated
+      if (user) {
+        try {
+          const supabaseSession = await createQuizSession(user.id, settings);
+          setCurrentSessionId(supabaseSession.id);
+        } catch (error) {
+          console.error('Error creating quiz session:', error);
+          // Continue with local session if Supabase fails
+        }
+      }
+      
       setQuizSettings(settings);
       setQuizSession(session);
       setCurrentState('question');
@@ -55,7 +91,7 @@ export default function QuizPage() {
     }
   };
 
-  const handleAnswer = (answer: string) => {
+  const handleAnswer = async (answer: string) => {
     if (!quizSession) return;
 
     const currentQuestion = quizSession.questions[quizSession.currentQuestionIndex];
@@ -63,6 +99,17 @@ export default function QuizPage() {
       ...quizSession.answers,
       [currentQuestion.id]: answer
     };
+
+    // Save answer to Supabase if user is authenticated and session exists
+    if (user && currentSessionId) {
+      try {
+        const isCorrect = answer === currentQuestion.correctAnswer;
+        await saveQuizAnswer(currentSessionId, currentQuestion, answer, isCorrect);
+      } catch (error) {
+        console.error('Error saving quiz answer:', error);
+        // Continue with local session if Supabase fails
+      }
+    }
 
     const nextIndex = quizSession.currentQuestionIndex + 1;
     
@@ -75,6 +122,21 @@ export default function QuizPage() {
         isCompleted: true,
         completedAt: new Date().toISOString()
       };
+      
+      // Calculate score
+      const score = Object.entries(newAnswers).reduce((acc, [questionId, userAnswer]) => {
+        const question = quizSession.questions.find(q => q.id === questionId);
+        return acc + (question && userAnswer === question.correctAnswer ? 1 : 0);
+      }, 0);
+
+      // Complete quiz session in Supabase
+      if (user && currentSessionId) {
+        try {
+          await completeQuizSession(currentSessionId, score);
+        } catch (error) {
+          console.error('Error completing quiz session:', error);
+        }
+      }
       
       setQuizSession(completedSession);
       setCurrentState('results');
@@ -92,6 +154,7 @@ export default function QuizPage() {
     setCurrentState('setup');
     setQuizSession(null);
     setQuizSettings(null);
+    setCurrentSessionId(null);
   };
 
   const handleGoHome = () => {

@@ -13,9 +13,11 @@ interface WordDetailCardProps {
   isLoading?: boolean;
   onPageChange?: (page: number) => void;
   bookTitle?: string;
+  bookId?: string;
+  onWordSaved?: () => void;
 }
 
-export default function WordDetailCard({ result, isLoading = false, onPageChange, bookTitle }: WordDetailCardProps) {
+export default function WordDetailCard({ result, isLoading = false, onPageChange, bookTitle, bookId, onWordSaved }: WordDetailCardProps) {
   if (isLoading) {
     return (
       <motion.div
@@ -92,6 +94,8 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
             wordCount={result.wordCount}
             bookTitle={bookTitle || 'Unknown Book'}
             firstDefinition={result.definitions[0]?.definition}
+            bookId={bookId}
+            onWordSaved={onWordSaved}
           />
 
           <DefinitionsList definitions={result.definitions} />

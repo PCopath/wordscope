@@ -32,6 +32,8 @@ export interface SearchResult {
 }
 
 export interface BookData {
+  id?: string;
+  userId?: string;
   title: string;
   text: string;
   uploadedAt: string;
@@ -52,6 +54,9 @@ export interface WordResultsProps {
 }
 
 export interface SavedWord {
+  id?: string;
+  userId?: string;
+  bookId?: string;
   word: string;
   translation: string;
   bookTitle: string;
@@ -75,6 +80,8 @@ export interface QuizQuestion {
 }
 
 export interface QuizSession {
+  id?: string;
+  userId?: string;
   questions: QuizQuestion[];
   currentQuestionIndex: number;
   answers: { [questionId: string]: string };
@@ -89,4 +96,12 @@ export interface QuizSettings {
   questionTypes: ('translation' | 'definition' | 'usage')[];
   selectedBooks: string[];
   difficulty: 'easy' | 'medium' | 'hard';
+}
+
+export interface QuizAnswer {
+  id?: string;
+  sessionId: string;
+  questionData: QuizQuestion;
+  userAnswer: string;
+  isCorrect: boolean;
 }
