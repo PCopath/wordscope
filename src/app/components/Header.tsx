@@ -21,10 +21,19 @@ export default function Header() {
 
   const handleSignOut = async () => {
     try {
+      console.log('🔄 Header: Starting sign out...')
       await signOut();
-      window.location.href = '/';
+      console.log('🔄 Header: Sign out completed, redirecting...')
+      
+      // Always redirect, even if there was an error
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 500); // Small delay to ensure cleanup is complete
+      
     } catch (error) {
-      console.error('Sign out error:', error);
+      console.error('❌ Header: Sign out error:', error);
+      // Even if there's an error, redirect to home
+      window.location.href = '/';
     }
   };
 
