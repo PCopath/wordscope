@@ -40,12 +40,42 @@ export async function extractTextFromPDF(file: File): Promise<string> {
   }
 }
 
+// PDF metnini temizle
+export function cleanPdfText(text: string): string {
+  // Önce metin formatını analiz et
+  const hasSpacesBetweenLetters = /[a-zA-Z]\s+[a-zA-Z]\s+[a-zA-Z]/.test(text);
+  const hasSpacesBetweenWords = /\s+[a-zA-Z]{3,}\s+/.test(text);
+  
+  if (hasSpacesBetweenLetters && !hasSpacesBetweenWords) {
+    // Durum 1: Her harf arasında boşluk var (PDF OCR sorunu)
+    return text
+      .replace(/([a-zA-Z])\s+([a-zA-Z])/g, '$1$2') // Harfler arasındaki boşlukları kaldır
+      .replace(/([a-zA-Z])\s+([a-zA-Z])/g, '$1$2') // Tekrar uygula
+      .replace(/([a-zA-Z])\s+([a-zA-Z])/g, '$1$2') // Üçüncü kez uygula
+      .replace(/\s+/g, ' ') // Kalan boşlukları temizle
+      .trim();
+  } else if (hasSpacesBetweenLetters && hasSpacesBetweenWords) {
+    // Durum 2: Hem harfler arasında hem kelimeler arasında boşluk var
+    return text
+      .replace(/([a-zA-Z])\s+([a-zA-Z])\s+([a-zA-Z])/g, '$1$2$3') // 3 harfli grupları birleştir
+      .replace(/([a-zA-Z])\s+([a-zA-Z])/g, '$1$2') // Kalan harfler arası boşlukları kaldır
+      .replace(/\s+/g, ' ') // Fazla boşlukları temizle
+      .trim();
+  } else {
+    // Durum 3: Normal format, sadece fazla boşlukları temizle
+    return text
+      .replace(/\s+/g, ' ') // Fazla boşlukları tek boşluğa çevir
+      .trim();
+  }
+}
+
 export function findSentencesWithWord(text: string, word: string): { sentence: string; pageNumber: number }[] {
+  const cleanedText = cleanPdfText(text);
   const wordLower = word.toLowerCase();
   const results: { sentence: string; pageNumber: number }[] = [];
   
   // Metni sayfalara böl (her sayfa \n ile ayrılmış)
-  const pages = text.split('\n');
+  const pages = cleanedText.split('\n');
   
   pages.forEach((pageText, pageIndex) => {
     if (pageText.trim().length === 0) return;
@@ -64,6 +94,7 @@ export function findSentencesWithWord(text: string, word: string): { sentence: s
     });
   });
   
+  console.log(`🔍 "${word}" kelimesi için ${results.length} cümle bulundu`);
   return results;
 }
 

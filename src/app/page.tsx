@@ -5,9 +5,10 @@ import UploadSection from '@/components/upload/UploadSection';
 import SearchBar from '@/components/search/SearchBar';
 import { WordDetailCard } from '@/components/word-detail';
 import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook';
+import { BookSelector } from '@/components/books';
 import { Header, Footer, CacheManagement } from './components';
 import { BookData, SearchResult, WordDefinition } from '@/types';
-import { findSentencesWithWord } from '@/lib/pdf';
+import { findSentencesWithWord, cleanPdfText } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
 import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -142,6 +143,12 @@ export default function Home() {
     }
   };
 
+  const handleBookSelect = (book: BookData) => {
+    setBookData(book);
+    // Clear search result when switching books
+    setSearchResult(null);
+  };
+
   const handleWordSearch = async (word: string) => {
     if (!bookData) {
       alert('Lütfen önce bir kitap yükleyin.');
@@ -164,8 +171,9 @@ export default function Home() {
       setAllBookSentences(allSentences);
       setCurrentPage(1); // Reset to first page
       
-      // Count word occurrences in the book
-      const wordCount = (bookData.text.toLowerCase().match(new RegExp(`\\b${word.toLowerCase()}\\b`, 'g')) || []).length;
+      // Count word occurrences in the book (use cleaned text)
+      const cleanedText = cleanPdfText(bookData.text);
+      const wordCount = (cleanedText.toLowerCase().match(new RegExp(`\\b${word.toLowerCase()}\\b`, 'g')) || []).length;
       
       // Get translation and examples
       const wordLower = word.toLowerCase();
@@ -188,13 +196,11 @@ export default function Home() {
       // Get detailed word definitions from Free Dictionary API
       let wordDefinitions: WordDefinition[] = [];
       try {
-        console.log(`🔍 "${word}" kelimesi için detaylı tanımlar alınıyor...`);
         const wordDetails = await getWordDefinitions(word);
         wordDefinitions = wordDetails.definitions.map((def, index) => ({
           ...def,
           translation: wordDetails.translations[index]
         }));
-        console.log(`✅ ${wordDefinitions.length} adet tanım alındı`);
       } catch (error) {
         console.error('❌ Kelime tanımları alınamadı:', error);
         // Hata durumunda boş array kullan
@@ -346,10 +352,17 @@ export default function Home() {
         <div className="space-y-6">
           <UploadSection onBookUploaded={handleBookUploaded} />
           
+          <BookSelector 
+            selectedBook={bookData}
+            onBookSelect={handleBookSelect}
+            onBookUploaded={handleBookUploaded}
+          />
+          
           <SearchBar 
             onSearch={handleWordSearch} 
             isLoading={isSearching}
             disabled={!bookData}
+            selectedBookTitle={bookData?.title}
           />
           
           {isClient && cacheInfo.totalCachedWords > 0 && (
