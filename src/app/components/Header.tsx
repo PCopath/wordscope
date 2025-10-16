@@ -10,6 +10,8 @@ import { fadeInDown, smoothTransition } from '@/lib/animations';
 export default function Header() {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const { user, signOut } = useAuth();
+  
+  console.log('🔍 Header: user state:', user?.email || 'No user');
 
   const toggleTheme = () => {
     setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');

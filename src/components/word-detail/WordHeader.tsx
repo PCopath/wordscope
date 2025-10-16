@@ -87,7 +87,8 @@ export default function WordHeader({
           word,
           translation,
           occurrenceCount: wordCount,
-          firstDefinition
+          firstDefinition,
+          bookTitle
         });
         setIsSaved(true);
         onWordSaved?.();

@@ -6,19 +6,19 @@ import { Search, Loader2 } from 'lucide-react';
 import { WordSearchProps } from '@/types';
 import { fadeInUp, scaleIn, smoothTransition } from '@/lib/animations';
 
-export default function SearchBar({ onSearch, isLoading = false }: WordSearchProps) {
+export default function SearchBar({ onSearch, isLoading = false, disabled = false }: WordSearchProps & { disabled?: boolean }) {
   const [word, setWord] = useState('');
   const [isFocused, setIsFocused] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (word.trim() && !isLoading) {
+    if (word.trim() && !isLoading && !disabled) {
       onSearch(word.trim());
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && word.trim() && !isLoading) {
+    if (e.key === 'Enter' && word.trim() && !isLoading && !disabled) {
       onSearch(word.trim());
     }
   };
@@ -48,8 +48,8 @@ export default function SearchBar({ onSearch, isLoading = false }: WordSearchPro
             onKeyDown={handleKeyDown}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
-            placeholder="Aramak istediğiniz kelimeyi yazın..."
-            disabled={isLoading}
+            placeholder={disabled ? "Önce bir kitap yükleyin..." : "Aramak istediğiniz kelimeyi yazın..."}
+            disabled={isLoading || disabled}
             className={`
               w-full px-4 py-4 pl-12 min-h-[44px] 
               border rounded-xl 
@@ -79,7 +79,7 @@ export default function SearchBar({ onSearch, isLoading = false }: WordSearchPro
 
         <motion.button
           type="submit"
-          disabled={!word.trim() || isLoading}
+          disabled={!word.trim() || isLoading || disabled}
           className={`
             w-full md:w-auto px-8 py-4 min-h-[44px] 
             bg-primary text-primary-foreground 
@@ -127,9 +127,19 @@ export default function SearchBar({ onSearch, isLoading = false }: WordSearchPro
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2 }}
       >
-        Kitapta geçen cümleleri ve Türkçe çevirisini görmek için bir kelime arayın.
-        <br />
-        <span className="text-xs opacity-75">Enter tuşuna basarak da arama yapabilirsiniz.</span>
+        {disabled ? (
+          <>
+            Kelime aramak için önce bir kitap yüklemeniz gerekiyor.
+            <br />
+            <span className="text-xs opacity-75">Yukarıdaki "Kitap Yükle" bölümünden PDF dosyanızı seçin.</span>
+          </>
+        ) : (
+          <>
+            Kitapta geçen cümleleri ve Türkçe çevirisini görmek için bir kelime arayın.
+            <br />
+            <span className="text-xs opacity-75">Enter tuşuna basarak da arama yapabilirsiniz.</span>
+          </>
+        )}
       </motion.p>
     </motion.div>
   );

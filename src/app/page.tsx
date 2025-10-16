@@ -16,6 +16,11 @@ import { saveWordToNotebook, getNotebookWords } from '@/lib/supabase/saved-words
 
 export default function Home() {
   const [bookData, setBookData] = useState<BookData | null>(null);
+  
+  // Debug: bookData değişimlerini takip et
+  useEffect(() => {
+    console.log('📚 bookData state değişti:', bookData);
+  }, [bookData]);
   const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [cacheInfo, setCacheInfo] = useState({ totalCachedWords: 0, cachedWords: [] as string[] });
@@ -50,6 +55,39 @@ export default function Home() {
               text: latestBook.text,
               uploadedAt: latestBook.uploaded_at
             });
+          } else {
+            // If no books in Supabase, check localStorage and migrate
+            const savedBook = clientStorage.getBook();
+            if (savedBook) {
+              try {
+                const savedBookData = await createBook(user.id, savedBook.title, savedBook.text);
+                setBookData({
+                  ...savedBook,
+                  id: savedBookData.id,
+                  userId: savedBookData.user_id
+                });
+                // Remove from localStorage after successful migration
+                clientStorage.clearBook();
+              } catch (error) {
+                console.error('Error migrating book to Supabase:', error);
+                // Fallback to localStorage book without id
+                setBookData(savedBook);
+              }
+            } else {
+              // If no books in Supabase and no localStorage book, 
+              // keep existing bookData to prevent SearchBar from disappearing
+              // Only set to null if bookData is already null
+              setBookData(prevBookData => {
+                if (prevBookData) {
+                  // Keep existing bookData but add user info if missing
+                  return {
+                    ...prevBookData,
+                    userId: user.id
+                  };
+                }
+                return null;
+              });
+            }
           }
           
           const words = await getNotebookWords(user.id);
@@ -62,6 +100,9 @@ export default function Home() {
         const savedBook = clientStorage.getBook();
         if (savedBook) {
           setBookData(savedBook);
+        } else {
+          // Only clear bookData if it's not already null
+          setBookData(prevBookData => prevBookData || null);
         }
       }
       
@@ -74,22 +115,29 @@ export default function Home() {
   }, [isClient, user]);
 
   const handleBookUploaded = async (book: BookData) => {
+    console.log('📚 Kitap yüklendi:', book.title);
+    
     if (user) {
       // Save to Supabase for authenticated users
       try {
         const savedBook = await createBook(user.id, book.title, book.text);
-        setBookData({
+        const updatedBook = {
           ...book,
           id: savedBook.id,
           userId: savedBook.user_id
-        });
+        };
+        console.log('✅ Kitap Supabase\'e kaydedildi:', updatedBook);
+        setBookData(updatedBook);
       } catch (error) {
-        console.error('Error saving book:', error);
+        console.error('❌ Error saving book:', error);
         alert('Kitap kaydedilirken bir hata oluştu.');
+        // Fallback: still set the book data locally
+        setBookData(book);
       }
     } else {
       // Save to localStorage for non-authenticated users (temporary)
       clientStorage.saveBook(book);
+      console.log('✅ Kitap localStorage\'a kaydedildi:', book);
       setBookData(book);
     }
   };
@@ -298,12 +346,11 @@ export default function Home() {
         <div className="space-y-6">
           <UploadSection onBookUploaded={handleBookUploaded} />
           
-          {bookData && (
-            <SearchBar 
-              onSearch={handleWordSearch} 
-              isLoading={isSearching}
-            />
-          )}
+          <SearchBar 
+            onSearch={handleWordSearch} 
+            isLoading={isSearching}
+            disabled={!bookData}
+          />
           
           {isClient && cacheInfo.totalCachedWords > 0 && (
             <CacheManagement
