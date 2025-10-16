@@ -6,7 +6,12 @@ import { Search, Loader2 } from 'lucide-react';
 import { WordSearchProps } from '@/types';
 import { fadeInUp, scaleIn, smoothTransition } from '@/lib/animations';
 
-export default function SearchBar({ onSearch, isLoading = false, disabled = false }: WordSearchProps & { disabled?: boolean }) {
+interface SearchBarProps extends WordSearchProps {
+  disabled?: boolean;
+  selectedBookTitle?: string;
+}
+
+export default function SearchBar({ onSearch, isLoading = false, disabled = false, selectedBookTitle }: SearchBarProps) {
   const [word, setWord] = useState('');
   const [isFocused, setIsFocused] = useState(false);
 
@@ -37,6 +42,11 @@ export default function SearchBar({ onSearch, isLoading = false, disabled = fals
       >
         <Search className="w-6 h-6 text-primary" />
         🔍 Kelime Ara
+        {selectedBookTitle && (
+          <span className="text-sm font-normal text-muted-foreground ml-2">
+            ({selectedBookTitle.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())})
+          </span>
+        )}
       </motion.h2>
       
       <form onSubmit={handleSubmit} className="space-y-4">

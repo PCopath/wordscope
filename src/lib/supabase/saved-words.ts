@@ -161,23 +161,37 @@ export async function removeWordFromNotebook(userId: string, word: string, bookT
 }
 
 export async function isWordSaved(userId: string, word: string, bookId: string): Promise<boolean> {
-  const supabase = createClient()
-  
-  const { data, error } = await supabase
-    .from('saved_words')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('book_id', bookId)
-    .eq('word', word)
-    .single()
-
-  if (error) {
-    if (error.code === 'PGRST116') {
-      return false // Word not found
+  try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    
+    if (!supabaseUrl || !supabaseAnonKey) {
+      throw new Error('Missing Supabase environment variables')
     }
-    console.error('Error checking if word is saved:', error)
-    throw error
+    
+    const response = await fetch(
+      `${supabaseUrl}/rest/v1/saved_words?select=id&user_id=eq.${userId}&book_id=eq.${bookId}&word=eq.${encodeURIComponent(word)}`,
+      {
+        headers: {
+          'apikey': supabaseAnonKey,
+          'Authorization': `Bearer ${supabaseAnonKey}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    )
+    
+    if (!response.ok) {
+      if (response.status === 404) {
+        return false // Word not found
+      }
+      console.error('REST API error:', response.status, response.statusText);
+      return false; // Return false on error instead of throwing
+    }
+    
+    const data = await response.json()
+    return data && data.length > 0
+  } catch (error) {
+    console.error('Error checking if word is saved:', error);
+    return false; // Return false on error instead of throwing
   }
-
-  return !!data
 }
