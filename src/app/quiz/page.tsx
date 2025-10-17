@@ -30,28 +30,22 @@ export default function QuizPage() {
   useEffect(() => {
     if (isClient) {
       const loadWords = async () => {
+        console.log('🔍 Quiz: Loading words...', { user: !!user, userId: user?.id });
+        
         if (user) {
           try {
             const words = await getNotebookWords(user.id);
+            console.log('🔍 Quiz: Loaded words from Supabase:', words.length, words);
             setSavedWords(words);
-            
-            // If no words, redirect to home
-            if (words.length < 4) {
-              window.location.href = '/';
-            }
           } catch (error) {
-            console.error('Error loading words:', error);
-            window.location.href = '/';
+            console.error('❌ Quiz: Error loading words from Supabase:', error);
+            // Don't redirect immediately, let the component handle it
           }
         } else {
           // For non-authenticated users, use localStorage
           const words = clientStorage.getNotebookWords();
+          console.log('🔍 Quiz: Loaded words from localStorage:', words.length, words);
           setSavedWords(words);
-          
-          // If no words, redirect to home
-          if (words.length < 4) {
-            window.location.href = '/';
-          }
         }
       };
       
@@ -175,7 +169,8 @@ export default function QuizPage() {
     );
   }
 
-  if (savedWords.length < 4) {
+  // Only show insufficient words message if we have loaded words and there are less than 4
+  if (isClient && savedWords.length > 0 && savedWords.length < 4) {
     return (
       <div className="min-h-screen bg-background">
         <div className="max-w-2xl mx-auto px-4 py-8">

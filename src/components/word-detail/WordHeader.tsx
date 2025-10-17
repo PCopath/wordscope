@@ -83,7 +83,7 @@ export default function WordHeader({
         return;
       } else {
         // Save to notebook
-        await saveWordToNotebook(user.id, bookId, {
+        const savedWord = await saveWordToNotebook(user.id, bookId, {
           word,
           translation,
           occurrenceCount: wordCount,
@@ -91,7 +91,7 @@ export default function WordHeader({
           bookTitle
         });
         setIsSaved(true);
-        onWordSaved?.();
+        onWordSaved?.(savedWord);
       }
     } catch (error) {
       console.error('Error saving/removing word:', error);
