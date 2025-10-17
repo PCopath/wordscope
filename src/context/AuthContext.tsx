@@ -30,22 +30,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
-    // Get initial session
+    // Get initial session with better error handling
     const getInitialSession = async () => {
       console.log('🔍 Getting initial session...')
       
       try {
-        // Add timeout to prevent hanging - increased to 60 seconds
-        const sessionPromise = supabase.auth.getSession()
-        const timeoutPromise = new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Session timeout')), 60000)
-        )
-        
-        const { data: { session }, error } = await Promise.race([sessionPromise, timeoutPromise]) as any
+        // Try to get session without timeout first
+        const { data: { session }, error } = await supabase.auth.getSession()
         
         if (error) {
           console.error('❌ Error getting session:', error)
-          // Don't set loading to false immediately on error, let it retry
+          // Continue without session
+          setUser(null)
+          setAppUser(null)
+          setLoading(false)
           return
         }
         
@@ -61,44 +59,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         
       } catch (error) {
         console.error('❌ Session loading error:', error)
-        // If it's a timeout error, try again without timeout
-        if (error instanceof Error && error.message === 'Session timeout') {
-          console.log('🔄 Retrying session fetch without timeout...')
-          try {
-            const { data: { session }, error: retryError } = await supabase.auth.getSession()
-            if (!retryError) {
-              console.log('📡 Retry successful, session:', session)
-              setUser(session?.user ?? null)
-              if (session?.user) {
-                await fetchUserProfile(session.user.id)
-              }
-            }
-          } catch (retryError) {
-            console.error('❌ Retry also failed:', retryError)
-          }
-        }
+        console.log('⚠️ Continuing without authentication - this is normal')
+        // Continue without session
+        setUser(null)
+        setAppUser(null)
       } finally {
         setLoading(false)
       }
     }
 
-    getInitialSession()
+    // Add a small delay to prevent race conditions
+    const timeoutId = setTimeout(() => {
+      getInitialSession()
+    }, 100)
+
+    return () => clearTimeout(timeoutId)
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('🔄 Auth state change:', event, session?.user?.email)
-        setUser(session?.user ?? null)
         
-        if (session?.user) {
-          console.log('👤 User authenticated, fetching profile...')
-          await fetchUserProfile(session.user.id)
-        } else {
-          console.log('❌ User signed out')
-          setAppUser(null)
+        try {
+          setUser(session?.user ?? null)
+          
+          if (session?.user) {
+            console.log('👤 User authenticated, fetching profile...')
+            await fetchUserProfile(session.user.id)
+          } else {
+            console.log('❌ User signed out')
+            setAppUser(null)
+          }
+        } catch (error) {
+          console.error('❌ Error in auth state change:', error)
+          // Continue with current state
+        } finally {
+          setLoading(false)
         }
-        
-        setLoading(false)
       }
     )
 
@@ -109,23 +106,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       console.log('🔍 Fetching profile for user:', userId)
       
-      // Wait a bit for session to be fully established
-      await new Promise(resolve => setTimeout(resolve, 100))
-      
-      const { data, error } = await supabase
+      // Add timeout to prevent hanging
+      const profilePromise = supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
         .single()
+      
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Profile fetch timeout')), 5000)
+      )
+      
+      const { data, error } = await Promise.race([profilePromise, timeoutPromise]) as any
 
       if (error) {
         console.error('❌ Error fetching user profile:', error)
-        console.error('❌ Error details:', {
-          code: error.code,
-          message: error.message,
-          details: error.details,
-          hint: error.hint
-        })
         
         // If profile doesn't exist, try to create one
         if (error.code === 'PGRST116' || error.message?.includes('No rows found')) {
@@ -134,7 +129,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return
         }
         
-        // For other errors, just log and continue
+        // For timeout or other errors, just log and continue
         console.warn('⚠️ Could not fetch profile, continuing without profile data')
         return
       }
@@ -143,8 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAppUser(data)
     } catch (error) {
       console.error('❌ Error fetching user profile:', error)
-      console.error('❌ Error type:', typeof error)
-      console.error('❌ Error constructor:', error?.constructor?.name)
+      // Continue without profile data
     }
   }
 

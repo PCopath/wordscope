@@ -31,6 +31,11 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
       const words = selectedWords || clientStorage.getNotebookWords();
       console.log('🔍 QuizSetup: Setting saved words:', words.length, words);
       setSavedWords(words);
+      
+      // If no words are available, show a warning
+      if (words.length === 0) {
+        console.log('⚠️ QuizSetup: No words available for quiz');
+      }
     }
   }, [isClient, selectedWords]);
 
@@ -66,7 +71,13 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
     }
     
     console.log('✅ QuizSetup: Starting quiz...');
-    onStartQuiz(settings);
+    console.log('🔍 QuizSetup: Calling onStartQuiz with settings:', settings);
+    try {
+      onStartQuiz(settings);
+      console.log('✅ QuizSetup: onStartQuiz called successfully');
+    } catch (error) {
+      console.error('❌ QuizSetup: Error calling onStartQuiz:', error);
+    }
   };
 
   const handleQuestionCountChange = (count: number) => {
@@ -302,7 +313,14 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
           whileTap={{ scale: savedWords.length >= 4 && settings.questionTypes.length > 0 ? 0.98 : 1 }}
         >
           <Play className="w-5 h-5" />
-          <span>Quiz Başlat</span>
+          <span>
+            {savedWords.length < 4 
+              ? `Quiz Başlat (${savedWords.length}/4 kelime)` 
+              : settings.questionTypes.length === 0 
+                ? 'Quiz Başlat (Soru tipi seçin)'
+                : 'Quiz Başlat'
+            }
+          </span>
         </motion.button>
 
         {/* Stats */}
