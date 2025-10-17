@@ -39,7 +39,11 @@ export default function QuizPage() {
             setSavedWords(words);
           } catch (error) {
             console.error('❌ Quiz: Error loading words from Supabase:', error);
-            // Don't redirect immediately, let the component handle it
+            // Fallback to localStorage if Supabase fails
+            console.log('🔍 Quiz: Falling back to localStorage...');
+            const words = clientStorage.getNotebookWords();
+            console.log('🔍 Quiz: Loaded words from localStorage (fallback):', words.length, words);
+            setSavedWords(words);
           }
         } else {
           // For non-authenticated users, use localStorage
@@ -54,8 +58,13 @@ export default function QuizPage() {
   }, [isClient, user]);
 
   const handleStartQuiz = async (settings: QuizSettings) => {
+    console.log('🔍 QuizPage: handleStartQuiz called with:', { settings, savedWordsCount: savedWords.length });
+    
     try {
+      console.log('🔍 QuizPage: Generating quiz questions...');
       const questions = generateQuiz(savedWords, settings);
+      console.log('✅ QuizPage: Quiz questions generated:', questions.length, questions);
+      
       const session: QuizSession = {
         questions,
         currentQuestionIndex: 0,
@@ -65,22 +74,36 @@ export default function QuizPage() {
         startedAt: new Date().toISOString()
       };
       
+      console.log('🔍 QuizPage: Quiz session created:', session);
+      
       // Create quiz session in Supabase if user is authenticated
       if (user) {
         try {
-          const supabaseSession = await createQuizSession(user.id, settings);
+          console.log('🔍 QuizPage: Creating Supabase session...');
+          
+          // Add timeout to prevent hanging
+          const supabasePromise = createQuizSession(user.id, settings);
+          const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Supabase session creation timeout')), 5000)
+          );
+          
+          const supabaseSession = await Promise.race([supabasePromise, timeoutPromise]);
           setCurrentSessionId(supabaseSession.id);
+          console.log('✅ QuizPage: Supabase session created:', supabaseSession.id);
         } catch (error) {
-          console.error('Error creating quiz session:', error);
+          console.error('❌ QuizPage: Error creating quiz session:', error);
+          console.log('🔍 QuizPage: Continuing with local session only');
           // Continue with local session if Supabase fails
         }
       }
       
+      console.log('🔍 QuizPage: Setting quiz state...');
       setQuizSettings(settings);
       setQuizSession(session);
       setCurrentState('question');
+      console.log('✅ QuizPage: Quiz state updated, transitioning to question state');
     } catch (error) {
-      console.error('Quiz oluşturma hatası:', error);
+      console.error('❌ QuizPage: Quiz oluşturma hatası:', error);
       alert('Quiz oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
     }
   };
@@ -98,7 +121,13 @@ export default function QuizPage() {
     if (user && currentSessionId) {
       try {
         const isCorrect = answer === currentQuestion.correctAnswer;
-        await saveQuizAnswer(currentSessionId, currentQuestion, answer, isCorrect);
+        // Add timeout to prevent hanging during quiz
+        const savePromise = saveQuizAnswer(currentSessionId, currentQuestion, answer, isCorrect);
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Save answer timeout')), 3000)
+        );
+        
+        await Promise.race([savePromise, timeoutPromise]);
       } catch (error) {
         console.error('Error saving quiz answer:', error);
         // Continue with local session if Supabase fails
@@ -126,7 +155,13 @@ export default function QuizPage() {
       // Complete quiz session in Supabase
       if (user && currentSessionId) {
         try {
-          await completeQuizSession(currentSessionId, score);
+          // Add timeout to prevent hanging during quiz completion
+          const completePromise = completeQuizSession(currentSessionId, score);
+          const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Complete quiz timeout')), 5000)
+          );
+          
+          await Promise.race([completePromise, timeoutPromise]);
         } catch (error) {
           console.error('Error completing quiz session:', error);
         }
@@ -169,8 +204,8 @@ export default function QuizPage() {
     );
   }
 
-  // Only show insufficient words message if we have loaded words and there are less than 4
-  if (isClient && savedWords.length > 0 && savedWords.length < 4) {
+  // Show insufficient words message if we have loaded words and there are less than 4
+  if (isClient && savedWords.length < 4) {
     return (
       <div className="min-h-screen bg-background">
         <div className="max-w-2xl mx-auto px-4 py-8">
@@ -183,20 +218,49 @@ export default function QuizPage() {
           >
             <div className="text-6xl mb-6">📚</div>
             <h2 className="text-2xl font-bold text-foreground mb-4">
-              Yetersiz Kelime Sayısı
+              {savedWords.length === 0 ? 'Hiç Kelime Yok' : 'Yetersiz Kelime Sayısı'}
             </h2>
             <p className="text-muted-foreground mb-6">
-              Quiz başlatmak için en az 4 kelime gerekli. Şu anda {savedWords.length} kelime var.
+              {savedWords.length === 0 
+                ? 'Quiz başlatmak için önce kelime eklemeniz gerekiyor. Ana sayfaya gidip kitap yükleyerek kelime ekleyebilirsiniz.'
+                : `Quiz başlatmak için en az 4 kelime gerekli. Şu anda ${savedWords.length} kelime var.`
+              }
             </p>
-            <motion.button
-              onClick={handleGoHome}
-              className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors mx-auto"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Ana Sayfaya Dön</span>
-            </motion.button>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <motion.button
+                onClick={handleGoHome}
+                className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Ana Sayfaya Dön</span>
+              </motion.button>
+              
+              {savedWords.length === 0 && (
+                <motion.button
+                  onClick={() => {
+                    // Add some test words for demo purposes
+                    const testWords = [
+                      { word: 'beautiful', translation: 'güzel', bookTitle: 'Test Book', context: 'A beautiful day', pageNumber: 1 },
+                      { word: 'amazing', translation: 'şaşırtıcı', bookTitle: 'Test Book', context: 'An amazing story', pageNumber: 2 },
+                      { word: 'wonderful', translation: 'harika', bookTitle: 'Test Book', context: 'A wonderful experience', pageNumber: 3 },
+                      { word: 'fantastic', translation: 'fantastik', bookTitle: 'Test Book', context: 'A fantastic idea', pageNumber: 4 },
+                      { word: 'excellent', translation: 'mükemmel', bookTitle: 'Test Book', context: 'An excellent result', pageNumber: 5 }
+                    ];
+                    clientStorage.saveNotebookWords(testWords);
+                    setSavedWords(testWords);
+                    console.log('✅ Test words added:', testWords);
+                  }}
+                  className="flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/90 transition-colors"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>Test Kelimeleri Ekle</span>
+                </motion.button>
+              )}
+            </div>
           </motion.div>
         </div>
       </div>

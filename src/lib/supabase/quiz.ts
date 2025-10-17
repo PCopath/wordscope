@@ -10,8 +10,11 @@ export async function createQuizSession(
     difficulty: 'easy' | 'medium' | 'hard'
   }
 ): Promise<QuizSession> {
+  console.log('🔍 createQuizSession: Starting with userId:', userId, 'settings:', settings);
+  
   const supabase = createClient()
   
+  console.log('🔍 createQuizSession: Inserting into quiz_sessions table...');
   const { data, error } = await supabase
     .from('quiz_sessions')
     .insert({
@@ -22,10 +25,11 @@ export async function createQuizSession(
     .single()
 
   if (error) {
-    console.error('Error creating quiz session:', error)
+    console.error('❌ createQuizSession: Error creating quiz session:', error);
     throw error
   }
 
+  console.log('✅ createQuizSession: Session created successfully:', data);
   return data
 }
 

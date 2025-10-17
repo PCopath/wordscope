@@ -34,7 +34,14 @@ const mockUsageExamples: { [key: string]: string[] } = {
 };
 
 export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQuestion[] {
+  console.log('🔍 QuizGenerator: generateQuiz called with:', { 
+    wordsCount: words.length, 
+    settings,
+    words: words.map(w => ({ word: w.word, book: w.bookTitle }))
+  });
+  
   if (words.length < 4) {
+    console.error('❌ QuizGenerator: Not enough words:', words.length);
     throw new Error('Quiz oluşturmak için en az 4 kelime gerekli. Şu anda ' + words.length + ' kelime var.');
   }
 
@@ -44,21 +51,27 @@ export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQu
   // Filter words by selected books if specified
   let filteredWords = availableWords;
   if (settings.selectedBooks.length > 0 && !settings.selectedBooks.includes('all')) {
+    console.log('🔍 QuizGenerator: Filtering words by books:', settings.selectedBooks);
     filteredWords = availableWords.filter(word => 
       settings.selectedBooks.includes(word.bookTitle)
     );
+    console.log('🔍 QuizGenerator: Filtered words count:', filteredWords.length);
   }
 
   if (filteredWords.length < 4) {
+    console.log('🔍 QuizGenerator: Not enough filtered words, using all words');
     filteredWords = availableWords; // Fallback to all words
   }
 
   // Shuffle words for randomness
   const shuffledWords = [...filteredWords].sort(() => Math.random() - 0.5);
+  console.log('🔍 QuizGenerator: Shuffled words:', shuffledWords.length);
 
   for (let i = 0; i < Math.min(settings.questionCount, shuffledWords.length); i++) {
     const word = shuffledWords[i];
     const questionType = settings.questionTypes[Math.floor(Math.random() * settings.questionTypes.length)];
+    
+    console.log(`🔍 QuizGenerator: Generating question ${i + 1} for word "${word.word}" with type "${questionType}"`);
     
     let question: QuizQuestion;
     
@@ -77,8 +90,10 @@ export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQu
     }
     
     questions.push(question);
+    console.log(`✅ QuizGenerator: Question ${i + 1} generated:`, question);
   }
 
+  console.log('✅ QuizGenerator: All questions generated:', questions.length);
   return questions;
 }
 
