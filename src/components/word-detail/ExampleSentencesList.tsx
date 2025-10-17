@@ -74,40 +74,53 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
         animate="visible"
         className="space-y-4"
       >
-        {exampleSentences.map((sentence, index) => (
-          <motion.div
-            key={index}
-            variants={staggerItem}
-            className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800/30"
-          >
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 mt-1">
-                <div className="w-6 h-6 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center">
-                  <span className="text-amber-600 dark:text-amber-400 text-xs font-bold">
-                    {index + 1}
-                  </span>
+        {exampleSentences.map((sentence, index) => {
+          // Cümle ve çeviriyi ayır
+          const parts = sentence.split('\n');
+          const englishSentence = parts[0];
+          const turkishTranslation = parts[1];
+          
+          return (
+            <motion.div
+              key={index}
+              variants={staggerItem}
+              className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800/30"
+            >
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 mt-1">
+                  <div className="w-6 h-6 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center">
+                    <span className="text-amber-600 dark:text-amber-400 text-xs font-bold">
+                      {index + 1}
+                    </span>
+                  </div>
+                </div>
+                
+                <div className="flex-1">
+                  <p className="text-foreground leading-relaxed mb-2">
+                    {highlightWord(englishSentence, word)}
+                  </p>
+                  
+                  {turkishTranslation && (
+                    <p className="text-foreground leading-relaxed mb-3 text-sm italic">
+                      {turkishTranslation}
+                    </p>
+                  )}
+                  
+                  <motion.button
+                    onClick={() => speakSentence(englishSentence)}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 dark:hover:bg-amber-900/70 text-amber-700 dark:text-amber-300 text-sm rounded-lg transition-colors"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    title="Cümleyi telaffuz et"
+                  >
+                    <Volume2 className="w-3 h-3" />
+                    <span>Telaffuz</span>
+                  </motion.button>
                 </div>
               </div>
-              
-              <div className="flex-1">
-                <p className="text-foreground leading-relaxed mb-3">
-                  {highlightWord(sentence, word)}
-                </p>
-                
-                <motion.button
-                  onClick={() => speakSentence(sentence)}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 dark:hover:bg-amber-900/70 text-amber-700 dark:text-amber-300 text-sm rounded-lg transition-colors"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  title="Cümleyi telaffuz et"
-                >
-                  <Volume2 className="w-3 h-3" />
-                  <span>Telaffuz</span>
-                </motion.button>
-              </div>
-            </div>
-          </motion.div>
-        ))}
+            </motion.div>
+          );
+        })}
       </motion.div>
 
       <motion.div

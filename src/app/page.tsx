@@ -30,6 +30,7 @@ export default function Home() {
   const [isClient, setIsClient] = useState(false);
   const [savedWords, setSavedWords] = useState<any[]>([]);
   const [booksRefreshTrigger, setBooksRefreshTrigger] = useState(0);
+  const [translationCache, setTranslationCache] = useState<Map<string, string>>(new Map());
   const sentencesPerPage = 10;
   
   const { user } = useAuth();
@@ -177,23 +178,41 @@ export default function Home() {
       const currentPageSentences = allSentences.slice(startIndex, endIndex);
       
       const bookSentencesWithTranslation: { sentence: string; pageNumber: number }[] = [];
+      
+      // Cache'den kontrol et ve sadece gerekli cümleleri çevir
       for (const sentenceData of currentPageSentences) {
-        try {
-          console.log(`🔄 Kitap cümlesi çevriliyor: ${sentenceData.sentence}`);
-          const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
-          const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
+        const cacheKey = sentenceData.sentence;
+        
+        if (translationCache.has(cacheKey)) {
+          // Cache'den al
+          const cachedTranslation = translationCache.get(cacheKey)!;
           bookSentencesWithTranslation.push({
-            sentence: combinedSentence,
+            sentence: `${sentenceData.sentence}\n${cachedTranslation}`,
             pageNumber: sentenceData.pageNumber
           });
-          console.log(`✅ Kitap cümlesi çeviri tamamlandı: ${result.translatedText}`);
-        } catch (error) {
-          console.error(`❌ Kitap cümlesi çeviri hatası:`, error);
-          // Çeviri başarısız olursa sadece İngilizce cümleyi ekle
-          bookSentencesWithTranslation.push({
-            sentence: sentenceData.sentence,
-            pageNumber: sentenceData.pageNumber
-          });
+        } else {
+          // Yeni çeviri yap ve cache'e ekle
+          try {
+            console.log(`🔄 Kitap cümlesi çevriliyor: ${sentenceData.sentence}`);
+            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
+            const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
+            
+            // Cache'e ekle
+            setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
+            
+            bookSentencesWithTranslation.push({
+              sentence: combinedSentence,
+              pageNumber: sentenceData.pageNumber
+            });
+            console.log(`✅ Kitap cümlesi çeviri tamamlandı: ${result.translatedText}`);
+          } catch (error) {
+            console.error(`❌ Kitap cümlesi çeviri hatası:`, error);
+            // Çeviri başarısız olursa sadece İngilizce cümleyi ekle
+            bookSentencesWithTranslation.push({
+              sentence: sentenceData.sentence,
+              pageNumber: sentenceData.pageNumber
+            });
+          }
         }
       }
       
@@ -265,7 +284,7 @@ export default function Home() {
     }
 
     setCurrentPage(newPage);
-    setIsSearching(true);
+    // Loading state gösterme - sadece sayfa değişikliği için
 
     try {
       // Translate sentences for new page
@@ -274,21 +293,39 @@ export default function Home() {
       const currentPageSentences = allBookSentences.slice(startIndex, endIndex);
       
       const bookSentencesWithTranslation: { sentence: string; pageNumber: number }[] = [];
+      
+      // Cache'den kontrol et ve sadece gerekli cümleleri çevir
       for (const sentenceData of currentPageSentences) {
-        try {
-          console.log(`🔄 Sayfa ${newPage} cümlesi çevriliyor: ${sentenceData.sentence}`);
-          const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
-          const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
+        const cacheKey = sentenceData.sentence;
+        
+        if (translationCache.has(cacheKey)) {
+          // Cache'den al
+          const cachedTranslation = translationCache.get(cacheKey)!;
           bookSentencesWithTranslation.push({
-            sentence: combinedSentence,
+            sentence: `${sentenceData.sentence}\n${cachedTranslation}`,
             pageNumber: sentenceData.pageNumber
           });
-        } catch (error) {
-          console.error(`❌ Sayfa ${newPage} cümlesi çeviri hatası:`, error);
-          bookSentencesWithTranslation.push({
-            sentence: sentenceData.sentence,
-            pageNumber: sentenceData.pageNumber
-          });
+        } else {
+          // Yeni çeviri yap ve cache'e ekle
+          try {
+            console.log(`🔄 Sayfa ${newPage} cümlesi çevriliyor: ${sentenceData.sentence}`);
+            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
+            const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
+            
+            // Cache'e ekle
+            setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
+            
+            bookSentencesWithTranslation.push({
+              sentence: combinedSentence,
+              pageNumber: sentenceData.pageNumber
+            });
+          } catch (error) {
+            console.error(`❌ Sayfa ${newPage} cümlesi çeviri hatası:`, error);
+            bookSentencesWithTranslation.push({
+              sentence: sentenceData.sentence,
+              pageNumber: sentenceData.pageNumber
+            });
+          }
         }
       }
 
@@ -303,8 +340,6 @@ export default function Home() {
     } catch (error) {
       console.error('Sayfa değiştirme hatası:', error);
       alert('Sayfa değiştirilirken bir hata oluştu.');
-    } finally {
-      setIsSearching(false);
     }
   };
 
