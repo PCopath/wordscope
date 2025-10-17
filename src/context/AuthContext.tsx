@@ -117,13 +117,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setTimeout(() => reject(new Error('Profile fetch timeout')), 5000)
       )
       
-      const { data, error } = await Promise.race([profilePromise, timeoutPromise]) as any
+      const { data, error } = await Promise.race([profilePromise, timeoutPromise]) as { data: unknown; error: unknown }
 
       if (error) {
         console.error('❌ Error fetching user profile:', error)
         
         // If profile doesn't exist, try to create one
-        if (error.code === 'PGRST116' || error.message?.includes('No rows found')) {
+        if ((error as { code?: string; message?: string }).code === 'PGRST116' || (error as { code?: string; message?: string }).message?.includes('No rows found')) {
           console.log('🔄 Profile not found, attempting to create...')
           await createUserProfile(userId)
           return
@@ -135,7 +135,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       console.log('✅ Profile fetched:', data)
-      setAppUser(data)
+      setAppUser(data as AppUser | null)
     } catch (error) {
       console.error('❌ Error fetching user profile:', error)
       // Continue without profile data

@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { SearchResult } from '@/types';
+import { SearchResult, SavedWord } from '@/types';
 import WordHeader from './WordHeader';
 import DefinitionsList from './DefinitionsList';
 import BookSentencesList from './BookSentencesList';
@@ -14,7 +14,7 @@ interface WordDetailCardProps {
   onPageChange?: (page: number) => void;
   bookTitle?: string;
   bookId?: string;
-  onWordSaved?: () => void;
+  onWordSaved?: (newWord: SavedWord) => void;
 }
 
 export default function WordDetailCard({ result, isLoading = false, onPageChange, bookTitle, bookId, onWordSaved }: WordDetailCardProps) {

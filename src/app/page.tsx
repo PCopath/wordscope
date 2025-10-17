@@ -7,13 +7,13 @@ import { WordDetailCard } from '@/components/word-detail';
 import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook';
 import { BookSelector } from '@/components/books';
 import { Header, Footer, CacheManagement } from './components';
-import { BookData, SearchResult, WordDefinition } from '@/types';
+import { BookData, SearchResult, WordDefinition, SavedWord } from '@/types';
 import { findSentencesWithWord } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
 import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import { createBook, getBooksByUser } from '@/lib/supabase/books';
-import { saveWordToNotebook, getNotebookWords } from '@/lib/supabase/saved-words';
+import { createBook } from '@/lib/supabase/books';
+import { getNotebookWords } from '@/lib/supabase/saved-words';
 
 export default function Home() {
   const [bookData, setBookData] = useState<BookData | null>(null);
@@ -28,7 +28,7 @@ export default function Home() {
   const [allBookSentences, setAllBookSentences] = useState<{ sentence: string; pageNumber: number }[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [isClient, setIsClient] = useState(false);
-  const [savedWords, setSavedWords] = useState<any[]>([]);
+  const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
   const [booksRefreshTrigger, setBooksRefreshTrigger] = useState(0);
   const [translationCache, setTranslationCache] = useState<Map<string, string>>(new Map());
   const sentencesPerPage = 10;

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Loader2 } from 'lucide-react';
 import { WordSearchProps } from '@/types';
-import { fadeInUp, scaleIn, smoothTransition } from '@/lib/animations';
+import { fadeInUp, smoothTransition } from '@/lib/animations';
 
 interface SearchBarProps extends WordSearchProps {
   disabled?: boolean;
@@ -141,7 +141,7 @@ export default function SearchBar({ onSearch, isLoading = false, disabled = fals
           <>
             Kelime aramak için önce bir kitap yüklemeniz gerekiyor.
             <br />
-            <span className="text-xs opacity-75">Yukarıdaki "Kitap Yükle" bölümünden PDF dosyanızı seçin.</span>
+            <span className="text-xs opacity-75">Yukarıdaki &quot;Kitap Yükle&quot; bölümünden PDF dosyanızı seçin.</span>
           </>
         ) : (
           <>

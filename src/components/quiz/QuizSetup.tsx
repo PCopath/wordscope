@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Play, BookOpen, Settings, AlertCircle } from 'lucide-react';
+import { Play, BookOpen, AlertCircle } from 'lucide-react';
 import { SavedWord, QuizSettings } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
@@ -208,8 +208,8 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
                 >
                   <input
                     type="checkbox"
-                    checked={settings.questionTypes.includes(key as any)}
-                    onChange={() => handleQuestionTypeToggle(key as any)}
+                    checked={settings.questionTypes.includes(key as 'translation' | 'definition' | 'usage')}
+                    onChange={() => handleQuestionTypeToggle(key as 'translation' | 'definition' | 'usage')}
                     className="w-4 h-4 text-primary border-input rounded focus:ring-primary/20"
                   />
                   <div className="flex-1">
@@ -287,7 +287,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
               ].map(({ key, label, desc }) => (
                 <motion.button
                   key={key}
-                  onClick={() => setSettings(prev => ({ ...prev, difficulty: key as any }))}
+                  onClick={() => setSettings(prev => ({ ...prev, difficulty: key as 'easy' | 'medium' | 'hard' }))}
                   className={`px-4 py-3 rounded-lg border transition-colors ${
                     settings.difficulty === key
                       ? 'bg-primary text-primary-foreground border-primary'

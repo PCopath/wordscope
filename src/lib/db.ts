@@ -1,4 +1,4 @@
-import { WordData, BookData, SearchResult, SavedWord, VocabularyNotebook } from '@/types';
+import { WordData, BookData, SearchResult, SavedWord } from '@/types';
 import { notebookEvents } from './events';
 
 interface CacheInfo {
@@ -7,7 +7,7 @@ interface CacheInfo {
 }
 
 // Server-side functions (will be moved to API routes later)
-export async function getWordData(_word: string): Promise<WordData | null> {
+export async function getWordData(): Promise<WordData | null> {
   // For now, return null - we'll implement this with API routes
   return null;
 }

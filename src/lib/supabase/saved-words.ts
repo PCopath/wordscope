@@ -1,5 +1,5 @@
 import { createClient } from './client'
-import { SavedWord } from '@/types/supabase'
+import { SavedWord } from '@/types'
 
 export async function saveWordToNotebook(
   userId: string, 
@@ -66,7 +66,7 @@ export async function saveWordToNotebook(
   }
 }
 
-export async function getNotebookWords(userId: string): Promise<any[]> {
+export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
   console.log('🔍 getNotebookWords: userId:', userId);
   
   try {
@@ -104,7 +104,7 @@ export async function getNotebookWords(userId: string): Promise<any[]> {
     console.log('🔍 getNotebookWords: REST API data:', data);
 
     // Transform data to match the expected format
-    const transformedData = (data || []).map(item => ({
+    const transformedData = (data || []).map((item: { id: string; user_id: string; book_id: string; word: string; translation: string; book_title: string; saved_at: string; occurrence_count: number; first_definition?: string }) => ({
       id: item.id,
       userId: item.user_id,
       bookId: item.book_id,

@@ -1,10 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { X, BookOpen, Heart } from 'lucide-react';
+import { X, BookOpen } from 'lucide-react';
 import { SavedWord } from '@/types';
-import { clientStorage } from '@/lib/db';
-import { scaleIn, smoothTransition } from '@/lib/animations';
+import { scaleIn } from '@/lib/animations';
 
 interface WordCardProps {
   word: SavedWord;

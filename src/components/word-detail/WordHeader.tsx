@@ -7,7 +7,7 @@ import { clientStorage } from '@/lib/db';
 import { SavedWord } from '@/types';
 import { scaleIn, smoothTransition } from '@/lib/animations';
 import { useAuth } from '@/context/AuthContext';
-import { saveWordToNotebook, removeWordFromNotebook, isWordSaved } from '@/lib/supabase/saved-words';
+import { saveWordToNotebook, isWordSaved } from '@/lib/supabase/saved-words';
 
 interface WordHeaderProps {
   word: string;
@@ -16,7 +16,7 @@ interface WordHeaderProps {
   bookTitle: string;
   firstDefinition?: string;
   bookId?: string;
-  onWordSaved?: () => void;
+  onWordSaved?: (newWord: SavedWord) => void;
 }
 
 export default function WordHeader({ 
