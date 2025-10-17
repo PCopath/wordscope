@@ -1,15 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { BookOpen, Search, Trash2, Download, Play, BookMarked } from 'lucide-react';
+import Image from 'next/image';
 import { SavedWord } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { notebookEvents } from '@/lib/events';
 import { useAuth } from '@/context/AuthContext';
 import { getNotebookWords, removeWordFromNotebook } from '@/lib/supabase/saved-words';
 import WordCard from '@/components/notebook/WordCard';
-import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
+import { fadeInUp, smoothTransition } from '@/lib/animations';
 
 export default function NotebookPage() {
   const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
@@ -154,17 +155,28 @@ export default function NotebookPage() {
         animate="visible"
         variants={fadeInUp}
         transition={smoothTransition}
-        className="bg-white dark:bg-card border-b border-border sticky top-0 z-10"
+        className="bg-white/80 dark:bg-card/80 backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-20"
       >
-        <div className="max-w-6xl mx-auto px-4 py-6">
+        <div className="max-w-6xl mx-auto px-4 py-4 md:py-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-3">
-                <BookMarked className="w-8 h-8 text-primary" />
-                📚 Kelime Defteri
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                Kaydettiğiniz kelimeleri yönetin ve çalışın
+            <div className="flex-1">
+              <motion.h1 
+                className="text-2xl md:text-3xl font-bold text-foreground flex items-center cursor-pointer"
+                whileHover={{ scale: 1.02 }}
+                onClick={() => window.location.href = '/'}
+                title="Ana sayfaya dön"
+              >
+                <Image
+                  src="/android-chrome-512x512.png"
+                  alt="WordScope"
+                  width={56}
+                  height={56}
+                  className="w-14 h-14 md:w-20 md:h-20 -mr-1"
+                />
+                WordScope
+              </motion.h1>
+              <p className="text-muted-foreground mt-1 text-sm md:text-base">
+                Kelime Defteri - Kaydettiğiniz kelimeleri yönetin ve çalışın
               </p>
             </div>
             
@@ -305,11 +317,11 @@ export default function NotebookPage() {
             </motion.button>
           </motion.div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredWords.map((word, index) => (
               <div
                 key={`${word.word}-${word.bookTitle}`}
-                className="relative z-10"
+                className="relative"
               >
                 <WordCard
                   word={word}

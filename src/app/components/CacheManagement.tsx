@@ -45,7 +45,7 @@ export default function CacheManagement({
                 🗄️ Cache Yönetimi
               </h3>
               <p className="text-blue-600 dark:text-blue-400 text-sm">
-                <strong>{totalCachedWords}</strong> kelime cache'de saklanıyor
+                <strong>{totalCachedWords}</strong> kelime cache&apos;de saklanıyor
               </p>
             </div>
           </div>
@@ -89,7 +89,7 @@ export default function CacheManagement({
           >
             <div className="p-4 bg-white dark:bg-card/50">
               <p className="text-blue-700 dark:text-blue-300 text-sm mb-4">
-                Bu kelimeler tekrar arandığında API'ye istek atılmayacak ve daha hızlı sonuç alacaksınız.
+                Bu kelimeler tekrar arandığında API&apos;ye istek atılmayacak ve daha hızlı sonuç alacaksınız.
               </p>
               
               <div className="flex flex-wrap gap-2">

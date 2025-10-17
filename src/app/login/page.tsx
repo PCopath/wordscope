@@ -43,7 +43,7 @@ export default function LoginPage() {
             <BookOpen className="w-8 h-8 text-blue-600" />
           </motion.div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            WordScope'a Hoş Geldiniz
+            WordScope&apos;a Hoş Geldiniz
           </h1>
           <p className="text-gray-600">
             İngilizce kitaplarınızı yükleyin, kelimeleri öğrenin ve quiz yapın

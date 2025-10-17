@@ -1,5 +1,6 @@
 import { createClient } from './client'
 import { QuizSession, QuizAnswer } from '@/types/supabase'
+import { SavedWord } from '@/types'
 
 export async function createQuizSession(
   userId: string, 
@@ -37,7 +38,7 @@ export async function saveQuizAnswer(
   sessionId: string,
   questionData: {
     id: string
-    word: any
+    word: SavedWord
     type: 'translation' | 'definition' | 'usage'
     question: string
     correctAnswer: string

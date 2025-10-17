@@ -88,26 +88,26 @@ export const staggerItem: Variants = {
 
 // Common transition configurations
 export const springTransition = {
-  type: 'spring',
+  type: 'spring' as const,
   stiffness: 300,
   damping: 30
 };
 
 export const smoothTransition = {
-  type: 'tween',
+  type: 'tween' as const,
   duration: 0.3,
-  ease: 'easeInOut'
+  ease: 'easeInOut' as const
 };
 
 export const quickTransition = {
-  type: 'tween',
+  type: 'tween' as const,
   duration: 0.2,
-  ease: 'easeOut'
+  ease: 'easeOut' as const
 };
 
 // Layout animations
 export const layoutTransition = {
-  type: 'spring',
+  type: 'spring' as const,
   stiffness: 400,
   damping: 30
 };

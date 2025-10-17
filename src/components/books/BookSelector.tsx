@@ -128,7 +128,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
     }
   }, [refreshTrigger, user, refreshBooks]);
 
-  const handleBookUploaded = (book: BookData) => {
+  const _handleBookUploaded = (book: BookData) => {
     setBooks(prev => [book, ...prev]);
     onBookSelect(book);
     onBookUploaded(book);
@@ -150,7 +150,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
       ) : books.length === 0 ? (
         <div className="text-center py-8">
           <p className="text-gray-600 mb-4">Henüz kitap yüklenmemiş</p>
-          <p className="text-sm text-gray-500">Yukarıdaki "Kitap Yükle" bölümünden kitap yükleyebilirsiniz</p>
+          <p className="text-sm text-gray-500">Yukarıdaki &quot;Kitap Yükle&quot; bölümünden kitap yükleyebilirsiniz</p>
         </div>
       ) : (
         <div className="space-y-3">

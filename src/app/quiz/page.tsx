@@ -17,7 +17,7 @@ type QuizState = 'setup' | 'question' | 'results';
 export default function QuizPage() {
   const [currentState, setCurrentState] = useState<QuizState>('setup');
   const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
-  const [quizSettings, setQuizSettings] = useState<QuizSettings | null>(null);
+  const [, setQuizSettings] = useState<QuizSettings | null>(null);
   const [quizSession, setQuizSession] = useState<QuizSession | null>(null);
   const [isClient, setIsClient] = useState(false);
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
@@ -87,7 +87,7 @@ export default function QuizPage() {
             setTimeout(() => reject(new Error('Supabase session creation timeout')), 5000)
           );
           
-          const supabaseSession = await Promise.race([supabasePromise, timeoutPromise]);
+          const supabaseSession = await Promise.race([supabasePromise, timeoutPromise]) as { id: string };
           setCurrentSessionId(supabaseSession.id);
           console.log('✅ QuizPage: Supabase session created:', supabaseSession.id);
         } catch (error) {
@@ -190,7 +190,7 @@ export default function QuizPage() {
     window.location.href = '/';
   };
 
-  const handleReviewWords = (words: QuizQuestion[]) => {
+  const handleReviewWords = (_words: QuizQuestion[]) => {
     // For now, just restart the quiz with wrong words
     // In the future, this could create a new quiz with only wrong words
     handleRestart();
@@ -241,14 +241,14 @@ export default function QuizPage() {
                 <motion.button
                   onClick={() => {
                     // Add some test words for demo purposes
-                    const testWords = [
-                      { word: 'beautiful', translation: 'güzel', bookTitle: 'Test Book', context: 'A beautiful day', pageNumber: 1 },
-                      { word: 'amazing', translation: 'şaşırtıcı', bookTitle: 'Test Book', context: 'An amazing story', pageNumber: 2 },
-                      { word: 'wonderful', translation: 'harika', bookTitle: 'Test Book', context: 'A wonderful experience', pageNumber: 3 },
-                      { word: 'fantastic', translation: 'fantastik', bookTitle: 'Test Book', context: 'A fantastic idea', pageNumber: 4 },
-                      { word: 'excellent', translation: 'mükemmel', bookTitle: 'Test Book', context: 'An excellent result', pageNumber: 5 }
+                    const testWords: SavedWord[] = [
+                      { word: 'beautiful', translation: 'güzel', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
+                      { word: 'amazing', translation: 'şaşırtıcı', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
+                      { word: 'wonderful', translation: 'harika', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
+                      { word: 'fantastic', translation: 'fantastik', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
+                      { word: 'excellent', translation: 'mükemmel', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 }
                     ];
-                    clientStorage.saveNotebookWords(testWords);
+                    // Test words for development - no need to save to storage
                     setSavedWords(testWords);
                     console.log('✅ Test words added:', testWords);
                   }}
@@ -291,7 +291,7 @@ export default function QuizPage() {
               <div className="flex items-center gap-2">
                 <BookOpen className="w-6 h-6 text-primary" />
                 <h1 className="text-xl font-bold text-foreground">
-                  🎯 Kelime Quiz'i
+                  🎯 Kelime Quiz&apos;i
                 </h1>
               </div>
             </div>
