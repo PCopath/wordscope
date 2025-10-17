@@ -99,4 +99,4 @@ Bu proje MIT lisansı altında lisanslanmıştır.
 
 ## 📞 İletişim
 
-Sorularınız için issue açabilir veya iletişime geçebilirsiniz.
+Sorularınız için issue açabilir veya iletişime geçebilirsiniz.# Vercel deployment fix
