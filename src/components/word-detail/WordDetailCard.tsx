@@ -81,7 +81,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
     >
       <AnimatePresence mode="wait">
         <motion.div
-          key={result.word}
+          key={`${result.word}-${result.currentPage}`}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
