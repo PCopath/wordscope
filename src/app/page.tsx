@@ -8,7 +8,7 @@ import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook';
 import { BookSelector } from '@/components/books';
 import { Header, Footer, CacheManagement } from './components';
 import { BookData, SearchResult, WordDefinition } from '@/types';
-import { findSentencesWithWord, cleanPdfText } from '@/lib/pdf';
+import { findSentencesWithWord } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
 import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -29,6 +29,7 @@ export default function Home() {
   const [currentPage, setCurrentPage] = useState(1);
   const [isClient, setIsClient] = useState(false);
   const [savedWords, setSavedWords] = useState<any[]>([]);
+  const [booksRefreshTrigger, setBooksRefreshTrigger] = useState(0);
   const sentencesPerPage = 10;
   
   const { user } = useAuth();
@@ -38,72 +39,26 @@ export default function Home() {
     setIsClient(true);
   }, []);
 
-  // Load book and saved words on component mount
+  // Load saved words and cache info on component mount
   useEffect(() => {
     if (!isClient) return;
     
     const loadData = async () => {
       if (user) {
-        // Load from Supabase for authenticated users
-        try {
-          const books = await getBooksByUser(user.id);
-          if (books.length > 0) {
-            const latestBook = books[0];
-            setBookData({
-              id: latestBook.id,
-              userId: latestBook.user_id,
-              title: latestBook.title,
-              text: latestBook.text,
-              uploadedAt: latestBook.uploaded_at
-            });
-          } else {
-            // If no books in Supabase, check localStorage and migrate
-            const savedBook = clientStorage.getBook();
-            if (savedBook) {
-              try {
-                const savedBookData = await createBook(user.id, savedBook.title, savedBook.text);
-                setBookData({
-                  ...savedBook,
-                  id: savedBookData.id,
-                  userId: savedBookData.user_id
-                });
-                // Remove from localStorage after successful migration
-                clientStorage.clearBook();
-              } catch (error) {
-                console.error('Error migrating book to Supabase:', error);
-                // Fallback to localStorage book without id
-                setBookData(savedBook);
-              }
-            } else {
-              // If no books in Supabase and no localStorage book, 
-              // keep existing bookData to prevent SearchBar from disappearing
-              // Only set to null if bookData is already null
-              setBookData(prevBookData => {
-                if (prevBookData) {
-                  // Keep existing bookData but add user info if missing
-                  return {
-                    ...prevBookData,
-                    userId: user.id
-                  };
-                }
-                return null;
-              });
-            }
+        // Load saved words from Supabase only if not already loaded
+        if (savedWords.length === 0) {
+          try {
+            const words = await getNotebookWords(user.id);
+            setSavedWords(words);
+          } catch (error) {
+            console.error('Error loading saved words:', error);
           }
-          
-          const words = await getNotebookWords(user.id);
-          setSavedWords(words);
-        } catch (error) {
-          console.error('Error loading user data:', error);
         }
       } else {
-        // Load from localStorage for non-authenticated users (read-only mode)
+        // For non-authenticated users, check localStorage for book
         const savedBook = clientStorage.getBook();
         if (savedBook) {
           setBookData(savedBook);
-        } else {
-          // Only clear bookData if it's not already null
-          setBookData(prevBookData => prevBookData || null);
         }
       }
       
@@ -129,6 +84,13 @@ export default function Home() {
         };
         console.log('✅ Kitap Supabase\'e kaydedildi:', updatedBook);
         setBookData(updatedBook);
+        // BookSelector'ı yenile
+        console.log('🔄 refreshTrigger artırılıyor...');
+        setBooksRefreshTrigger(prev => {
+          const newValue = prev + 1;
+          console.log('🔄 refreshTrigger yeni değer:', newValue);
+          return newValue;
+        });
       } catch (error) {
         console.error('❌ Error saving book:', error);
         alert('Kitap kaydedilirken bir hata oluştu.');
@@ -144,6 +106,7 @@ export default function Home() {
   };
 
   const handleBookSelect = (book: BookData) => {
+    console.log('📚 Kitap seçildi:', book.title);
     setBookData(book);
     // Clear search result when switching books
     setSearchResult(null);
@@ -171,9 +134,8 @@ export default function Home() {
       setAllBookSentences(allSentences);
       setCurrentPage(1); // Reset to first page
       
-      // Count word occurrences in the book (use cleaned text)
-      const cleanedText = cleanPdfText(bookData.text);
-      const wordCount = (cleanedText.toLowerCase().match(new RegExp(`\\b${word.toLowerCase()}\\b`, 'g')) || []).length;
+      // Count word occurrences in the book
+      const wordCount = (bookData.text.toLowerCase().match(new RegExp(`\\b${word.toLowerCase()}\\b`, 'g')) || []).length;
       
       // Get translation and examples
       const wordLower = word.toLowerCase();
@@ -196,11 +158,13 @@ export default function Home() {
       // Get detailed word definitions from Free Dictionary API
       let wordDefinitions: WordDefinition[] = [];
       try {
+        console.log(`🔍 "${word}" kelimesi için detaylı tanımlar alınıyor...`);
         const wordDetails = await getWordDefinitions(word);
         wordDefinitions = wordDetails.definitions.map((def, index) => ({
           ...def,
           translation: wordDetails.translations[index]
         }));
+        console.log(`✅ ${wordDefinitions.length} adet tanım alındı`);
       } catch (error) {
         console.error('❌ Kelime tanımları alınamadı:', error);
         // Hata durumunda boş array kullan
@@ -356,6 +320,7 @@ export default function Home() {
             selectedBook={bookData}
             onBookSelect={handleBookSelect}
             onBookUploaded={handleBookUploaded}
+            refreshTrigger={booksRefreshTrigger}
           />
           
           <SearchBar 
@@ -380,9 +345,12 @@ export default function Home() {
             onPageChange={handlePageChange}
             bookTitle={bookData?.title || 'Unknown Book'}
             bookId={bookData?.id}
-            onWordSaved={() => {
-              // Refresh saved words when a word is saved
-              if (user) {
+            onWordSaved={(newWord) => {
+              // Add new word to saved words list instead of reloading all
+              if (newWord) {
+                setSavedWords(prev => [...prev, newWord]);
+              } else if (user) {
+                // Fallback: reload all words if newWord is not provided
                 getNotebookWords(user.id).then(setSavedWords).catch(console.error);
               }
             }}

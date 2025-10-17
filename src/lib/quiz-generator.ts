@@ -35,7 +35,7 @@ const mockUsageExamples: { [key: string]: string[] } = {
 
 export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQuestion[] {
   if (words.length < 4) {
-    throw new Error('En az 4 kelime gerekli quiz için');
+    throw new Error('Quiz oluşturmak için en az 4 kelime gerekli. Şu anda ' + words.length + ' kelime var.');
   }
 
   const questions: QuizQuestion[] = [];

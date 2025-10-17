@@ -29,6 +29,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
   useEffect(() => {
     if (isClient) {
       const words = selectedWords || clientStorage.getNotebookWords();
+      console.log('🔍 QuizSetup: Setting saved words:', words.length, words);
       setSavedWords(words);
     }
   }, [isClient, selectedWords]);
@@ -39,10 +40,32 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
   };
 
   const handleStartQuiz = () => {
+    console.log('🔍 QuizSetup: Starting quiz with:', { 
+      savedWordsCount: savedWords.length, 
+      settings, 
+      savedWords 
+    });
+    
     if (savedWords.length < 4) {
+      console.log('❌ QuizSetup: Not enough words:', savedWords.length);
       alert('Quiz başlatmak için en az 4 kelime gerekli!');
       return;
     }
+    
+    // Check if we have enough words for the selected question count
+    const availableWords = settings.selectedBooks.includes('all') 
+      ? savedWords 
+      : savedWords.filter(word => settings.selectedBooks.includes(word.bookTitle));
+    
+    console.log('🔍 QuizSetup: Available words after filtering:', availableWords.length, availableWords);
+    
+    if (availableWords.length < 4) {
+      console.log('❌ QuizSetup: Not enough words after filtering:', availableWords.length);
+      alert('Seçilen kitaplarda yeterli kelime yok! En az 4 kelime gerekli.');
+      return;
+    }
+    
+    console.log('✅ QuizSetup: Starting quiz...');
     onStartQuiz(settings);
   };
 
