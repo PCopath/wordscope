@@ -1,23 +1,17 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { Moon, Sun, BookOpen, Menu, LogOut, User, X } from 'lucide-react';
+import { BookOpen, Menu, LogOut, User, X } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
-import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { fadeInDown } from '@/lib/animations';
 
 export default function Header() {
-  const { setTheme, resolvedTheme } = useTheme();
   const { user, signOut } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   console.log('🔍 Header: user state:', user?.email || 'No user');
-
-  const toggleTheme = () => {
-    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
-  };
 
   const goToNotebook = () => {
     window.location.href = '/notebook';
@@ -123,21 +117,6 @@ export default function Header() {
                 <span className="text-sm font-medium">Giriş Yap</span>
               </motion.button>
             )}
-
-            {/* Theme Toggle */}
-            <motion.button
-              onClick={toggleTheme}
-              className="p-2 rounded-lg bg-muted hover:bg-muted/80 text-foreground transition-colors"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              title={resolvedTheme === 'dark' ? 'Açık tema' : 'Koyu tema'}
-            >
-              {resolvedTheme === 'dark' ? (
-                <Sun className="w-5 h-5" />
-              ) : (
-                <Moon className="w-5 h-5" />
-              )}
-            </motion.button>
 
             {/* Mobile Menu Button */}
             <motion.button
