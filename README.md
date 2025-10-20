@@ -1,102 +1,198 @@
 # 📘 WordScope
 
-İngilizce kitaplarınız için akıllı okuma yardımcısı. PDF formatındaki İngilizce kitapları yükleyin, kelime arayın ve Türkçe çevirilerini görün.
+Smart reading companion for your English books. Upload a book (PDF text extraction supported), search any word, see Turkish translations and definitions, view every sentence from your book that contains the word, and practice with a built‑in quiz.
 
-## ✨ Özellikler
+## 🔴 Live Demo
 
-- **PDF Yükleme**: İngilizce kitapları PDF formatında yükleyin
-- **Kelime Arama**: Kitapta geçen kelimeleri arayın
-- **Cümle Bulma**: Kelimenin geçtiği tüm cümleleri görün
-- **Türkçe Çeviri**: Kelimelerin Türkçe anlamlarını öğrenin
-- **Örnek Cümleler**: Ek örnek cümleler ile kelimeyi pekiştirin
-- **Yerel Depolama**: Yüklenen kitaplar ve arama sonuçları tarayıcıda saklanır
+- Deployed app: [wordscope.vercel.app](https://wordscope.vercel.app/)
 
-## 🚀 Kurulum
+## ✨ What You Can Do
 
-1. Projeyi klonlayın:
+- **Upload books**: Add your English books and keep them available per user
+- **Search words fast**: Find all in‑book sentences containing a word
+- **See meaning & usage**: Definitions, Turkish translation, and generated example sentences
+- **Paginated context**: Browse matched sentences with translations page by page
+- **Notebook**: Save words to your personal notebook; later use them for quizzes
+- **Quiz mode**: Generate quizzes from your saved words (translation/definition/usage)
+- **Caching**: Client cache for faster repeated searches, with UI to clear per‑word/all
+- **Authentication (optional)**: Google Sign‑In; sync books and notebook with Supabase
+
+## 📂 High‑Level Architecture
+
+- **UI**: Next.js App Router, React Server Components by default; client components for interactive features
+- **State**: Lightweight local state in pages/components; `AuthContext` for auth/session
+- **Storage**:
+  - Unauthenticated users: browser `localStorage` (books, cached searches, notebook)
+  - Authenticated users: Supabase (books, saved words, quiz sessions)
+- **Services**:
+  - Dictionary/definitions via Free Dictionary API wrapper
+  - Translation via Google (wrapper with graceful fallback)
+  - Example sentence generation via Hugging Face (optional)
+- **PDF**: Text extraction utilities to find sentences containing a given word
+
+## 🚀 Getting Started
+
+1) Clone and install
 ```bash
 git clone <repository-url>
 cd wordscope
-```
-
-2. Bağımlılıkları yükleyin:
-```bash
 npm install
 ```
 
-3. Geliştirme sunucusunu başlatın:
+2) Create an environment file
 ```bash
-npm run dev
+cp .env.example .env.local
 ```
 
-4. Tarayıcınızda `http://localhost:3000` adresini açın.
+3) Fill environment variables (see below), then run dev
+```bash
+npm run dev
+# open http://localhost:3000
+```
 
-## 🛠️ Teknolojiler
+## 🔐 Environment Variables
 
-- **Next.js 14** - React framework
-- **TypeScript** - Tip güvenliği
-- **TailwindCSS** - Styling
-- **pdfjs-dist** - PDF metin çıkarma
-- **localStorage** - Yerel veri depolama
+Create `.env.local` with the following keys (only the Supabase ones are required for auth/cloud persistence; the others are optional with graceful fallbacks):
 
-## 📁 Proje Yapısı
+```bash
+# Supabase (required for auth + cloud persistence)
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+
+# Google Translate API (optional; app falls back if not provided)
+NEXT_PUBLIC_GOOGLE_TRANSLATE_API_KEY=...
+
+# Hugging Face (optional; example sentence generation)
+NEXT_PUBLIC_HF_API_KEY=...
+```
+
+If you don't configure Supabase, the app still works locally using `localStorage` (books, notebook, cache). Auth-only features (cross-device sync) will be disabled.
+
+## 🧭 App Routes
+
+- `/` Home: upload/select book, search words, view results, manage cache, open notebook
+- `/quiz` Quiz: create and take quizzes from saved words
+- `/login` Login: Google Sign‑In
+- `/auth/callback` Auth callback route for Supabase OAuth
+- `/auth/auth-code-error` Error handoff route for OAuth code errors
+
+## 🧩 Key UI Components
+
+- `src/app/page.tsx`: Home experience wiring (upload, select, search, results, cache, notebook)
+- `src/components/search/SearchBar.tsx`: Word input and search action
+- `src/components/word-detail/WordDetailCard.tsx`: Composed word result card (header, definitions, sentences, examples)
+- `src/components/WordResults/*`: Result subcomponents: `WordHeader`, `WordDefinitions`, `BookSentences`, `ExampleSentences`
+- `src/components/notebook/*`: Notebook panels (desktop + mobile) and word cards
+- `src/components/books/BookSelector.tsx`: Select or upload books (handles refresh trigger)
+- `src/components/upload/UploadSection.tsx`: PDF/text upload entry
+- `src/app/quiz/page.tsx` + `src/components/quiz/*`: Quiz setup, questions, results
+- `src/app/components/{Header,Footer,CacheManagement}.tsx`: Layout and cache controls
+
+## 🔗 Data & Services
+
+- `src/lib/pdf.ts`: Sentence extraction utilities from book text
+- `src/lib/api/`:
+  - `dictionary.ts`: Definitions via Free Dictionary API
+  - `translation.ts`: Google translation wrapper (with error handling)
+  - `examples.ts`: Example sentence generation (Hugging Face)
+- `src/lib/db.ts`: Client storage helpers (localStorage, caching) and mock data
+- `src/lib/quiz-generator.ts`: Build quiz questions from saved words; compute quiz stats
+- `src/context/AuthContext.tsx`: Supabase auth, profile bootstrap/creation, and session state
+- `src/lib/supabase/*`: Data access for books, saved words, quiz sessions
+
+## 🔍 Core Flows
+
+- **Upload a book**
+  - Anonymous: persisted in localStorage
+  - Authenticated: persisted in Supabase (`books` table), still available locally for speed
+
+- **Search a word**
+  - Checks client cache first; otherwise:
+  - Finds all book sentences containing the word and paginates results
+  - Fetches translation and detailed definitions
+  - Optionally generates example sentences
+  - Caches the final `SearchResult` locally for subsequent visits
+
+- **Notebook**
+  - Save interesting words with their translation and book context
+  - Used later to generate quizzes
+
+- **Quiz**
+  - Choose question count/types and filter by books
+  - Multiple choice questions (translation/definition/usage)
+  - Saves progress/results to Supabase when signed in; otherwise stays local
+
+## 🛠️ Tech Stack
+
+- Next.js 14 (App Router), React 18, TypeScript
+- Tailwind CSS, Framer Motion, Lucide Icons
+- Supabase (Auth + Postgres + client SDK)
+- pdfjs/text extraction utilities
+
+## 🧱 Project Structure (simplified)
 
 ```
 src/
-├── app/                 # Next.js App Router
-│   ├── layout.tsx      # Ana layout
-│   └── page.tsx        # Ana sayfa
-├── components/         # React bileşenleri
-│   ├── UploadBook.tsx  # PDF yükleme bileşeni
-│   ├── WordSearch.tsx  # Kelime arama bileşeni
-│   └── WordResults.tsx # Sonuç gösterme bileşeni
-├── lib/               # Yardımcı fonksiyonlar
-│   ├── db.ts          # Veritabanı işlemleri
-│   └── pdf.ts         # PDF işleme
-├── types/             # TypeScript tip tanımları
-│   └── index.ts       # Ana tip tanımları
-└── data/              # Veri dosyaları
-    ├── words.json     # Kelime veritabanı
-    └── examples.json  # Örnek cümleler
+├─ app/
+│  ├─ layout.tsx
+│  ├─ page.tsx
+│  ├─ login/page.tsx
+│  ├─ quiz/page.tsx
+│  └─ auth/
+│     ├─ callback/route.ts
+│     └─ auth-code-error/page.tsx
+├─ components/
+│  ├─ books/
+│  ├─ notebook/
+│  ├─ quiz/
+│  ├─ search/
+│  ├─ upload/
+│  ├─ word-detail/
+│  └─ WordResults/*
+├─ context/AuthContext.tsx
+├─ lib/
+│  ├─ api/{dictionary,translation,examples}.ts
+│  ├─ supabase/{client,server,books,saved-words,quiz}.ts
+│  ├─ pdf.ts, db.ts, quiz-generator.ts, animations.ts
+│  └─ api.ts (barrel)
+└─ types/
+   ├─ index.ts
+   └─ supabase.ts
 ```
 
-## 🎯 Kullanım
+## 🧪 Development Tips
 
-1. **Kitap Yükleme**: Ana sayfada PDF dosyanızı seçin ve yükleyin
-2. **Kelime Arama**: Yüklenen kitapta aramak istediğiniz kelimeyi yazın
-3. **Sonuçları İnceleme**: 
-   - Kelimenin Türkçe çevirisini görün
-   - Kitapta geçen cümleleri inceleyin
-   - Ek örnek cümlelerle kelimeyi pekiştirin
+- The app prefers server components; interactive pieces are isolated as client components
+- Keep props stable; avoid passing fresh objects/functions unnecessarily
+- Use the notebook and cache management UI on the home page for quick iterations
+- Quiz flow includes timeouts to prevent long UI blocking when network is flaky
 
-## 🔧 Geliştirme
+## 🚀 Deployment
 
-### Yeni Özellik Ekleme
+- Designed to run well on Vercel (Next.js App Router)
+- Ensure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set in Vercel Project → Settings → Environment Variables
+- Optional keys (Translate/Hugging Face) can also be added if you want those features in production
 
-1. Gerekli tipleri `src/types/index.ts` dosyasına ekleyin
-2. Bileşenleri `src/components/` klasörüne ekleyin
-3. Yardımcı fonksiyonları `src/lib/` klasörüne ekleyin
+## 🔒 Privacy & Security
 
-### Çeviri API'si Entegrasyonu
+- Anonymous users’ data stays in the browser via `localStorage`
+- Signed-in users are stored in Supabase under their user id
+- Do not commit `.env.local`; rotate keys when needed
 
-Şu anda çeviriler için dummy fonksiyon kullanılıyor. Gerçek bir çeviri API'si entegre etmek için:
+## ♿ Accessibility & Mobile
 
-1. `src/lib/pdf.ts` dosyasındaki `translateToTurkish` fonksiyonunu güncelleyin
-2. API anahtarınızı environment variable olarak ekleyin
-3. Hata yönetimi ekleyin
+- Mobile‑first UI with proper 44×44 tap targets, safe areas, and no horizontal scrolling
+- Text contrast and focus states considered; respects prefers‑reduced‑motion
+- Images and icons optimized for layout stability
 
-## 📝 Lisans
+## 🤝 Contributing
 
-Bu proje MIT lisansı altında lisanslanmıştır.
+1. Fork the repo
+2. Create a feature branch: `git checkout -b feat/your-feature`
+3. Commit changes: `git commit -m "feat: add your feature"`
+4. Push: `git push origin feat/your-feature`
+5. Open a Pull Request
 
-## 🤝 Katkıda Bulunma
+## 📄 License
 
-1. Fork yapın
-2. Feature branch oluşturun (`git checkout -b feature/amazing-feature`)
-3. Commit yapın (`git commit -m 'Add amazing feature'`)
-4. Push yapın (`git push origin feature/amazing-feature`)
-5. Pull Request oluşturun
-
-## 📞 İletişim
-
-Sorularınız için issue açabilir veya iletişime geçebilirsiniz.# Vercel deployment fix
+MIT License
