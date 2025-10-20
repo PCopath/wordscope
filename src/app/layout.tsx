@@ -17,9 +17,26 @@ export const metadata: Metadata = {
   title: "WordScope - İngilizce Okuma Yardımcısı",
   description: "İngilizce kitaplarınız için akıllı okuma yardımcısı. Kelime arayın, çevirileri görün ve örnek cümleler bulun.",
   icons: {
-    icon: '/android-chrome-512x512.png',
-    shortcut: '/android-chrome-512x512.png',
-    apple: '/android-chrome-512x512.png',
+    icon: [
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' }
+    ],
+    shortcut: '/favicon-32x32.png',
+    apple: '/apple-touch-icon.png',
+    other: [
+      {
+        rel: 'icon',
+        type: 'image/png',
+        sizes: '192x192',
+        url: '/android-chrome-192x192.png',
+      },
+      {
+        rel: 'icon',
+        type: 'image/png',
+        sizes: '512x512',
+        url: '/android-chrome-512x512.png',
+      },
+    ],
   },
 };
 
