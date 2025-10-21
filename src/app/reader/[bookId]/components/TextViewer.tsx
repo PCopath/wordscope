@@ -22,7 +22,7 @@ export default function TextViewer({
   book,
   currentPage,
   searchTerm,
-  onPageChange,
+  onPageChange: _onPageChange,
   onDocumentLoad
 }: TextViewerProps) {
   const [pages, setPages] = useState<string[]>([])

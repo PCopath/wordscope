@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, ArrowLeft, ChevronLeft, ChevronRight, BookOpen } from 'lucide-react'
+import { Search, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Book } from '@/types/supabase'
 
 interface ReaderToolbarProps {

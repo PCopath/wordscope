@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { User } from '@supabase/supabase-js'
 import { User as AppUser } from '@/types/supabase'
@@ -28,6 +28,76 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     console.log('🔧 Full URL:', process.env.NEXT_PUBLIC_SUPABASE_URL)
     console.log('🔧 Key prefix:', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.substring(0, 20) + '...')
   }, [])
+
+  const createUserProfile = useCallback(async (userId: string) => {
+    try {
+      console.log('🔄 Creating profile for user:', userId)
+      
+      // Get user info from auth
+      const { data: { user }, error: userError } = await supabase.auth.getUser()
+      
+      if (userError || !user) {
+        console.error('❌ Could not get user info for profile creation:', userError)
+        return
+      }
+
+      const profileData = {
+        id: userId,
+        email: user.email,
+        full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
+        avatar_url: user.user_metadata?.avatar_url || null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .insert(profileData)
+        .select()
+        .single()
+
+      if (error) {
+        console.error('❌ Error creating profile:', error)
+        return
+      }
+
+      console.log('✅ Profile created successfully:', data)
+      setAppUser(data)
+    } catch (error) {
+      console.error('❌ Error creating user profile:', error)
+    }
+  }, [supabase])
+
+  const fetchUserProfile = useCallback(async (userId: string) => {
+    try {
+      console.log('🔍 Fetching profile for user:', userId)
+      
+      // Add timeout to prevent hanging
+      const profilePromise = supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single()
+
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Profile fetch timeout')), 10000)
+      )
+
+      const { data, error } = await Promise.race([profilePromise, timeoutPromise]) as { data: unknown; error: unknown }
+
+      if (error) {
+        console.log('⚠️ Profile not found, creating one...')
+        await createUserProfile(userId)
+        return
+      }
+
+      console.log('✅ Profile fetched:', data)
+      setAppUser(data as AppUser | null)
+    } catch (error) {
+      console.error('❌ Error fetching user profile:', error)
+      // Continue without profile data
+    }
+  }, [supabase, createUserProfile])
 
   useEffect(() => {
     // Get initial session with better error handling
@@ -100,86 +170,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     )
 
     return () => subscription.unsubscribe()
-  }, [])
+  }, [fetchUserProfile, supabase.auth])
 
-  const fetchUserProfile = async (userId: string) => {
-    try {
-      console.log('🔍 Fetching profile for user:', userId)
-      
-      // Add timeout to prevent hanging
-      const profilePromise = supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single()
-      
-      const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Profile fetch timeout')), 5000)
-      )
-      
-      const { data, error } = await Promise.race([profilePromise, timeoutPromise]) as { data: unknown; error: unknown }
-
-      if (error) {
-        console.error('❌ Error fetching user profile:', error)
-        
-        // If profile doesn't exist, try to create one
-        if ((error as { code?: string; message?: string }).code === 'PGRST116' || (error as { code?: string; message?: string }).message?.includes('No rows found')) {
-          console.log('🔄 Profile not found, attempting to create...')
-          await createUserProfile(userId)
-          return
-        }
-        
-        // For timeout or other errors, just log and continue
-        console.warn('⚠️ Could not fetch profile, continuing without profile data')
-        return
-      }
-
-      console.log('✅ Profile fetched:', data)
-      setAppUser(data as AppUser | null)
-    } catch (error) {
-      console.error('❌ Error fetching user profile:', error)
-      // Continue without profile data
-    }
-  }
-
-  const createUserProfile = async (userId: string) => {
-    try {
-      console.log('🔄 Creating profile for user:', userId)
-      
-      // Get user info from auth
-      const { data: { user }, error: userError } = await supabase.auth.getUser()
-      
-      if (userError || !user) {
-        console.error('❌ Could not get user info for profile creation:', userError)
-        return
-      }
-
-      const profileData = {
-        id: userId,
-        email: user.email,
-        full_name: user.user_metadata?.full_name || user.user_metadata?.name || '',
-        avatar_url: user.user_metadata?.avatar_url || user.user_metadata?.picture || '',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      }
-
-      const { data, error } = await supabase
-        .from('profiles')
-        .insert(profileData)
-        .select()
-        .single()
-
-      if (error) {
-        console.error('❌ Error creating user profile:', error)
-        return
-      }
-
-      console.log('✅ Profile created successfully:', data)
-      setAppUser(data)
-    } catch (error) {
-      console.error('❌ Error creating user profile:', error)
-    }
-  }
 
   const signInWithGoogle = async () => {
     try {

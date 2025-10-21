@@ -43,7 +43,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
     }
   }, [user]);
 
-  const loadBooks = async () => {
+  const loadBooks = useCallback(async () => {
     if (!user || hasLoaded) return;
     
     setIsLoading(true);
@@ -77,7 +77,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [user, selectedBook, onBookSelect, hasLoaded]);
 
   const refreshBooks = useCallback(async () => {
     if (!user) return;
@@ -112,13 +112,13 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
     } finally {
       setIsLoading(false);
     }
-  }, [user, selectedBook, onBookSelect]);
+  }, [user, selectedBook, onBookSelect, hasLoaded]);
 
   useEffect(() => {
     if (user && !hasLoaded) {
       loadBooks();
     }
-  }, [user]); // Sadece user değiştiğinde yükle
+  }, [user, hasLoaded, loadBooks]); // Sadece user değiştiğinde yükle
 
   // refreshTrigger değiştiğinde kitapları yeniden yükle
   useEffect(() => {
@@ -127,10 +127,10 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
     }
   }, [refreshTrigger, user, refreshBooks]);
 
-  const _handleBookUploaded = (book: BookData) => {
-    setBooks(prev => [book, ...prev]);
-    onBookSelect(book);
-    onBookUploaded(book);
+  const _handleBookUploaded = (_book: BookData) => {
+    setBooks(prev => [_book, ...prev]);
+    onBookSelect(_book);
+    onBookUploaded(_book);
   };
 
   const handleReadBook = (book: BookData) => {

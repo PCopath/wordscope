@@ -9,9 +9,11 @@ import 'react-pdf/dist/Page/TextLayer.css'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 
 // react-pdf'i sadece client-side'da yükle
-let Document: any, Page: any, pdfjs: any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let Document: React.ComponentType<any>, Page: React.ComponentType<any>, pdfjs: any
 
 if (typeof window !== 'undefined') {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const reactPdf = require('react-pdf')
   Document = reactPdf.Document
   Page = reactPdf.Page
@@ -34,7 +36,7 @@ export default function PDFViewer({
   book,
   currentPage,
   searchTerm,
-  onPageChange,
+  onPageChange: _onPageChange,
   onDocumentLoad,
   onError
 }: PDFViewerProps) {

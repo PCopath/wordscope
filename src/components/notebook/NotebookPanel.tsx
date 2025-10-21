@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, ExternalLink, ChevronUp, ChevronDown } from 'lucide-react';
 import { SavedWord } from '@/types';
@@ -26,7 +26,7 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
     setIsClient(true);
   }, []);
 
-  const loadWords = async () => {
+  const loadWords = useCallback(async () => {
     if (isClient) {
       if (user) {
         // Load from Supabase for authenticated users
@@ -52,18 +52,18 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
         setSavedWords(words);
       }
     }
-  };
+  }, [isClient, user, bookTitle]);
 
   useEffect(() => {
     loadWords();
-  }, [isClient, bookTitle, user]);
+  }, [isClient, bookTitle, user, loadWords]);
 
   useEffect(() => {
     if (isClient) {
       const cleanup = notebookEvents.listen(loadWords);
       return cleanup;
     }
-  }, [isClient]);
+  }, [isClient, loadWords]);
 
   const handleRemoveWord = (word: string, bookTitle: string) => {
     clientStorage.removeFromNotebook(word, bookTitle);
@@ -191,7 +191,7 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
     setIsClient(true);
   }, []);
 
-  const loadWords = async () => {
+  const loadWords = useCallback(async () => {
     if (isClient) {
       if (user) {
         // Load from Supabase for authenticated users
@@ -217,18 +217,18 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
         setSavedWords(words);
       }
     }
-  };
+  }, [isClient, user, bookTitle]);
 
   useEffect(() => {
     loadWords();
-  }, [isClient, bookTitle, user]);
+  }, [isClient, bookTitle, user, loadWords]);
 
   useEffect(() => {
     if (isClient) {
       const cleanup = notebookEvents.listen(loadWords);
       return cleanup;
     }
-  }, [isClient]);
+  }, [isClient, loadWords]);
 
   const handleRemoveWord = (word: string, bookTitle: string) => {
     clientStorage.removeFromNotebook(word, bookTitle);

@@ -68,7 +68,7 @@ export function highlightTextInPDF(searchTerm: string, isActive: boolean = false
   const textNodes = getTextNodes(textLayer)
   const regex = new RegExp(`\\b(${escapeRegExp(searchTerm)})\\b`, 'gi')
   
-  textNodes.forEach((node, index) => {
+  textNodes.forEach((node) => {
     if (node.textContent && regex.test(node.textContent)) {
       const span = node.parentElement
       if (span) {
@@ -134,7 +134,7 @@ export function getTextMatchesFromPDF(searchTerm: string): PageMatch[] {
   const regex = new RegExp(`\\b(${escapeRegExp(searchTerm)})\\b`, 'gi')
   const positions: { start: number; end: number }[] = []
   
-  let currentPage = 1 // PDF'de tek sayfa görünür, bu yüzden 1
+  const currentPage = 1 // PDF'de tek sayfa görünür, bu yüzden 1
   let totalText = ''
   
   textNodes.forEach(node => {
