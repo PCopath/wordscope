@@ -98,22 +98,22 @@ export async function getBooksByUser(userId: string): Promise<Book[]> {
 export async function getBookById(id: string, userId: string): Promise<Book | null> {
   const supabase = createClient()
   
+  // getBooksByUser gibi çalışacak şekilde değiştir (RLS sorunu için)
   const { data, error } = await supabase
     .from('books')
     .select('*')
-    .eq('id', id)
     .eq('user_id', userId)
-    .single()
+    .order('uploaded_at', { ascending: false })
 
   if (error) {
-    if (error.code === 'PGRST116') {
-      return null // Book not found
-    }
-    console.error('Error fetching book:', error)
+    console.error('Error fetching books:', error)
     throw error
   }
 
-  return data
+  // Bulunan kitaplar arasından istenen ID'yi ara
+  const book = data?.find(book => book.id === id)
+  
+  return book || null
 }
 
 export async function getBookWithSignedUrl(id: string, userId: string): Promise<Book | null> {

@@ -35,7 +35,6 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
           try {
             const parsedBooks = JSON.parse(cachedBooks);
             setBooks(parsedBooks);
-            console.log('📚 BookSelector: Kitaplar localStorage\'dan yüklendi:', parsedBooks.length);
           } catch (error) {
             console.error('Error parsing cached books:', error);
           }
@@ -66,7 +65,6 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
         const cachedBooksKey = `cachedBooks_${user.id}`;
         localStorage.setItem(loadedKey, 'true');
         localStorage.setItem(cachedBooksKey, JSON.stringify(formattedBooks));
-        console.log('📚 BookSelector: Kitaplar localStorage\'a cache\'lendi:', formattedBooks.length);
       }
       
       // If no book is selected and we have books, select the first one
@@ -84,26 +82,25 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
   const refreshBooks = useCallback(async () => {
     if (!user) return;
     
-    console.log('🔄 BookSelector: refreshBooks çağrıldı, user:', user.id);
     setIsLoading(true);
     try {
       const userBooks = await getBooksByUser(user.id);
-      console.log('🔄 BookSelector: getBooksByUser sonucu:', userBooks.length, 'kitap');
       const formattedBooks = userBooks.map(book => ({
         id: book.id,
         userId: book.user_id,
         title: book.title,
         text: book.text,
+        pdf_url: book.pdf_url,
+        pdf_storage_path: book.pdf_storage_path,
+        file_size_bytes: book.file_size_bytes,
         uploadedAt: book.uploaded_at
       }));
       setBooks(formattedBooks);
-      console.log('🔄 BookSelector: Kitaplar güncellendi:', formattedBooks.length);
       
       // Update cache in localStorage
       if (typeof window !== 'undefined') {
         const cachedBooksKey = `cachedBooks_${user.id}`;
         localStorage.setItem(cachedBooksKey, JSON.stringify(formattedBooks));
-        console.log('🔄 BookSelector: Cache güncellendi:', formattedBooks.length);
       }
       
       // If no book is selected and we have books, select the first one

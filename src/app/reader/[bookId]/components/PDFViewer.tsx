@@ -1,12 +1,25 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { Document, Page, pdfjs } from 'react-pdf'
 import { Book } from '@/types/supabase'
 import { highlightTextInPDF, clearAllHighlights, waitForTextLayer } from '@/lib/pdf-highlight'
 
-// PDF.js worker'ı yapılandır
-pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+// TextLayer stillerini import et
+import 'react-pdf/dist/Page/TextLayer.css'
+import 'react-pdf/dist/Page/AnnotationLayer.css'
+
+// react-pdf'i sadece client-side'da yükle
+let Document: any, Page: any, pdfjs: any
+
+if (typeof window !== 'undefined') {
+  const reactPdf = require('react-pdf')
+  Document = reactPdf.Document
+  Page = reactPdf.Page
+  pdfjs = reactPdf.pdfjs
+  
+  // PDF.js worker'ı yapılandır
+  pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
+}
 
 interface PDFViewerProps {
   book: Book
@@ -28,20 +41,12 @@ export default function PDFViewer({
   const [numPages, setNumPages] = useState<number>(0)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [isClient, setIsClient] = useState(false)
 
-  // PDF URL'i kontrol et
-  if (!book.pdf_url) {
-    return (
-      <div className="flex items-center justify-center h-96 bg-gray-100 dark:bg-gray-800 rounded-lg">
-        <div className="text-center">
-          <div className="text-4xl mb-4">📄</div>
-          <p className="text-gray-600 dark:text-gray-400">
-            PDF dosyası bulunamadı
-          </p>
-        </div>
-      </div>
-    )
-  }
+  // Client-side kontrolü
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
 
   const handleDocumentLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
     setNumPages(numPages)
@@ -98,6 +103,32 @@ export default function PDFViewer({
       return () => clearTimeout(timer)
     }
   }, [currentPage, searchTerm])
+
+  // Client-side yüklenene kadar loading göster
+  if (!isClient) {
+    return (
+      <div className="flex items-center justify-center h-96 bg-gray-100 dark:bg-gray-800 rounded-lg">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">PDF yükleniyor...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // PDF URL'i kontrol et
+  if (!book.pdf_url) {
+    return (
+      <div className="flex items-center justify-center h-96 bg-gray-100 dark:bg-gray-800 rounded-lg">
+        <div className="text-center">
+          <div className="text-4xl mb-4">📄</div>
+          <p className="text-gray-600 dark:text-gray-400">
+            PDF dosyası bulunamadı
+          </p>
+        </div>
+      </div>
+    )
+  }
 
   if (error) {
     return (

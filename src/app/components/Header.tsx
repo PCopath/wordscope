@@ -11,7 +11,6 @@ export default function Header() {
   const { user, signOut } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  console.log('🔍 Header: user state:', user?.email || 'No user');
 
   const goToNotebook = () => {
     window.location.href = '/notebook';
@@ -19,9 +18,7 @@ export default function Header() {
 
   const handleSignOut = async () => {
     try {
-      console.log('🔄 Header: Starting sign out...')
       await signOut();
-      console.log('🔄 Header: Sign out completed, redirecting...')
       
       // Always redirect, even if there was an error
       setTimeout(() => {
