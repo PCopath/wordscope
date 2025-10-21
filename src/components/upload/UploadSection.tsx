@@ -6,6 +6,7 @@ import { Upload, FileText, CheckCircle, AlertCircle } from 'lucide-react';
 import { UploadBookProps, BookData } from '@/types';
 import { extractTextFromPDF } from '@/lib/pdf';
 import { clientStorage } from '@/lib/db';
+import { createBookWithPDF } from '@/lib/supabase/books';
 import { fadeInUp, scaleIn, smoothTransition } from '@/lib/animations';
 import { useAuth } from '@/context/AuthContext';
 
@@ -46,18 +47,40 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
 
     try {
       const text = await extractTextFromPDF(file);
-      const bookData: BookData = {
-        title: file.name.replace('.pdf', ''),
-        text: text,
-        uploadedAt: new Date().toISOString()
-      };
-
-      // Save to localStorage temporarily and notify parent
-      clientStorage.saveBook(bookData);
+      const title = file.name.replace('.pdf', '');
       
-      console.log('📚 UploadSection: Kitap yüklendi, parent\'a bildiriliyor:', bookData);
-      setUploadedBook(bookData);
-      onBookUploaded(bookData);
+      // Kullanıcı giriş yapmışsa Supabase'e kaydet (PDF + text)
+      if (user) {
+        const book = await createBookWithPDF(user.id, title, text, file);
+        
+        const bookData: BookData = {
+          id: book.id,
+          userId: book.user_id,
+          title: book.title,
+          text: book.text,
+          pdf_url: book.pdf_url,
+          pdf_storage_path: book.pdf_storage_path,
+          file_size_bytes: book.file_size_bytes,
+          uploadedAt: book.uploaded_at
+        };
+        
+        console.log('📚 UploadSection: Kitap Supabase\'e yüklendi:', bookData);
+        setUploadedBook(bookData);
+        onBookUploaded(bookData);
+      } else {
+        // Giriş yapmamışsa localStorage'a kaydet (sadece text)
+        const bookData: BookData = {
+          title: title,
+          text: text,
+          uploadedAt: new Date().toISOString()
+        };
+
+        clientStorage.saveBook(bookData);
+        
+        console.log('📚 UploadSection: Kitap localStorage\'a yüklendi:', bookData);
+        setUploadedBook(bookData);
+        onBookUploaded(bookData);
+      }
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : 'Dosya yüklenirken hata oluştu.');
     } finally {

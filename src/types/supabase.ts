@@ -10,6 +10,9 @@ export interface Book {
   user_id: string
   title: string
   text: string
+  pdf_url?: string | null
+  pdf_storage_path?: string | null
+  file_size_bytes?: number | null
   uploaded_at: string
 }
 

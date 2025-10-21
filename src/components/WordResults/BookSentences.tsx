@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 interface BookSentencesProps {
   bookSentences: { sentence: string; pageNumber: number }[];
@@ -8,6 +9,7 @@ interface BookSentencesProps {
   currentPage: number;
   totalPages: number;
   onPageChange?: (page: number) => void;
+  bookId?: string; // Kitap ID'si reader'a yönlendirme için
 }
 
 export default function BookSentences({ 
@@ -15,13 +17,21 @@ export default function BookSentences({
   word, 
   currentPage, 
   totalPages, 
-  onPageChange 
+  onPageChange,
+  bookId
 }: BookSentencesProps) {
   const [isClient, setIsClient] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  const handleShowInBook = (pageNumber: number) => {
+    if (bookId) {
+      router.push(`/reader/${bookId}?page=${pageNumber}&highlight=${encodeURIComponent(word)}`);
+    }
+  };
 
   if (bookSentences.length === 0) return null;
 
@@ -53,10 +63,19 @@ export default function BookSentences({
               className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg relative"
             >
               {/* Sayfa numarası badge'i */}
-              <div className="absolute top-2 right-2">
+              <div className="absolute top-2 right-2 flex flex-col gap-2">
                 <span className="bg-blue-600 text-white text-xs font-medium px-2 py-1 rounded-full">
                   📄 Sayfa {sentenceData.pageNumber}
                 </span>
+                {bookId && (
+                  <button
+                    onClick={() => handleShowInBook(sentenceData.pageNumber)}
+                    className="bg-green-600 hover:bg-green-700 text-white text-xs font-medium px-2 py-1 rounded-full transition-colors min-h-[32px] flex items-center justify-center"
+                    title="Kitapta göster"
+                  >
+                    📖 Kitapta Göster
+                  </button>
+                )}
               </div>
               
               {isClient ? (

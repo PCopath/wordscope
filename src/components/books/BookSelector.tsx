@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { BookData } from '@/types';
 import { getBooksByUser } from '@/lib/supabase/books';
 import { useAuth } from '@/context/AuthContext';
@@ -17,6 +18,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
   const [isLoading, setIsLoading] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const { user } = useAuth();
+  const router = useRouter();
 
   // Check if books were already loaded for this user
   useEffect(() => {
@@ -134,6 +136,12 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
     onBookUploaded(book);
   };
 
+  const handleReadBook = (book: BookData) => {
+    if (book.id) {
+      router.push(`/reader/${book.id}`);
+    }
+  };
+
   if (!user) {
     return null;
   }
@@ -157,15 +165,17 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
           {books.map((book) => (
             <div
               key={book.id}
-              className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${
+              className={`p-3 rounded-lg border-2 transition-all ${
                 selectedBook?.id === book.id
                   ? 'border-blue-500 bg-blue-50'
                   : 'border-gray-200 hover:border-gray-300'
               }`}
-              onClick={() => onBookSelect(book)}
             >
               <div className="flex items-center justify-between">
-                <div className="flex-1">
+                <div 
+                  className="flex-1 cursor-pointer"
+                  onClick={() => onBookSelect(book)}
+                >
                   <h4 className="font-medium text-gray-800 truncate">
                     {book.title.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                   </h4>
@@ -173,13 +183,25 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
                     Yüklenme: {new Date(book.uploadedAt).toLocaleDateString('tr-TR')}
                   </p>
                 </div>
-                {selectedBook?.id === book.id && (
-                  <div className="ml-3">
+                <div className="ml-3 flex items-center space-x-2">
+                  {selectedBook?.id === book.id && (
                     <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                       Seçili
                     </span>
-                  </div>
-                )}
+                  )}
+                  {book.id && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleReadBook(book);
+                      }}
+                      className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200 transition-colors min-h-[32px]"
+                      title="Kitabı oku"
+                    >
+                      📖 Oku
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           ))}

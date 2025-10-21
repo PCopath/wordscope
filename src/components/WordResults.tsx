@@ -5,9 +5,10 @@ import { WordHeader, WordDefinitions, BookSentences, ExampleSentences } from './
 
 interface WordResultsWithPaginationProps extends WordResultsProps {
   onPageChange?: (page: number) => void;
+  bookId?: string; // Kitap ID'si reader'a yönlendirme için
 }
 
-export default function WordResults({ result, isLoading = false, onPageChange }: WordResultsWithPaginationProps) {
+export default function WordResults({ result, isLoading = false, onPageChange, bookId }: WordResultsWithPaginationProps) {
   if (isLoading) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
@@ -55,6 +56,7 @@ export default function WordResults({ result, isLoading = false, onPageChange }:
         currentPage={result.currentPage}
         totalPages={result.totalPages}
         onPageChange={onPageChange}
+        bookId={bookId}
       />
 
       <ExampleSentences
