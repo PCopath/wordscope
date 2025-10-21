@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, BookOpen } from 'lucide-react';
-import { SavedWord, QuizSettings, QuizSession, QuizQuestion } from '@/types';
+import { SavedWord, QuizSettings, QuizSession } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { generateQuiz } from '@/lib/quiz-generator';
 import { QuizSetup, QuizQuestion as QuizQuestionComponent, QuizResults } from '@/components/quiz';
@@ -190,7 +190,7 @@ export default function QuizPage() {
     window.location.href = '/';
   };
 
-  const handleReviewWords = (_words: QuizQuestion[]) => {
+  const handleReviewWords = () => {
     // For now, just restart the quiz with wrong words
     // In the future, this could create a new quiz with only wrong words
     handleRestart();

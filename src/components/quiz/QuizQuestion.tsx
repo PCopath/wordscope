@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, XCircle, Clock, BookOpen } from 'lucide-react';
 import { QuizQuestion as QuizQuestionType } from '@/types';
@@ -33,16 +33,7 @@ export default function QuizQuestion({
     setShowFeedback(false);
   }, [question.id, timeLimit]);
 
-  useEffect(() => {
-    if (timeLeft > 0 && !isAnswered) {
-      const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
-      return () => clearTimeout(timer);
-    } else if (timeLeft === 0 && !isAnswered) {
-      handleAnswer('');
-    }
-  }, [timeLeft, isAnswered]);
-
-  const handleAnswer = (answer: string) => {
+  const handleAnswer = useCallback((answer: string) => {
     if (isAnswered) return;
     
     setSelectedAnswer(answer);
@@ -53,7 +44,16 @@ export default function QuizQuestion({
     setTimeout(() => {
       onAnswer(answer);
     }, 2000);
-  };
+  }, [onAnswer, isAnswered]);
+
+  useEffect(() => {
+    if (timeLeft > 0 && !isAnswered) {
+      const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
+      return () => clearTimeout(timer);
+    } else if (timeLeft === 0 && !isAnswered) {
+      handleAnswer('');
+    }
+  }, [timeLeft, isAnswered, handleAnswer]);
 
   const getQuestionIcon = () => {
     switch (question.type) {

@@ -12,7 +12,6 @@ import { findSentencesWithWord } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
 import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import { createBook } from '@/lib/supabase/books';
 import { getNotebookWords } from '@/lib/supabase/saved-words';
 
 export default function Home() {
@@ -68,7 +67,7 @@ export default function Home() {
     };
     
     loadData();
-  }, [isClient, user]);
+  }, [isClient, user, savedWords.length]);
 
   const handleBookUploaded = async (book: BookData) => {
     

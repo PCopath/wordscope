@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { BookOpen, Search, Trash2, Download, Play, BookMarked } from 'lucide-react';
 import Image from 'next/image';
@@ -24,7 +24,7 @@ export default function NotebookPage() {
     setIsClient(true);
   }, []);
 
-  const loadWords = async () => {
+  const loadWords = useCallback(async () => {
     console.log('📚 Notebook: loadWords çağrıldı, isClient:', isClient, 'user:', user?.id);
     
     if (isClient) {
@@ -56,18 +56,18 @@ export default function NotebookPage() {
         setFilteredWords(words);
       }
     }
-  };
+  }, [isClient, user]);
 
   useEffect(() => {
     loadWords();
-  }, [isClient, user]);
+  }, [isClient, user, loadWords]);
 
   useEffect(() => {
     if (isClient) {
       const cleanup = notebookEvents.listen(loadWords);
       return cleanup;
     }
-  }, [isClient]);
+  }, [isClient, loadWords]);
 
   useEffect(() => {
     let filtered = savedWords;
@@ -318,7 +318,7 @@ export default function NotebookPage() {
           </motion.div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredWords.map((word, index) => (
+            {filteredWords.map((word) => (
               <div
                 key={`${word.word}-${word.bookTitle}`}
                 className="relative"

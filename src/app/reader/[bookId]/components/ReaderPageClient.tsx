@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { getBookWithSignedUrl } from '@/lib/supabase/books'
 import { createClient } from '@/lib/supabase/client'
+import { Book } from '@/types/supabase'
 import ReaderClient from './ReaderClient'
 
 interface ReaderPageClientProps {
@@ -13,7 +14,7 @@ interface ReaderPageClientProps {
 }
 
 export default function ReaderPageClient({ bookId, initialPage, initialHighlight }: ReaderPageClientProps) {
-  const [book, setBook] = useState<any>(null)
+  const [book, setBook] = useState<Book | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()

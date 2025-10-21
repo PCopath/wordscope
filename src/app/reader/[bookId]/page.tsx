@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation'
 import ReaderPageClient from './components/ReaderPageClient'
 
 interface ReaderPageProps {
@@ -42,7 +41,7 @@ export default async function ReaderPage({ params, searchParams }: ReaderPagePro
 
 export async function generateMetadata({ params }: { params: { bookId: string } }) {
   // Params'ı await ile al
-  const { bookId } = await params
+  await params
   
   return {
     title: 'WordScope Reader',

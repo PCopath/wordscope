@@ -103,7 +103,7 @@ export async function checkStorageBucket(): Promise<boolean> {
   
   try {
     // Doğrudan bucket'a erişmeyi dene
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
       .from(BUCKET_NAME)
       .list('', { limit: 1 })
     

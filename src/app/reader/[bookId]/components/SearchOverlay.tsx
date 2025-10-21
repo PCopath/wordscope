@@ -39,7 +39,7 @@ export default function SearchOverlay({
               Arama Sonuçları
             </span>
             <span className="text-xs text-gray-500 dark:text-gray-400">
-              "{searchTerm}"
+              &ldquo;{searchTerm}&rdquo;
             </span>
           </div>
           <button
