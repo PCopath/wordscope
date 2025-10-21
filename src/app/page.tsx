@@ -20,7 +20,6 @@ export default function Home() {
   
   // Debug: bookData değişimlerini takip et
   useEffect(() => {
-    console.log('📚 bookData state değişti:', bookData);
   }, [bookData]);
   const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -72,42 +71,20 @@ export default function Home() {
   }, [isClient, user]);
 
   const handleBookUploaded = async (book: BookData) => {
-    console.log('📚 Kitap yüklendi:', book.title);
     
-    if (user) {
-      // Save to Supabase for authenticated users
-      try {
-        const savedBook = await createBook(user.id, book.title, book.text);
-        const updatedBook = {
-          ...book,
-          id: savedBook.id,
-          userId: savedBook.user_id
-        };
-        console.log('✅ Kitap Supabase\'e kaydedildi:', updatedBook);
-        setBookData(updatedBook);
-        // BookSelector'ı yenile
-        console.log('🔄 refreshTrigger artırılıyor...');
-        setBooksRefreshTrigger(prev => {
-          const newValue = prev + 1;
-          console.log('🔄 refreshTrigger yeni değer:', newValue);
-          return newValue;
-        });
-      } catch (error) {
-        console.error('❌ Error saving book:', error);
-        alert('Kitap kaydedilirken bir hata oluştu.');
-        // Fallback: still set the book data locally
-        setBookData(book);
-      }
-    } else {
-      // Save to localStorage for non-authenticated users (temporary)
-      clientStorage.saveBook(book);
-      console.log('✅ Kitap localStorage\'a kaydedildi:', book);
-      setBookData(book);
-    }
+    // UploadSection zaten Supabase'e kaydediyor, sadece state'i güncelle
+    setBookData(book);
+    
+    // BookSelector'ı yenile
+    console.log('🔄 refreshTrigger artırılıyor...');
+    setBooksRefreshTrigger(prev => {
+      const newValue = prev + 1;
+      console.log('🔄 refreshTrigger yeni değer:', newValue);
+      return newValue;
+    });
   };
 
   const handleBookSelect = (book: BookData) => {
-    console.log('📚 Kitap seçildi:', book.title);
     setBookData(book);
     // Clear search result when switching books
     setSearchResult(null);

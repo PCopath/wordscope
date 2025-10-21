@@ -67,11 +67,9 @@ export async function saveWordToNotebook(
 }
 
 export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
-  console.log('🔍 getNotebookWords: userId:', userId);
   
   try {
     // Try direct REST API call as fallback
-    console.log('🔍 getNotebookWords: Trying REST API...');
     
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -91,7 +89,6 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
       }
     )
     
-    console.log('🔍 getNotebookWords: REST API response status:', response.status);
     
     if (!response.ok) {
       const errorText = await response.text()
@@ -100,8 +97,6 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
     }
     
     const data = await response.json()
-    console.log('🔍 getNotebookWords: REST API data length:', data?.length || 0);
-    console.log('🔍 getNotebookWords: REST API data:', data);
 
     // Transform data to match the expected format
     const transformedData = (data || []).map((item: { id: string; user_id: string; book_id: string; word: string; translation: string; book_title: string; saved_at: string; occurrence_count: number; first_definition?: string }) => ({
@@ -116,8 +111,6 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
       firstDefinition: item.first_definition
     }))
     
-    console.log('🔍 getNotebookWords: Transformed data length:', transformedData.length);
-    console.log('🔍 getNotebookWords: Transformed data:', transformedData);
     
     return transformedData
   } catch (error) {

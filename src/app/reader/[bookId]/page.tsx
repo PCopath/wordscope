@@ -1,7 +1,5 @@
-import { notFound, redirect } from 'next/navigation'
-import { getBookWithSignedUrl } from '@/lib/supabase/books'
-import { createClient } from '@/lib/supabase/server'
-import ReaderClient from './components/ReaderClient'
+import { notFound } from 'next/navigation'
+import ReaderPageClient from './components/ReaderPageClient'
 
 interface ReaderPageProps {
   params: {
@@ -14,30 +12,27 @@ interface ReaderPageProps {
 }
 
 export default async function ReaderPage({ params, searchParams }: ReaderPageProps) {
-  const supabase = await createClient()
+  // Params'ı await ile al
+  const { bookId } = await params
   
-  // Kullanıcı authentication kontrolü
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  
-  if (authError || !user) {
-    redirect('/login')
-  }
+  // SearchParams'ı await ile al
+  const awaitedSearchParams = await searchParams
 
-  // Kitap bilgilerini al
-  const book = await getBookWithSignedUrl(params.bookId, user.id)
-  
-  if (!book) {
-    notFound()
+  // URL parametrelerini parse et - güvenli parse
+  let initialPage = 1
+  if (awaitedSearchParams.page) {
+    const parsedPage = parseInt(awaitedSearchParams.page, 10)
+    if (!isNaN(parsedPage) && parsedPage > 0) {
+      initialPage = parsedPage
+    }
   }
-
-  // URL parametrelerini parse et
-  const initialPage = searchParams.page ? parseInt(searchParams.page, 10) : 1
-  const initialHighlight = searchParams.highlight || ''
+  
+  const initialHighlight = awaitedSearchParams.highlight || ''
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <ReaderClient 
-        book={book}
+      <ReaderPageClient 
+        bookId={bookId}
         initialPage={initialPage}
         initialHighlight={initialHighlight}
       />
@@ -46,19 +41,11 @@ export default async function ReaderPage({ params, searchParams }: ReaderPagePro
 }
 
 export async function generateMetadata({ params }: { params: { bookId: string } }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  
-  if (!user) {
-    return {
-      title: 'Giriş Gerekli - WordScope'
-    }
-  }
-
-  const book = await getBookWithSignedUrl(params.bookId, user.id)
+  // Params'ı await ile al
+  const { bookId } = await params
   
   return {
-    title: book ? `${book.title} - WordScope Reader` : 'Kitap Bulunamadı - WordScope',
-    description: book ? `${book.title} kitabını WordScope ile okuyun` : 'Aradığınız kitap bulunamadı'
+    title: 'WordScope Reader',
+    description: 'Kitabınızı WordScope ile okuyun'
   }
 }
