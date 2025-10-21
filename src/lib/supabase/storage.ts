@@ -1,6 +1,6 @@
 import { createClient } from './client'
 
-const BUCKET_NAME = 'book-pdfs'
+const BUCKET_NAME = 'books'
 
 export interface UploadResult {
   path: string
@@ -94,20 +94,30 @@ export async function deleteBookPDF(storagePath: string): Promise<void> {
   }
 }
 
+
 /**
  * Storage bucket'ının var olup olmadığını kontrol eder
  */
 export async function checkStorageBucket(): Promise<boolean> {
   const supabase = createClient()
   
-  const { data, error } = await supabase.storage.getBucket(BUCKET_NAME)
-  
-  if (error) {
-    console.error('Storage bucket not found:', error)
+  try {
+    // Doğrudan bucket'a erişmeyi dene
+    const { data, error } = await supabase.storage
+      .from(BUCKET_NAME)
+      .list('', { limit: 1 })
+    
+    if (error) {
+      console.error(`Storage bucket '${BUCKET_NAME}' not accessible:`, error)
+      return false
+    }
+    
+    console.log(`✅ Storage bucket '${BUCKET_NAME}' is accessible`)
+    return true
+  } catch (error) {
+    console.error(`Storage bucket '${BUCKET_NAME}' check failed:`, error)
     return false
   }
-  
-  return !!data
 }
 
 /**
