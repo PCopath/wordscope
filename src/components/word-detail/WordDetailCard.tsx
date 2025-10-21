@@ -106,6 +106,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
             currentPage={result.currentPage}
             totalPages={result.totalPages}
             onPageChange={onPageChange}
+            bookId={bookId}
           />
 
           <ExampleSentencesList

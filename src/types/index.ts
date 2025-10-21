@@ -36,6 +36,9 @@ export interface BookData {
   userId?: string;
   title: string;
   text: string;
+  pdf_url?: string | null;
+  pdf_storage_path?: string | null;
+  file_size_bytes?: number | null;
   uploadedAt: string;
 }
 
@@ -104,4 +107,26 @@ export interface QuizAnswer {
   questionData: QuizQuestion;
   userAnswer: string;
   isCorrect: boolean;
+}
+
+// Reader types
+export interface PageMatch {
+  pageNumber: number;
+  matchCount: number;
+  positions: { start: number; end: number }[];
+}
+
+export interface HighlightedSegment {
+  text: string;
+  isHighlight: boolean;
+  isActive: boolean; // Current search match
+}
+
+export interface ReaderState {
+  currentPage: number;
+  totalPages: number;
+  searchTerm: string;
+  matches: PageMatch[];
+  currentMatchIndex: number;
+  viewMode: 'pdf' | 'text';
 }

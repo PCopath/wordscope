@@ -1,6 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
+import { useRouter } from 'next/navigation';
 import { BookOpen, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { SentenceWithPage } from '@/types';
 import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
@@ -11,6 +12,7 @@ interface BookSentencesListProps {
   currentPage: number;
   totalPages: number;
   onPageChange?: (page: number) => void;
+  bookId?: string; // Kitap ID'si reader'a yönlendirme için
 }
 
 export default function BookSentencesList({ 
@@ -18,8 +20,17 @@ export default function BookSentencesList({
   word, 
   currentPage, 
   totalPages, 
-  onPageChange 
+  onPageChange,
+  bookId
 }: BookSentencesListProps) {
+  const router = useRouter();
+
+  const handleShowInBook = (pageNumber: number) => {
+    if (bookId) {
+      router.push(`/reader/${bookId}?page=${pageNumber}&highlight=${encodeURIComponent(word)}`);
+    }
+  };
+
   if (!bookSentences || bookSentences.length === 0) {
     return (
       <motion.div
@@ -112,10 +123,21 @@ export default function BookSentencesList({
                   </div>
                   
                   <div className="flex-1">
-                    <div className="mb-2">
+                    <div className="mb-2 flex items-center justify-between">
                       <span className="inline-block px-2 py-1 bg-primary/10 text-primary text-xs font-medium rounded-md">
                         Sayfa {sentenceData.pageNumber}
                       </span>
+                      {bookId && (
+                        <motion.button
+                          onClick={() => handleShowInBook(sentenceData.pageNumber)}
+                          className="inline-flex items-center px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-md hover:bg-green-200 transition-colors min-h-[28px]"
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          title="Kitapta göster"
+                        >
+                          📖 Kitapta Göster
+                        </motion.button>
+                      )}
                     </div>
                     
                     <div className="space-y-2">
