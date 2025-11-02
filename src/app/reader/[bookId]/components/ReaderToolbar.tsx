@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Book } from '@/types/supabase'
@@ -29,30 +29,52 @@ export default function ReaderToolbar({
   const router = useRouter()
   const [isSearchVisible, setIsSearchVisible] = useState(false)
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm)
+  const onSearchChangeRef = useRef(onSearchChange)
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
 
-  // Search term değiştiğinde parent'a bildir
+  // onSearchChange callback'ini güncel tut
   useEffect(() => {
-    const timer = setTimeout(() => {
-      onSearchChange(localSearchTerm)
+    onSearchChangeRef.current = onSearchChange
+  }, [onSearchChange])
+
+  // İlk mount'ta searchTerm'i set et
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm || '')
+  }, []) // Sadece mount'ta çalış
+
+  // Search term değiştiğinde parent'a bildir (debounce ile)
+  useEffect(() => {
+    // Önceki timer'ı temizle
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
+    }
+
+    // Yeni timer başlat
+    debounceTimerRef.current = setTimeout(() => {
+      onSearchChangeRef.current(localSearchTerm)
     }, 300) // Debounce
 
-    return () => clearTimeout(timer)
-  }, [localSearchTerm, onSearchChange])
-
-  // URL'den gelen search term'i set et
-  useEffect(() => {
-    setLocalSearchTerm(searchTerm)
-  }, [searchTerm])
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
+    }
+  }, [localSearchTerm])
 
   const handleBackClick = () => {
     router.push('/')
   }
 
   const handleSearchToggle = () => {
-    setIsSearchVisible(!isSearchVisible)
-    if (isSearchVisible) {
+    const newVisibility = !isSearchVisible
+    setIsSearchVisible(newVisibility)
+    if (!newVisibility) {
+      // Arama kapatıldığında temizle
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
       setLocalSearchTerm('')
-      onSearchChange('')
+      onSearchChangeRef.current('')
     }
   }
 

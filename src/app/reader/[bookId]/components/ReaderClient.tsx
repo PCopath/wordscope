@@ -3,13 +3,20 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Book } from '@/types/supabase'
-import { ReaderState } from '@/types'
-import { updateReaderUrl } from '@/lib/reader-utils'
+import { ReaderState, SearchResult, SavedWord } from '@/types'
+import { updateReaderUrl, findSentencesWithWord } from '@/lib/reader-utils'
+import { clientStorage, mockWordData, mockExamples } from '@/lib/db'
+import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace } from '@/lib/api'
+import { useAuth } from '@/context/AuthContext'
+import { getNotebookWords } from '@/lib/supabase/saved-words'
 import ReaderToolbar from './ReaderToolbar'
 import PDFViewer from './PDFViewer'
 import TextViewer from './TextViewer'
 import SearchOverlay from './SearchOverlay'
 import PageNavigation from './PageNavigation'
+import SearchBar from '@/components/search/SearchBar'
+import { WordDetailCard } from '@/components/word-detail'
+import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook'
 
 interface ReaderClientProps {
   book: Book
@@ -24,8 +31,9 @@ export default function ReaderClient({
 }: ReaderClientProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { user } = useAuth()
   
-  // State
+  // Reader state
   const [readerState, setReaderState] = useState<ReaderState>({
     currentPage: initialPage,
     totalPages: 0,
@@ -34,6 +42,16 @@ export default function ReaderClient({
     currentMatchIndex: 0,
     viewMode: book.pdf_url ? 'pdf' : 'text'
   })
+
+  // Word search state
+  const [wordSearchResult, setWordSearchResult] = useState<SearchResult | null>(null)
+  const [isWordSearching, setIsWordSearching] = useState(false)
+  const [allBookSentences, setAllBookSentences] = useState<{ sentence: string; pageNumber: number }[]>([])
+  const [currentWordPage, setCurrentWordPage] = useState(1)
+  const [translationCache, setTranslationCache] = useState<Map<string, string>>(new Map())
+  const [savedWords, setSavedWords] = useState<SavedWord[]>([])
+  const [isClient, setIsClient] = useState(false)
+  const sentencesPerPage = 10
 
   // URL güncelleme
   const updateUrl = useCallback((page?: number, highlight?: string) => {
@@ -169,8 +187,225 @@ export default function ReaderClient({
     }
   }, [searchParams, readerState.currentPage, readerState.searchTerm])
 
+  // Client-side rendering kontrolü
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
+
+  // Load saved words on mount
+  useEffect(() => {
+    if (!isClient) return
+    
+    const loadWords = async () => {
+      if (user) {
+        try {
+          const words = await getNotebookWords(user.id)
+          const filteredWords = words.filter(word => word.bookTitle === book.title)
+          setSavedWords(filteredWords)
+        } catch (error) {
+          console.error('Error loading saved words:', error)
+        }
+      } else {
+        const words = clientStorage.getBookWords(book.title)
+        setSavedWords(words)
+      }
+    }
+    
+    loadWords()
+  }, [isClient, user, book.title])
+
+  // Word search handler (same as main page)
+  const handleWordSearch = useCallback(async (word: string) => {
+    if (!book.text) {
+      alert('Kitap metni bulunamadı.')
+      return
+    }
+
+    setIsWordSearching(true)
+    
+    try {
+      // Check cache first
+      const cachedResult = clientStorage.getSearchResult(word)
+      if (cachedResult) {
+        setWordSearchResult(cachedResult)
+        setIsWordSearching(false)
+        return
+      }
+
+      // Find sentences in the book
+      const allSentences = findSentencesWithWord(book.text, word)
+      setAllBookSentences(allSentences)
+      const initialPage = 1
+      setCurrentWordPage(initialPage)
+      
+      // Count word occurrences
+      const wordCount = (book.text.toLowerCase().match(new RegExp(`\\b${word.toLowerCase()}\\b`, 'g')) || []).length
+      
+      // Get translation
+      const wordLower = word.toLowerCase()
+      const mockData = mockWordData[wordLower]
+      
+      let translation: string
+      if (mockData?.translation) {
+        translation = mockData.translation
+      } else {
+        try {
+          const result = await translateWithGoogle(word, 'tr', 'en')
+          translation = result.translatedText
+        } catch (error) {
+          console.error('Translation error:', error)
+          translation = `${word}: çeviri bulunamadı`
+        }
+      }
+      
+      // Get word definitions
+      let wordDefinitions = []
+      try {
+        const wordDetails = await getWordDefinitions(word)
+        wordDefinitions = wordDetails.definitions.map((def, index) => ({
+          ...def,
+          translation: wordDetails.translations[index]
+        }))
+      } catch (error) {
+        console.error('Word definitions error:', error)
+        wordDefinitions = []
+      }
+      
+      // Translate book sentences (only current page)
+      const startIndex = (initialPage - 1) * sentencesPerPage
+      const endIndex = startIndex + sentencesPerPage
+      const currentPageSentences = allSentences.slice(startIndex, endIndex)
+      
+      const bookSentencesWithTranslation: { sentence: string; pageNumber: number }[] = []
+      
+      for (const sentenceData of currentPageSentences) {
+        const cacheKey = sentenceData.sentence
+        
+        if (translationCache.has(cacheKey)) {
+          const cachedTranslation = translationCache.get(cacheKey)!
+          bookSentencesWithTranslation.push({
+            sentence: `${sentenceData.sentence}\n${cachedTranslation}`,
+            pageNumber: sentenceData.pageNumber
+          })
+        } else {
+          try {
+            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en')
+            const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`
+            
+            setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText))
+            
+            bookSentencesWithTranslation.push({
+              sentence: combinedSentence,
+              pageNumber: sentenceData.pageNumber
+            })
+          } catch (error) {
+            console.error('Translation error:', error)
+            bookSentencesWithTranslation.push({
+              sentence: sentenceData.sentence,
+              pageNumber: sentenceData.pageNumber
+            })
+          }
+        }
+      }
+      
+      // Get example sentences
+      let exampleSentences: string[]
+      if (mockExamples[wordLower]) {
+        exampleSentences = mockExamples[wordLower]
+      } else {
+        try {
+          const result = await generateExamplesWithHuggingFace(word, 3)
+          exampleSentences = result.examples
+        } catch (error) {
+          console.error('Example sentences error:', error)
+          exampleSentences = []
+        }
+      }
+
+      const totalPages = Math.ceil(allSentences.length / sentencesPerPage)
+      
+      const result: SearchResult = {
+        word,
+        translation,
+        definitions: wordDefinitions,
+        bookSentences: bookSentencesWithTranslation,
+        exampleSentences,
+        wordCount,
+        currentPage: initialPage,
+        totalPages,
+        sentencesPerPage
+      }
+
+      // Cache the result
+      clientStorage.saveSearchResult(word, result)
+      setWordSearchResult(result)
+    } catch (error) {
+      console.error('Search error:', error)
+      alert('Arama sırasında bir hata oluştu.')
+    } finally {
+      setIsWordSearching(false)
+    }
+  }, [book.text, translationCache])
+
+  // Word search page change handler
+  const handleWordPageChange = useCallback(async (newPage: number) => {
+    if (!book.text || !wordSearchResult || newPage < 1 || newPage > wordSearchResult.totalPages) {
+      return
+    }
+
+    setCurrentWordPage(newPage)
+
+    try {
+      const startIndex = (newPage - 1) * sentencesPerPage
+      const endIndex = startIndex + sentencesPerPage
+      const currentPageSentences = allBookSentences.slice(startIndex, endIndex)
+      
+      const bookSentencesWithTranslation: { sentence: string; pageNumber: number }[] = []
+      
+      for (const sentenceData of currentPageSentences) {
+        const cacheKey = sentenceData.sentence
+        
+        if (translationCache.has(cacheKey)) {
+          const cachedTranslation = translationCache.get(cacheKey)!
+          bookSentencesWithTranslation.push({
+            sentence: `${sentenceData.sentence}\n${cachedTranslation}`,
+            pageNumber: sentenceData.pageNumber
+          })
+        } else {
+          try {
+            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en')
+            const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`
+            
+            setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText))
+            
+            bookSentencesWithTranslation.push({
+              sentence: combinedSentence,
+              pageNumber: sentenceData.pageNumber
+            })
+          } catch (error) {
+            console.error('Translation error:', error)
+            bookSentencesWithTranslation.push({
+              sentence: sentenceData.sentence,
+              pageNumber: sentenceData.pageNumber
+            })
+          }
+        }
+      }
+
+      const updatedResult: SearchResult = {
+        ...wordSearchResult,
+        currentPage: newPage,
+        bookSentences: bookSentencesWithTranslation
+      }
+
+      setWordSearchResult(updatedResult)
+    } catch (error) {
+      console.error('Page change error:', error)
+    }
+  }, [book.text, wordSearchResult, allBookSentences, translationCache, sentencesPerPage])
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
       {/* Toolbar */}
       <ReaderToolbar
         book={book}
@@ -184,25 +419,63 @@ export default function ReaderClient({
       />
 
       {/* Main content */}
-      <main className="flex-1 p-4 pt-8 pb-20">
-        {readerState.viewMode === 'pdf' ? (
-          <PDFViewer
-            book={book}
-            currentPage={readerState.currentPage}
-            searchTerm={readerState.searchTerm}
-            onPageChange={handlePageChange}
-            onDocumentLoad={handleDocumentLoad}
-            onError={handleError}
-          />
-        ) : (
-          <TextViewer
-            book={book}
-            currentPage={readerState.currentPage}
-            searchTerm={readerState.searchTerm}
-            onPageChange={handlePageChange}
-            onDocumentLoad={handleDocumentLoad}
-          />
-        )}
+      <main className="flex-1 p-4 pt-4 pb-20 md:pb-24 lg:pb-20">
+        <div className="max-w-6xl mx-auto space-y-6">
+          {/* Kelime Arama Bölümü - Mobil First */}
+          <div className="order-1 md:order-1">
+            <SearchBar 
+              onSearch={handleWordSearch} 
+              isLoading={isWordSearching}
+              disabled={!book.text}
+              selectedBookTitle={book.title}
+            />
+          </div>
+
+          {/* Kelime Sonuçları - Mobil First */}
+          {wordSearchResult && (
+            <div className="order-2 md:order-2">
+              <WordDetailCard 
+                result={wordSearchResult} 
+                isLoading={isWordSearching}
+                onPageChange={handleWordPageChange}
+                bookTitle={book.title}
+                bookId={book.id}
+                onWordSaved={(newWord) => {
+                  if (newWord) {
+                    setSavedWords(prev => [...prev, newWord])
+                  } else if (user) {
+                    getNotebookWords(user.id).then(words => {
+                      const filteredWords = words.filter(w => w.bookTitle === book.title)
+                      setSavedWords(filteredWords)
+                    }).catch(console.error)
+                  }
+                }}
+              />
+            </div>
+          )}
+
+          {/* Kitap Okuyucu - Mobil First */}
+          <div className="order-3 md:order-3">
+            {readerState.viewMode === 'pdf' ? (
+              <PDFViewer
+                book={book}
+                currentPage={readerState.currentPage}
+                searchTerm={readerState.searchTerm}
+                onPageChange={handlePageChange}
+                onDocumentLoad={handleDocumentLoad}
+                onError={handleError}
+              />
+            ) : (
+              <TextViewer
+                book={book}
+                currentPage={readerState.currentPage}
+                searchTerm={readerState.searchTerm}
+                onPageChange={handlePageChange}
+                onDocumentLoad={handleDocumentLoad}
+              />
+            )}
+          </div>
+        </div>
       </main>
 
       {/* Search overlay */}
@@ -223,6 +496,22 @@ export default function ReaderClient({
         onPreviousPage={handlePreviousPage}
         onNextPage={handleNextPage}
       />
+
+      {/* Notebook Panel - Desktop */}
+      {book.text && (
+        <NotebookPanel 
+          onSearchWord={handleWordSearch}
+          bookTitle={book.title}
+        />
+      )}
+
+      {/* Notebook Panel - Mobile */}
+      {book.text && (
+        <NotebookPanelMobile 
+          onSearchWord={handleWordSearch}
+          bookTitle={book.title}
+        />
+      )}
     </div>
   )
 }
