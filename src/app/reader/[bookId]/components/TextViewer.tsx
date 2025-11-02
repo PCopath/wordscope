@@ -22,7 +22,7 @@ export default function TextViewer({
   book,
   currentPage,
   searchTerm,
-  onPageChange: _onPageChange,
+  onPageChange: _onPageChange, // eslint-disable-line @typescript-eslint/no-unused-vars
   onDocumentLoad
 }: TextViewerProps) {
   const [pages, setPages] = useState<string[]>([])

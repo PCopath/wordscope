@@ -36,7 +36,7 @@ export default function PDFViewer({
   book,
   currentPage,
   searchTerm,
-  onPageChange: _onPageChange,
+  onPageChange: _onPageChange, // eslint-disable-line @typescript-eslint/no-unused-vars
   onDocumentLoad,
   onError
 }: PDFViewerProps) {

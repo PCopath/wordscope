@@ -112,7 +112,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
     } finally {
       setIsLoading(false);
     }
-  }, [user, selectedBook, onBookSelect, hasLoaded]);
+  }, [user, selectedBook, onBookSelect]); // hasLoaded dependency'den çıkarıldı çünkü loadBooks içinde kontrol ediliyor
 
   useEffect(() => {
     if (user && !hasLoaded) {
@@ -127,6 +127,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
     }
   }, [refreshTrigger, user, refreshBooks]);
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const _handleBookUploaded = (_book: BookData) => {
     setBooks(prev => [_book, ...prev]);
     onBookSelect(_book);

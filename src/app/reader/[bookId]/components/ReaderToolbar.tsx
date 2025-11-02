@@ -40,6 +40,7 @@ export default function ReaderToolbar({
   // İlk mount'ta searchTerm'i set et
   useEffect(() => {
     setLocalSearchTerm(searchTerm || '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // Sadece mount'ta çalış
 
   // Search term değiştiğinde parent'a bildir (debounce ile)
