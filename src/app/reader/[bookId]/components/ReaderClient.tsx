@@ -6,7 +6,7 @@ import { Book } from '@/types/supabase'
 import { ReaderState, SearchResult, SavedWord } from '@/types'
 import { updateReaderUrl, findSentencesWithWord } from '@/lib/reader-utils'
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db'
-import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace } from '@/lib/api'
+import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace, WordDefinition } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
 import { getNotebookWords } from '@/lib/supabase/saved-words'
 import ReaderToolbar from './ReaderToolbar'
@@ -47,9 +47,11 @@ export default function ReaderClient({
   const [wordSearchResult, setWordSearchResult] = useState<SearchResult | null>(null)
   const [isWordSearching, setIsWordSearching] = useState(false)
   const [allBookSentences, setAllBookSentences] = useState<{ sentence: string; pageNumber: number }[]>([])
-  const [currentWordPage, setCurrentWordPage] = useState(1)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_currentWordPage, setCurrentWordPage] = useState(1)
   const [translationCache, setTranslationCache] = useState<Map<string, string>>(new Map())
-  const [savedWords, setSavedWords] = useState<SavedWord[]>([])
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_savedWords, setSavedWords] = useState<SavedWord[]>([])
   const [isClient, setIsClient] = useState(false)
   const sentencesPerPage = 10
 
@@ -259,7 +261,7 @@ export default function ReaderClient({
       }
       
       // Get word definitions
-      let wordDefinitions = []
+      let wordDefinitions: WordDefinition[] = []
       try {
         const wordDetails = await getWordDefinitions(word)
         wordDefinitions = wordDetails.definitions.map((def, index) => ({
