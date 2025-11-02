@@ -13,6 +13,7 @@ interface BookSentencesListProps {
   totalPages: number;
   onPageChange?: (page: number) => void;
   bookId?: string; // Kitap ID'si reader'a yönlendirme için
+  onShowInBook?: (pageNumber: number, word: string) => void; // Ana sayfadaki PDF viewer'da göstermek için callback
 }
 
 export default function BookSentencesList({ 
@@ -21,11 +22,19 @@ export default function BookSentencesList({
   currentPage, 
   totalPages, 
   onPageChange,
-  bookId
+  bookId,
+  onShowInBook
 }: BookSentencesListProps) {
   const router = useRouter();
 
   const handleShowInBook = (pageNumber: number) => {
+    // Eğer ana sayfadan callback geliyorsa, onu kullan
+    if (onShowInBook) {
+      onShowInBook(pageNumber, word);
+      return;
+    }
+    
+    // Yoksa reader sayfasına yönlendir
     if (bookId) {
       router.push(`/reader/${bookId}?page=${pageNumber}&highlight=${encodeURIComponent(word)}`);
     }
