@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Book } from '@/types/supabase'
 import { ReaderState, SearchResult, SavedWord } from '@/types'
@@ -14,7 +14,6 @@ import PDFViewer from './PDFViewer'
 import TextViewer from './TextViewer'
 import SearchOverlay from './SearchOverlay'
 import PageNavigation from './PageNavigation'
-import SearchBar from '@/components/search/SearchBar'
 import { WordDetailCard } from '@/components/word-detail'
 import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook'
 
@@ -54,6 +53,7 @@ export default function ReaderClient({
   const [_savedWords, setSavedWords] = useState<SavedWord[]>([])
   const [isClient, setIsClient] = useState(false)
   const sentencesPerPage = 10
+  const wordDetailCardRef = useRef<HTMLDivElement>(null)
 
   // URL güncelleme
   const updateUrl = useCallback((page?: number, highlight?: string) => {
@@ -91,6 +91,11 @@ export default function ReaderClient({
       matches: [] // Reset matches, will be updated by viewers
     }))
     updateUrl(readerState.currentPage, searchTerm)
+    
+    // Eğer arama temizlendiyse, kelime arama sonuçlarını da temizle
+    if (!searchTerm.trim()) {
+      setWordSearchResult(null)
+    }
   }, [readerState.currentPage, updateUrl])
 
   // Match navigasyonu
@@ -215,6 +220,26 @@ export default function ReaderClient({
     
     loadWords()
   }, [isClient, user, book.title])
+
+  // Kelime arama sonuçları geldiğinde otomatik scroll - WordDetailCard'ın başına
+  useEffect(() => {
+    if (wordSearchResult && wordDetailCardRef.current && !isWordSearching) {
+      // Kısa bir gecikme ile scroll yap (DOM güncellemesi için)
+      setTimeout(() => {
+        const element = wordDetailCardRef.current
+        if (element) {
+          // Element'in pozisyonunu al ve toolbar yüksekliğini hesaba kat
+          const elementPosition = element.getBoundingClientRect().top + window.pageYOffset
+          const offset = 120 // Toolbar yüksekliği ve biraz boşluk için
+          
+          window.scrollTo({
+            top: elementPosition - offset,
+            behavior: 'smooth'
+          })
+        }
+      }, 100)
+    }
+  }, [wordSearchResult, isWordSearching])
 
   // Word search handler (same as main page)
   const handleWordSearch = useCallback(async (word: string) => {
@@ -418,46 +443,16 @@ export default function ReaderClient({
         onPageChange={handlePageChange}
         onPreviousPage={handlePreviousPage}
         onNextPage={handleNextPage}
+        onWordSearch={handleWordSearch}
+        isWordSearching={isWordSearching}
+        hasBookText={!!book.text}
       />
 
       {/* Main content */}
       <main className="flex-1 p-4 pt-4 pb-20 md:pb-24 lg:pb-20">
         <div className="max-w-6xl mx-auto space-y-6">
-          {/* Kelime Arama Bölümü - Mobil First */}
+          {/* Kitap Okuyucu */}
           <div className="order-1 md:order-1">
-            <SearchBar 
-              onSearch={handleWordSearch} 
-              isLoading={isWordSearching}
-              disabled={!book.text}
-              selectedBookTitle={book.title}
-            />
-          </div>
-
-          {/* Kelime Sonuçları - Mobil First */}
-          {wordSearchResult && (
-            <div className="order-2 md:order-2">
-              <WordDetailCard 
-                result={wordSearchResult} 
-                isLoading={isWordSearching}
-                onPageChange={handleWordPageChange}
-                bookTitle={book.title}
-                bookId={book.id}
-                onWordSaved={(newWord) => {
-                  if (newWord) {
-                    setSavedWords(prev => [...prev, newWord])
-                  } else if (user) {
-                    getNotebookWords(user.id).then(words => {
-                      const filteredWords = words.filter(w => w.bookTitle === book.title)
-                      setSavedWords(filteredWords)
-                    }).catch(console.error)
-                  }
-                }}
-              />
-            </div>
-          )}
-
-          {/* Kitap Okuyucu - Mobil First */}
-          <div className="order-3 md:order-3">
             {readerState.viewMode === 'pdf' ? (
               <PDFViewer
                 book={book}
@@ -477,6 +472,29 @@ export default function ReaderClient({
               />
             )}
           </div>
+
+          {/* Kelime Sonuçları - Kitabın Altında */}
+          {wordSearchResult && (
+            <div ref={wordDetailCardRef} className="order-2 md:order-2">
+              <WordDetailCard 
+                result={wordSearchResult} 
+                isLoading={isWordSearching}
+                onPageChange={handleWordPageChange}
+                bookTitle={book.title}
+                bookId={book.id}
+                onWordSaved={(newWord) => {
+                  if (newWord) {
+                    setSavedWords(prev => [...prev, newWord])
+                  } else if (user) {
+                    getNotebookWords(user.id).then(words => {
+                      const filteredWords = words.filter(w => w.bookTitle === book.title)
+                      setSavedWords(filteredWords)
+                    }).catch(console.error)
+                  }
+                }}
+              />
+            </div>
+          )}
         </div>
       </main>
 

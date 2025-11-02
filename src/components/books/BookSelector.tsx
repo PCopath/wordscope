@@ -54,6 +54,9 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
         userId: book.user_id,
         title: book.title,
         text: book.text,
+        pdf_url: book.pdf_url,
+        pdf_storage_path: book.pdf_storage_path,
+        file_size_bytes: book.file_size_bytes,
         uploadedAt: book.uploaded_at
       }));
       setBooks(formattedBooks);

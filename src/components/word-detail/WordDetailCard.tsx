@@ -15,9 +15,10 @@ interface WordDetailCardProps {
   bookTitle?: string;
   bookId?: string;
   onWordSaved?: (newWord: SavedWord) => void;
+  onShowInBook?: (pageNumber: number, word: string) => void; // Ana sayfadaki PDF viewer'da göstermek için callback
 }
 
-export default function WordDetailCard({ result, isLoading = false, onPageChange, bookTitle, bookId, onWordSaved }: WordDetailCardProps) {
+export default function WordDetailCard({ result, isLoading = false, onPageChange, bookTitle, bookId, onWordSaved, onShowInBook }: WordDetailCardProps) {
   if (isLoading) {
     return (
       <motion.div
@@ -107,6 +108,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
             totalPages={result.totalPages}
             onPageChange={onPageChange}
             bookId={bookId}
+            onShowInBook={onShowInBook}
           />
 
           <ExampleSentencesList

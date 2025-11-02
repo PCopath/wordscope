@@ -44,10 +44,27 @@ export default function PDFViewer({
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isClient, setIsClient] = useState(false)
+  const [pageWidth, setPageWidth] = useState<number>(800)
 
-  // Client-side kontrolü
+  // Client-side kontrolü ve genişlik hesaplaması
   useEffect(() => {
     setIsClient(true)
+    
+    const calculateWidth = () => {
+      if (typeof window !== 'undefined') {
+        // Mobil için: ekran genişliği - padding (32px)
+        // Desktop için: maksimum 1000px, ama container genişliğine göre
+        const width = window.innerWidth > 768 
+          ? Math.min(1000, window.innerWidth - 80) 
+          : window.innerWidth - 32
+        setPageWidth(width)
+      }
+    }
+    
+    calculateWidth()
+    window.addEventListener('resize', calculateWidth)
+    
+    return () => window.removeEventListener('resize', calculateWidth)
   }, [])
 
   const handleDocumentLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
@@ -149,7 +166,7 @@ export default function PDFViewer({
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="w-full max-w-5xl mx-auto px-4 md:px-6">
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
         {isLoading && (
           <div className="flex items-center justify-center h-96">
@@ -162,22 +179,24 @@ export default function PDFViewer({
           </div>
         )}
         
-        <Document
-          file={book.pdf_url}
-          onLoadSuccess={handleDocumentLoadSuccess}
-          onLoadError={handleDocumentLoadError}
-          loading={null} // Custom loading gösteriyoruz
-          className="w-full"
-        >
-          <Page
-            pageNumber={currentPage}
-            onLoadSuccess={handlePageLoadSuccess}
-            renderTextLayer={true}
-            renderAnnotationLayer={false}
-            className="w-full"
-            width={undefined} // Responsive width
-          />
-        </Document>
+        <div className="w-full flex justify-center overflow-x-auto">
+          <Document
+            file={book.pdf_url}
+            onLoadSuccess={handleDocumentLoadSuccess}
+            onLoadError={handleDocumentLoadError}
+            loading={null} // Custom loading gösteriyoruz
+            className="flex justify-center"
+          >
+            <Page
+              pageNumber={currentPage}
+              onLoadSuccess={handlePageLoadSuccess}
+              renderTextLayer={true}
+              renderAnnotationLayer={false}
+              width={pageWidth}
+              className="max-w-full"
+            />
+          </Document>
+        </div>
       </div>
       
       {/* Sayfa bilgisi */}

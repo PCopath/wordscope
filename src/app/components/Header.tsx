@@ -45,23 +45,23 @@ export default function Header() {
       className="bg-white/80 dark:bg-card/80 backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-20"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="max-w-6xl mx-auto px-4 py-4 md:py-6">
+      <div className="max-w-6xl mx-auto px-4 py-2 md:py-3">
         <div className="flex items-center justify-between">
           <div className="flex-1">
             <motion.h1 
-              className="text-2xl md:text-3xl font-bold text-foreground flex items-center"
+              className="text-xl md:text-2xl font-bold text-foreground flex items-center"
               whileHover={{ scale: 1.02 }}
             >
               <Image
                 src="/android-chrome-512x512.png"
                 alt="WordScope"
-                width={56}
-                height={56}
-                className="w-14 h-14 md:w-20 md:h-20 -mr-1"
+                width={40}
+                height={40}
+                className="w-10 h-10 md:w-12 md:h-12 -mr-1"
               />
               WordScope
             </motion.h1>
-            <p className="text-muted-foreground mt-1 text-sm md:text-base">
+            <p className="text-muted-foreground mt-0.5 text-xs md:text-sm">
               İngilizce kitaplarınız için akıllı okuma yardımcısı
             </p>
           </div>
