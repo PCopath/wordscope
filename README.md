@@ -4,7 +4,7 @@ Smart reading companion for your English books. Upload a book (PDF text extracti
 
 ## 🔴 Live Demo
 
-- Deployed app: [wordscope.vercel.app](https://wordscope.vercel.app/)
+- Deployed app: [wordscopeai.com](https://wordscopeai.com/)
 
 ## ✨ What You Can Do
 

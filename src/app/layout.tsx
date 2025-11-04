@@ -14,8 +14,46 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://wordscopeai.com'),
   title: "WordScope - İngilizce Okuma Yardımcısı",
   description: "İngilizce kitaplarınız için akıllı okuma yardımcısı. Kelime arayın, çevirileri görün ve örnek cümleler bulun.",
+  keywords: ["İngilizce öğrenme", "kitap okuma", "kelime çevirisi", "İngilizce kelime", "PDF okuma", "akıllı okuma"],
+  authors: [{ name: "WordScope" }],
+  creator: "WordScope",
+  publisher: "WordScope",
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    url: "https://wordscopeai.com",
+    siteName: "WordScope",
+    title: "WordScope - İngilizce Okuma Yardımcısı",
+    description: "İngilizce kitaplarınız için akıllı okuma yardımcısı. Kelime arayın, çevirileri görün ve örnek cümleler bulun.",
+    images: [
+      {
+        url: "/android-chrome-512x512.png",
+        width: 512,
+        height: 512,
+        alt: "WordScope Logo",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WordScope - İngilizce Okuma Yardımcısı",
+    description: "İngilizce kitaplarınız için akıllı okuma yardımcısı. Kelime arayın, çevirileri görün ve örnek cümleler bulun.",
+    images: ["/android-chrome-512x512.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   icons: {
     icon: [
       { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
@@ -37,6 +75,9 @@ export const metadata: Metadata = {
         url: '/android-chrome-512x512.png',
       },
     ],
+  },
+  alternates: {
+    canonical: "https://wordscopeai.com",
   },
 };
 
