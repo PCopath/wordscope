@@ -2,25 +2,29 @@
 
 :root {
   /* Light mode colors */
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #F8F9FA;
+  --foreground: #212529;
   --card: #ffffff;
-  --card-foreground: #171717;
+  --card-foreground: #212529;
   --popover: #ffffff;
-  --popover-foreground: #171717;
-  --primary: #3b82f6;
+  --popover-foreground: #212529;
+  --primary: #4169E1;
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
+  --secondary-foreground: #212529;
   --muted: #f8fafc;
   --muted-foreground: #64748b;
   --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
+  --accent-foreground: #212529;
+  --success: #28a745;
+  --success-foreground: #ffffff;
+  --warning: #ffc107;
+  --warning-foreground: #212529;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #3b82f6;
+  --ring: #4169E1;
   --radius: 0.5rem;
 }
 
@@ -32,7 +36,7 @@
   --card-foreground: #ededed;
   --popover: #1a1a1a;
   --popover-foreground: #ededed;
-  --primary: #3b82f6;
+  --primary: #4169E1;
   --primary-foreground: #ffffff;
   --secondary: #262626;
   --secondary-foreground: #ededed;
@@ -40,11 +44,15 @@
   --muted-foreground: #a3a3a3;
   --accent: #262626;
   --accent-foreground: #ededed;
+  --success: #28a745;
+  --success-foreground: #ffffff;
+  --warning: #ffc107;
+  --warning-foreground: #212529;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
   --border: #404040;
   --input: #404040;
-  --ring: #3b82f6;
+  --ring: #4169E1;
 }
 
 @theme inline {
@@ -62,21 +70,33 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-heading);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --radius: var(--radius);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Typography - Headings use Poppins, body uses Inter */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 /* Smooth transitions for all interactive elements */

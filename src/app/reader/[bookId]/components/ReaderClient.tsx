@@ -455,6 +455,7 @@ export default function ReaderClient({
           <div className="order-1 md:order-1">
             {readerState.viewMode === 'pdf' ? (
               <PDFViewer
+                key={book.id}
                 book={book}
                 currentPage={readerState.currentPage}
                 searchTerm={readerState.searchTerm}
@@ -464,6 +465,7 @@ export default function ReaderClient({
               />
             ) : (
               <TextViewer
+                key={book.id}
                 book={book}
                 currentPage={readerState.currentPage}
                 searchTerm={readerState.searchTerm}
