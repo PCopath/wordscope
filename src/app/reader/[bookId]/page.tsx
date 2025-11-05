@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: { bookId: string } 
   await params
   
   return {
-    title: 'WordScope Reader',
-    description: 'Kitabınızı WordScope ile okuyun'
+    title: 'WordScopeAI Reader',
+    description: 'Kitabınızı WordScopeAI ile okuyun'
   }
 }

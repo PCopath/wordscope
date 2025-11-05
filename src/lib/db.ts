@@ -157,6 +157,43 @@ export const clientStorage = {
       localStorage.removeItem('wordscope_notebook');
       notebookEvents.dispatch();
     }
+  },
+
+  // Search history functions
+  getSearchHistory: (limit: number = 10): string[] => {
+    if (typeof window !== 'undefined') {
+      const history = localStorage.getItem('wordscope_search_history');
+      if (history) {
+        try {
+          const parsed = JSON.parse(history) as string[];
+          return parsed.slice(0, limit);
+        } catch {
+          return [];
+        }
+      }
+    }
+    return [];
+  },
+
+  addToSearchHistory: (word: string) => {
+    if (typeof window !== 'undefined' && word.trim()) {
+      const history = clientStorage.getSearchHistory(50); // Max 50 item
+      const trimmedWord = word.trim().toLowerCase();
+      
+      // Remove if already exists
+      const filtered = history.filter(w => w !== trimmedWord);
+      
+      // Add to beginning
+      const updated = [trimmedWord, ...filtered].slice(0, 50);
+      
+      localStorage.setItem('wordscope_search_history', JSON.stringify(updated));
+    }
+  },
+
+  clearSearchHistory: () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('wordscope_search_history');
+    }
   }
 };
 

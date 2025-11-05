@@ -345,7 +345,7 @@ export async function generateExamplesWithHuggingFace(
             }
           }
           
-        } catch (textError) {
+        } catch {
           continue; // Sonraki modeli dene
         }
       }
