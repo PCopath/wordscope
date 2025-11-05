@@ -22,8 +22,8 @@ interface WordHeaderProps {
   definitions?: WordDefinition[];
   bookSentences?: SentenceWithPage[];
   exampleSentences?: string[];
-  sourceLanguageCode?: string;
-  targetLanguageCode?: string;
+  sourceLanguageCode?: SourceLanguageCode;
+  targetLanguageCode?: TargetLanguageCode;
 }
 
 export default function WordHeader({ 
@@ -57,7 +57,6 @@ export default function WordHeader({
             const saved = await isWordSaved(user.id, word, bookId);
             setIsSaved(saved);
           } catch (error) {
-            console.error('Error checking saved status:', error);
           }
         } else {
           // For non-authenticated users, check localStorage
@@ -102,8 +101,8 @@ export default function WordHeader({
           firstDefinition,
           bookTitle,
           // Yeni alanlar
-          sourceLanguageCode: (sourceLanguageCode as SourceLanguageCode) || DEFAULT_SOURCE_LANGUAGE,
-          targetLanguageCode: (targetLanguageCode as TargetLanguageCode) || DEFAULT_TARGET_LANGUAGE,
+          sourceLanguageCode: (sourceLanguageCode || DEFAULT_SOURCE_LANGUAGE) as SourceLanguageCode,
+          targetLanguageCode: (targetLanguageCode || DEFAULT_TARGET_LANGUAGE) as TargetLanguageCode,
           definitions: definitions,
           aiExampleSentences: exampleSentences?.slice(0, 3), // İlk 3 AI örneği
           bookSentences: bookSentences,
@@ -115,7 +114,6 @@ export default function WordHeader({
         onWordSaved?.(savedWord);
       }
     } catch (error) {
-      console.error('Error saving/removing word:', error);
       alert('Kelime kaydedilirken bir hata oluştu.');
     } finally {
       setIsLoading(false);

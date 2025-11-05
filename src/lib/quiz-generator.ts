@@ -1,17 +1,7 @@
 import { SavedWord, QuizQuestion, QuizSettings } from '@/types';
 
 export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQuestion[] {
-  console.log('🔍 QuizGenerator: generateQuiz called with:', { 
-    wordsCount: words.length, 
-    settings,
-    words: words.map(w => ({ 
-      word: w.word?.word || w.wordString || 'unknown', 
-      book: w.bookTitle 
-    }))
-  });
-  
   if (words.length < 4) {
-    console.error('❌ QuizGenerator: Not enough words:', words.length);
     throw new Error('Quiz oluşturmak için en az 4 kelime gerekli. Şu anda ' + words.length + ' kelime var.');
   }
 
@@ -21,21 +11,17 @@ export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQu
   // Filter words by selected books if specified
   let filteredWords = availableWords;
   if (settings.selectedBooks.length > 0 && !settings.selectedBooks.includes('all')) {
-    console.log('🔍 QuizGenerator: Filtering words by books:', settings.selectedBooks);
     filteredWords = availableWords.filter(word => 
       settings.selectedBooks.includes(word.bookTitle)
     );
-    console.log('🔍 QuizGenerator: Filtered words count:', filteredWords.length);
   }
 
   if (filteredWords.length < 4) {
-    console.log('🔍 QuizGenerator: Not enough filtered words, using all words');
     filteredWords = availableWords; // Fallback to all words
   }
 
   // Shuffle words for randomness
   const shuffledWords = [...filteredWords].sort(() => Math.random() - 0.5);
-  console.log('🔍 QuizGenerator: Shuffled words:', shuffledWords.length);
 
   // Ağırlıklı soru tipi seçimi: Çeviri sorularını azalt, tanım ve kullanım sorularını artır
   const getWeightedQuestionType = (): 'translation' | 'definition' | 'usage' => {
@@ -93,7 +79,6 @@ export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQu
     
     // Get word text for logging (from word object or fallback)
     const wordText = word.word?.word || word.wordString || 'unknown';
-    console.log(`🔍 QuizGenerator: Generating question ${i + 1} for word "${wordText}" with type "${questionType}"`);
     
     let question: QuizQuestion;
     
@@ -112,10 +97,8 @@ export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQu
     }
     
     questions.push(question);
-    console.log(`✅ QuizGenerator: Question ${i + 1} generated:`, question);
   }
 
-  console.log('✅ QuizGenerator: All questions generated:', questions.length);
   return questions;
 }
 
@@ -169,71 +152,61 @@ function generateDefinitionQuestion(word: SavedWord, allWords: SavedWord[]): Qui
 function generateUsageQuestion(word: SavedWord, allWords: SavedWord[]): QuizQuestion {
   const wordText = word.word?.word || word.wordString || 'unknown';
   
-  // Debug: Word object ve AI examples kontrolü
-  console.log(`🔍 generateUsageQuestion for "${wordText}":`, {
-    hasWordObject: !!word.word,
-    hasQuizSentence: !!word.quizBookSentence,
-    quizSentence: word.quizBookSentence,
-    hasAiExamples: !!word.word?.aiExampleSentences,
-    aiExamplesCount: word.word?.aiExampleSentences?.length || 0,
-    aiExamples: word.word?.aiExampleSentences
-  });
-  
   // Rastgele seçim: Eğer hem kitap cümlesi hem AI cümlesi varsa, rastgele seç
   // Bu sayede AI cümleleri de quiz'de sorulur
-  let exampleSentence: string;
+  let exampleSentence: string | undefined;
   let usageSource: 'book' | 'ai' | 'fallback' = 'fallback';
   
   const hasBookSentence = !!word.quizBookSentence;
   const hasAiExamples = word.word?.aiExampleSentences && word.word.aiExampleSentences.length > 0;
   
-  // Debug: Mevcut durumu logla
-  console.log(`🔍 generateUsageQuestion for "${wordText}":`, {
-    hasBookSentence,
-    hasAiExamples,
-    bookSentence: word.quizBookSentence,
-    aiExamplesCount: word.word?.aiExampleSentences?.length || 0
-  });
-  
   if (hasBookSentence && hasAiExamples) {
     // Her ikisi de varsa: %50-%50 rastgele seçim (AI cümleleri de sorulsun)
     const useAi = Math.random() < 0.5;
-    if (useAi && word.word?.aiExampleSentences && word.word.aiExampleSentences.length > 0) {
+    const aiExamples = word.word?.aiExampleSentences;
+    if (useAi && aiExamples && aiExamples.length > 0) {
       // AI örneklerinden rastgele birini seç
-      const randomIndex = Math.floor(Math.random() * word.word.aiExampleSentences.length);
-      const aiExample = word.word.aiExampleSentences[randomIndex];
+      const randomIndex = Math.floor(Math.random() * aiExamples.length);
+      const aiExample = aiExamples[randomIndex];
       exampleSentence = aiExample.split('\n')[0]; // Çeviri kısmını kaldır
       usageSource = 'ai';
-      console.log(`✅ Using AI example sentence (random): ${exampleSentence}`);
     } else {
-      exampleSentence = word.quizBookSentence || `The ____ was very important.`;
+      exampleSentence = word.quizBookSentence;
       usageSource = 'book';
-      console.log(`✅ Using quizBookSentence: ${exampleSentence}`);
     }
   }
   // 1. Sadece quizBookSentence varsa
   else if (hasBookSentence) {
-    exampleSentence = word.quizBookSentence || `The ____ was very important.`;
+    exampleSentence = word.quizBookSentence;
     usageSource = 'book';
-    console.log(`✅ Using quizBookSentence: ${exampleSentence}`);
   }
   // 2. Sadece AI örnekleri varsa
-  else if (hasAiExamples && word.word?.aiExampleSentences && word.word.aiExampleSentences.length > 0) {
+  else if (hasAiExamples) {
     // AI örneklerinden rastgele birini seç
-    const randomIndex = Math.floor(Math.random() * word.word.aiExampleSentences.length);
-    const aiExample = word.word.aiExampleSentences[randomIndex];
-    exampleSentence = aiExample.split('\n')[0]; // Çeviri kısmını kaldır
-    usageSource = 'ai';
-    console.log(`✅ Using AI example sentence: ${exampleSentence}`);
+    const aiExamples = word.word?.aiExampleSentences;
+    if (aiExamples && aiExamples.length > 0) {
+      const randomIndex = Math.floor(Math.random() * aiExamples.length);
+      const aiExample = aiExamples[randomIndex];
+      exampleSentence = aiExample.split('\n')[0]; // Çeviri kısmını kaldır
+      usageSource = 'ai';
+    } else {
+      // AI örnekleri beklenirken bulunamadı, fallback kullan
+      exampleSentence = `The ____ was very important.`;
+      usageSource = 'fallback';
+    }
   }
   // 3. Fallback: Generic cümle
   else {
     exampleSentence = `The ____ was very important.`;
     usageSource = 'fallback';
-    console.log(`⚠️ Using fallback sentence: ${exampleSentence}`);
   }
   
   // Cümlede kelimeyi ____ ile değiştir
+  // exampleSentence bu noktada her zaman tanımlı olmalı, ama TypeScript için kontrol ekliyoruz
+  if (!exampleSentence) {
+    exampleSentence = `The ____ was very important.`;
+    usageSource = 'fallback';
+  }
   const wordRegex = new RegExp(`\\b${wordText}\\b`, 'gi');
   const sentenceWithBlank = exampleSentence.replace(wordRegex, '____');
   

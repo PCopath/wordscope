@@ -25,33 +25,23 @@ export default function NotebookPage() {
   }, []);
 
   const loadWords = useCallback(async () => {
-    console.log('📚 Notebook: loadWords çağrıldı, isClient:', isClient, 'user:', user?.id);
     
     if (isClient) {
       if (user) {
         // Load from Supabase for authenticated users
         try {
-          console.log('📚 Notebook: Supabase\'den kelimeler yükleniyor...');
           const words = await getNotebookWords(user.id);
-          console.log('📚 Notebook: Supabase\'den yüklenen kelimeler:', words.length);
-          console.log('📚 Notebook: Kelimeler detayı:', words);
           setSavedWords(words);
           setFilteredWords(words);
         } catch (error) {
-          console.error('❌ Error loading words from Supabase:', error);
-          console.error('❌ Error details:', error);
           // Fallback to localStorage
-          console.log('📚 Notebook: localStorage\'dan fallback yapılıyor...');
           const words = clientStorage.getNotebookWords();
-          console.log('📚 Notebook: localStorage\'dan yüklenen kelimeler:', words.length);
           setSavedWords(words);
           setFilteredWords(words);
         }
       } else {
         // Load from localStorage for non-authenticated users
-        console.log('📚 Notebook: localStorage\'dan kelimeler yükleniyor...');
         const words = clientStorage.getNotebookWords();
-        console.log('📚 Notebook: localStorage\'dan yüklenen kelimeler:', words.length);
         setSavedWords(words);
         setFilteredWords(words);
       }
@@ -100,7 +90,6 @@ export default function NotebookPage() {
           return !(wordText === word && w.bookTitle === bookTitle);
         }));
       } catch (error) {
-        console.error('Error removing word from Supabase:', error);
         // Fallback to localStorage
         clientStorage.removeFromNotebook(word, bookTitle);
         setSavedWords(prev => prev.filter(w => {
@@ -330,7 +319,6 @@ export default function NotebookPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredWords.map((word, index) => {
-              // Get word ID for key
               const wordId = word.id || word.word?.id || `temp-${index}`;
               return (
                 <div

@@ -23,21 +23,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Debug: Check if Supabase client is properly configured
   useEffect(() => {
-    console.log('🔧 Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL ? 'Set' : 'Missing')
-    console.log('🔧 Supabase Anon Key:', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? 'Set' : 'Missing')
-    console.log('🔧 Full URL:', process.env.NEXT_PUBLIC_SUPABASE_URL)
-    console.log('🔧 Key prefix:', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.substring(0, 20) + '...')
   }, [])
 
   const createUserProfile = useCallback(async (userId: string) => {
     try {
-      console.log('🔄 Creating profile for user:', userId)
       
       // Get user info from auth
       const { data: { user }, error: userError } = await supabase.auth.getUser()
       
       if (userError || !user) {
-        console.error('❌ Could not get user info for profile creation:', userError)
         return
       }
 
@@ -57,79 +51,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .single()
 
       if (error) {
-        console.error('❌ Error creating profile:', error)
         return
       }
 
-      console.log('✅ Profile created successfully:', data)
       setAppUser(data)
     } catch (error) {
-      console.error('❌ Error creating user profile:', error)
     }
   }, [supabase])
 
   const fetchUserProfile = useCallback(async (userId: string) => {
     try {
-      console.log('🔍 Fetching profile for user:', userId)
       
-      // Use maybeSingle() instead of single() to avoid 406 errors
-      // maybeSingle() returns null if no row found, single() throws an error
-      const { data, error } = await supabase
+      // Add timeout to prevent hanging
+      const profilePromise = supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
-        .maybeSingle()
+        .single()
+
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Profile fetch timeout')), 10000)
+      )
+
+      const { data, error } = await Promise.race([profilePromise, timeoutPromise]) as { data: unknown; error: unknown }
 
       if (error) {
-        // Check if it's a "not found" error (406 or 404) or a real error
-        if (error.code === 'PGRST116' || error.message?.includes('No rows found')) {
-          // Profile doesn't exist, create one
-          console.log('⚠️ Profile not found, creating one...')
-          await createUserProfile(userId)
-          return
-        } else {
-          // Real error (like 406)
-          console.error('❌ Error fetching profile:', error)
-          // Try to create profile anyway as fallback
-          console.log('⚠️ Attempting to create profile as fallback...')
-          await createUserProfile(userId)
-          return
-        }
-      }
-
-      if (!data) {
-        // No profile found, create one
-        console.log('⚠️ Profile not found (null data), creating one...')
         await createUserProfile(userId)
         return
       }
 
-      console.log('✅ Profile fetched:', data)
       setAppUser(data as AppUser | null)
     } catch (error) {
-      console.error('❌ Error fetching user profile:', error)
-      // Try to create profile as fallback
-      try {
-        console.log('⚠️ Attempting to create profile as fallback after error...')
-        await createUserProfile(userId)
-      } catch (createError) {
-        console.error('❌ Failed to create profile as fallback:', createError)
-        // Continue without profile data
-      }
+      // Continue without profile data
     }
   }, [supabase, createUserProfile])
 
   useEffect(() => {
     // Get initial session with better error handling
     const getInitialSession = async () => {
-      console.log('🔍 Getting initial session...')
       
       try {
         // Try to get session without timeout first
         const { data: { session }, error } = await supabase.auth.getSession()
         
         if (error) {
-          console.error('❌ Error getting session:', error)
           // Continue without session
           setUser(null)
           setAppUser(null)
@@ -137,19 +102,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return
         }
         
-        console.log('📡 Initial session:', session)
         setUser(session?.user ?? null)
         
         if (session?.user) {
-          console.log('👤 User found, fetching profile...')
           await fetchUserProfile(session.user.id)
         } else {
-          console.log('❌ No user in session')
         }
         
       } catch (error) {
-        console.error('❌ Session loading error:', error)
-        console.log('⚠️ Continuing without authentication - this is normal')
         // Continue without session
         setUser(null)
         setAppUser(null)
@@ -163,23 +123,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       getInitialSession()
     }, 100)
 
+    return () => clearTimeout(timeoutId)
+
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('🔄 Auth state change:', event, session?.user?.email)
         
         try {
           setUser(session?.user ?? null)
           
           if (session?.user) {
-            console.log('👤 User authenticated, fetching profile...')
             await fetchUserProfile(session.user.id)
           } else {
-            console.log('❌ User signed out')
             setAppUser(null)
           }
         } catch (error) {
-          console.error('❌ Error in auth state change:', error)
           // Continue with current state
         } finally {
           setLoading(false)
@@ -187,10 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     )
 
-    return () => {
-      clearTimeout(timeoutId)
-      subscription.unsubscribe()
-    }
+    return () => subscription.unsubscribe()
   }, [fetchUserProfile, supabase.auth])
 
 
@@ -204,31 +159,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
       
       if (error) {
-        console.error('Error signing in with Google:', error)
         throw error
       }
     } catch (error) {
-      console.error('Error signing in with Google:', error)
       throw error
     }
   }
 
   const signOut = async () => {
     try {
-      console.log('🔄 Signing out...')
       
       // Try Supabase signOut first
       const { error } = await supabase.auth.signOut()
       
       if (error) {
-        console.warn('⚠️ Supabase signOut error:', error)
         // Don't throw error, continue with manual cleanup
       } else {
-        console.log('✅ Supabase signOut successful')
       }
       
       // Manual cleanup as backup
-      console.log('🔄 Manual cleanup...')
       
       // Clear local state
       setUser(null)
@@ -240,10 +189,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         sessionStorage.clear()
       }
       
-      console.log('✅ Manual cleanup completed')
       
     } catch (error) {
-      console.error('❌ Sign out error:', error)
       // Even if there's an error, try manual cleanup
       setUser(null)
       setAppUser(null)

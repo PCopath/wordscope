@@ -3,6 +3,40 @@ import { SavedWord, WordDefinition, SentenceWithPage } from '@/types'
 import { findOrCreateWord } from './words'
 import { DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE, SourceLanguageCode, TargetLanguageCode } from '@/lib/constants/languages'
 
+// Database row types
+interface SavedWordRow {
+  id: string
+  user_id: string
+  book_id: string
+  word_id: string | null
+  word: string | null
+  translation: string | null
+  occurrence_count: number
+  first_definition: string | null
+  book_title: string | null
+  quiz_book_sentence: string | null
+  quiz_book_sentence_page: number | null
+  selected_book_sentence: string | null
+  selected_book_sentence_page: number | null
+  saved_at: string
+}
+
+interface WordRow {
+  id: string
+  word: string
+  source_language_code: string
+  target_language_code: string
+  translation: string
+  all_definitions: WordDefinition[] | string | null
+  ai_example_sentences: string[] | string | null
+  created_at: string
+  updated_at: string
+}
+
+interface SavedWordWithJoin extends SavedWordRow {
+  words: WordRow | null
+}
+
 export async function saveWordToNotebook(
   userId: string, 
   bookId: string, 
@@ -78,7 +112,6 @@ export async function saveWordToNotebook(
       .single()
 
     if (error) {
-      console.error('Error updating saved word:', error)
       throw error
     }
 
@@ -106,7 +139,6 @@ export async function saveWordToNotebook(
       .single()
 
     if (error) {
-      console.error('Error saving word:', error)
       throw error
     }
 
@@ -117,27 +149,12 @@ export async function saveWordToNotebook(
 /**
  * Transform database saved_word to SavedWord type
  */
-function transformSavedWordFromDB(dbWord: {
-  id: string
-  user_id: string
-  book_id: string
-  word_id?: string | null
-  word?: string | null
-  translation?: string | null
-  saved_at: string
-  occurrence_count: number
-  first_definition?: string | null
-  quiz_book_sentence?: string | null
-  quiz_book_sentence_page?: number | null
-  selected_book_sentence?: string | null
-  selected_book_sentence_page?: number | null
-  book_title?: string | null
-}): SavedWord {
+function transformSavedWordFromDB(dbWord: SavedWordRow): SavedWord {
   return {
     id: dbWord.id,
     userId: dbWord.user_id,
     bookId: dbWord.book_id,
-    wordId: dbWord.word_id || undefined, // Convert null to undefined
+    wordId: dbWord.word_id || undefined,
     quizBookSentence: dbWord.quiz_book_sentence || undefined,
     quizBookSentencePage: dbWord.quiz_book_sentence_page || undefined,
     selectedBookSentence: dbWord.selected_book_sentence || undefined,
@@ -169,7 +186,6 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
       .order('saved_at', { ascending: false })
     
     if (error) {
-      console.error('Error fetching notebook words:', error)
       throw error
     }
     
@@ -178,49 +194,8 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
     }
     
     // Transform data to match the expected format with Word object
-    const transformedData: SavedWord[] = (data || []).map((item: {
-      id: string
-      user_id: string
-      book_id: string
-      word_id?: string | null
-      word?: string | null
-      translation?: string | null
-      saved_at: string
-      occurrence_count: number
-      first_definition?: string | null
-      quiz_book_sentence?: string | null
-      quiz_book_sentence_page?: number | null
-      selected_book_sentence?: string | null
-      selected_book_sentence_page?: number | null
-      book_title?: string | null
-      words?: {
-        id: string
-        word: string
-        source_language_code: string
-        target_language_code: string
-        translation: string
-        all_definitions?: unknown
-        ai_example_sentences?: unknown
-        created_at: string
-        updated_at: string
-      } | null
-    }) => {
+    const transformedData: SavedWord[] = (data || []).map((item: SavedWordWithJoin) => {
       const savedWord = transformSavedWordFromDB(item)
-      
-      // Debug: JOIN kontrolü
-      console.log('🔍 getNotebookWords - Item:', {
-        word_id: item.word_id,
-        has_words: !!item.words,
-        words_data: item.words ? {
-          id: item.words.id,
-          word: item.words.word,
-          has_ai_examples: !!item.words.ai_example_sentences,
-          ai_examples_type: typeof item.words.ai_example_sentences,
-          ai_examples_preview: Array.isArray(item.words.ai_example_sentences) 
-            ? item.words.ai_example_sentences.length 
-            : 'not array'
-        } : null
-      });
       
       // Eğer word_id varsa ve words JOIN edildiyse, Word objesini ekle
       if (item.word_id && item.words) {
@@ -231,7 +206,6 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
             try {
               parsedAiExamples = JSON.parse(item.words.ai_example_sentences);
             } catch (e) {
-              console.error('Error parsing ai_example_sentences:', e);
               parsedAiExamples = undefined;
             }
           } else if (Array.isArray(item.words.ai_example_sentences)) {
@@ -246,7 +220,6 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
             try {
               parsedDefinitions = JSON.parse(item.words.all_definitions);
             } catch (e) {
-              console.error('Error parsing all_definitions:', e);
               parsedDefinitions = undefined;
             }
           } else if (Array.isArray(item.words.all_definitions)) {
@@ -265,17 +238,6 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
           createdAt: item.words.created_at,
           updatedAt: item.words.updated_at
         }
-        
-        console.log(`✅ Word object created for "${savedWord.word.word}":`, {
-          hasAiExamples: !!savedWord.word.aiExampleSentences,
-          aiExamplesCount: savedWord.word.aiExampleSentences?.length || 0
-        });
-      } else {
-        console.warn(`⚠️ No word_id or words JOIN for saved word:`, {
-          saved_word_id: item.id,
-          word_id: item.word_id,
-          has_words: !!item.words
-        });
       }
       
       return savedWord
@@ -283,7 +245,6 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
     
     return transformedData
   } catch (error) {
-    console.error('❌ getNotebookWords: Caught error:', error)
     throw error
   }
 }
@@ -302,7 +263,6 @@ export async function getBookWords(userId: string, bookId: string): Promise<Save
     .order('saved_at', { ascending: false })
 
   if (error) {
-    console.error('Error fetching book words:', error)
     throw error
   }
 
@@ -311,33 +271,7 @@ export async function getBookWords(userId: string, bookId: string): Promise<Save
   }
 
   // Transform data to match the expected format with Word object
-  const transformedData: SavedWord[] = (data || []).map((item: {
-    id: string
-    user_id: string
-    book_id: string
-    word_id?: string | null
-    word?: string | null
-    translation?: string | null
-    saved_at: string
-    occurrence_count: number
-    first_definition?: string | null
-    quiz_book_sentence?: string | null
-    quiz_book_sentence_page?: number | null
-    selected_book_sentence?: string | null
-    selected_book_sentence_page?: number | null
-    book_title?: string | null
-    words?: {
-      id: string
-      word: string
-      source_language_code: string
-      target_language_code: string
-      translation: string
-      all_definitions?: unknown
-      ai_example_sentences?: unknown
-      created_at: string
-      updated_at: string
-    } | null
-  }) => {
+  const transformedData: SavedWord[] = (data || []).map((item: SavedWordWithJoin) => {
     const savedWord = transformSavedWordFromDB(item)
     
     // Eğer word_id varsa ve words JOIN edildiyse, Word objesini ekle
@@ -380,7 +314,6 @@ export async function removeWordFromNotebook(userId: string, word: string, bookT
     .eq('book_title', bookTitle)
 
   if (error) {
-    console.error('Error removing word from notebook:', error)
     throw error
   }
 }
@@ -409,14 +342,12 @@ export async function isWordSaved(userId: string, word: string, bookId: string):
       if (response.status === 404) {
         return false // Word not found
       }
-      console.error('REST API error:', response.status, response.statusText);
       return false; // Return false on error instead of throwing
     }
     
     const data = await response.json()
     return data && data.length > 0
   } catch (error) {
-    console.error('Error checking if word is saved:', error);
     return false; // Return false on error instead of throwing
   }
 }

@@ -27,7 +27,6 @@ export default function Header() {
       }, 500); // Small delay to ensure cleanup is complete
       
     } catch (error) {
-      console.error('❌ Header: Sign out error:', error);
       // Even if there's an error, redirect to home
       window.location.href = '/';
     }

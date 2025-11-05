@@ -54,7 +54,6 @@ export async function generateExamplesWithOpenAI(
 
     return { examples };
   } catch (error) {
-    console.error('OpenAI API hatası:', error);
     throw error;
   }
 }
@@ -64,7 +63,6 @@ export async function generateExamplesWithGemini(
   word: string,
   count: number = 3
 ): Promise<ExampleResponse> {
-  console.log('🚀 generateExamplesWithGemini başladı:', { word, count });
   
   const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
   
@@ -79,18 +77,15 @@ export async function generateExamplesWithGemini(
     
     const prompt = `Sen bir İngilizce öğretmenisin. "${word}" kelimesi için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Sadece cümleleri numaralandırarak ver (1. 2. 3. gibi), başka açıklama yapma.`;
     
-    console.log('📡 Gemini API isteği gönderiliyor...');
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const generatedText = response.text();
     
-    console.log('📥 Gemini response:', generatedText);
     
     if (generatedText) {
       const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
       
       if (examples.length > 0) {
-        console.log(`✅ Gemini başarılı, ${examples.length} örnek döndürüldü`);
         return { examples };
       }
     }
@@ -98,7 +93,6 @@ export async function generateExamplesWithGemini(
     throw new Error('Gemini geçerli örnek üretemedi');
     
   } catch (error) {
-    console.error('❌ Gemini API hatası:', error);
     throw error;
   }
 }
@@ -108,7 +102,6 @@ export async function generateExamplesWithDeepSeek(
   word: string,
   count: number = 3
 ): Promise<ExampleResponse> {
-  console.log('🚀 generateExamplesWithDeepSeek başladı:', { word, count });
   
   const apiKey = process.env.NEXT_PUBLIC_HUGGINGFACE_API_KEY;
   
@@ -120,7 +113,6 @@ export async function generateExamplesWithDeepSeek(
     const client = new InferenceClient(apiKey);
     const model = 'deepseek-ai/DeepSeek-V3-0324';
     
-    console.log(`🔄 DeepSeek model deneniyor: ${model}`);
     
     const chatCompletion = await client.chatCompletion({
       model: model,
@@ -144,7 +136,6 @@ export async function generateExamplesWithDeepSeek(
       const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
       
       if (examples.length > 0) {
-        console.log(`✅ DeepSeek başarılı, ${examples.length} örnek döndürüldü`);
         return { examples };
       }
     }
@@ -152,7 +143,6 @@ export async function generateExamplesWithDeepSeek(
     throw new Error('DeepSeek geçerli örnek üretemedi');
     
   } catch (error) {
-    console.error('❌ DeepSeek API hatası:', error);
     throw error;
   }
 }
@@ -162,7 +152,6 @@ export async function generateExamplesWithOtherHFModels(
   word: string,
   count: number = 3
 ): Promise<ExampleResponse> {
-  console.log('🚀 generateExamplesWithOtherHFModels başladı:', { word, count });
   
   const apiKey = process.env.NEXT_PUBLIC_HUGGINGFACE_API_KEY;
   
@@ -182,7 +171,6 @@ export async function generateExamplesWithOtherHFModels(
 
     for (const model of models) {
       try {
-        console.log(`🔄 Model deneniyor: ${model}`);
         
         const chatCompletion = await client.chatCompletion({
           model: model,
@@ -206,12 +194,10 @@ export async function generateExamplesWithOtherHFModels(
           const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
           
           if (examples.length > 0) {
-            console.log(`✅ Model ${model} başarılı, ${examples.length} örnek döndürüldü`);
             return { examples };
           }
         }
       } catch (error) {
-        console.error(`❌ Model ${model} hatası:`, error);
         continue; // Sonraki modeli dene
       }
     }
@@ -219,7 +205,6 @@ export async function generateExamplesWithOtherHFModels(
     throw new Error('Tüm Hugging Face modelleri başarısız oldu');
     
   } catch (error) {
-    console.error('❌ Hugging Face modelleri hatası:', error);
     throw error;
   }
 }
@@ -238,7 +223,6 @@ export async function generateExamples(
     }
   }
   
-  console.log('🚀 generateExamples başladı:', { word, count, preferredModel });
   
   // Kullanıcı tercihi varsa onu kullan
   if (preferredModel && preferredModel !== 'auto') {
@@ -246,40 +230,32 @@ export async function generateExamples(
       try {
         return await generateExamplesWithDeepSeek(word, count);
       } catch (error) {
-        console.warn('⚠️ DeepSeek başarısız, otomatik fallback deneniyor...', error);
       }
     } else if (preferredModel === 'gemini') {
       try {
         return await generateExamplesWithGemini(word, count);
       } catch (error) {
-        console.warn('⚠️ Gemini başarısız, otomatik fallback deneniyor...', error);
       }
     }
   }
   
   // Varsayılan öncelik sırası: DeepSeek -> Gemini -> Diğer HF modelleri
   try {
-    console.log('🔄 DeepSeek ile deneniyor...');
     return await generateExamplesWithDeepSeek(word, count);
   } catch (error) {
-    console.warn('⚠️ DeepSeek başarısız, Gemini deneniyor...', error);
   }
   
   try {
     const geminiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
     if (geminiKey) {
-      console.log('✨ Gemini ile deneniyor...');
       return await generateExamplesWithGemini(word, count);
     }
   } catch (error) {
-    console.warn('⚠️ Gemini başarısız, diğer HF modelleri deneniyor...', error);
   }
   
   try {
-    console.log('🔄 Diğer Hugging Face modelleri ile deneniyor...');
     return await generateExamplesWithOtherHFModels(word, count);
   } catch {
-    console.error('❌ Tüm modeller başarısız oldu');
     const fallbackExamples = await getFallbackExamplesWithTranslation(word);
     return { examples: fallbackExamples };
   }
@@ -290,28 +266,17 @@ export async function generateExamplesWithHuggingFace(
   word: string,
   count: number = 3
 ): Promise<ExampleResponse> {
-  console.log('🚀 generateExamplesWithHuggingFace başladı:', { word, count });
   
   const apiKey = process.env.NEXT_PUBLIC_HUGGINGFACE_API_KEY;
   
-  console.log('🔑 Hugging Face API Key kontrolü:', apiKey ? 'Mevcut' : 'Bulunamadı');
-  console.log('🔑 API Key başlangıcı:', apiKey ? apiKey.substring(0, 10) + '...' : 'Yok');
-  console.log('🔑 Environment değişkenleri:', {
-    NODE_ENV: process.env.NODE_ENV,
-    NEXT_PUBLIC_HUGGINGFACE_API_KEY: apiKey ? 'Mevcut' : 'Bulunamadı'
-  });
-  
   if (!apiKey) {
-    console.warn('⚠️ Hugging Face API key bulunamadı, fallback örnekler döndürülüyor');
     const fallbackExamples = await getFallbackExamplesWithTranslation(word);
     return { examples: fallbackExamples };
   }
 
   try {
     // Hugging Face SDK client'ını oluştur
-    console.log('🔧 Hugging Face SDK client oluşturuluyor...');
     const client = new InferenceClient(apiKey);
-    console.log('✅ Hugging Face SDK client başarıyla oluşturuldu');
     
     // Chat completion için uygun modeller
     const models = [
@@ -323,8 +288,6 @@ export async function generateExamplesWithHuggingFace(
 
     for (const model of models) {
       try {
-        console.log(`🔄 Model deneniyor: ${model}`);
-        console.log(`📡 Chat completion isteği gönderiliyor...`);
         
         // Chat completion kullan
         const chatCompletion = await client.chatCompletion({
@@ -343,29 +306,22 @@ export async function generateExamplesWithHuggingFace(
           temperature: 0.7
         });
 
-        console.log(`📥 Chat completion response from ${model}:`, chatCompletion);
         
         const generatedText = chatCompletion.choices[0]?.message?.content;
-        console.log(`📄 Generated text:`, generatedText);
         
         if (generatedText) {
           const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
-          console.log(`📊 İşlenen örnekler:`, examples);
           
           if (examples.length > 0) {
-            console.log(`✅ Model ${model} başarılı, ${examples.length} örnek döndürüldü`);
             return { examples };
           }
         }
         
-        console.warn(`⚠️ Model ${model} geçerli örnek üretemedi`);
         
       } catch (error) {
-        console.error(`❌ Model ${model} hatası:`, error);
         
         // Eğer chat completion desteklenmiyorsa, text generation dene
         try {
-          console.log(`🔄 ${model} için text generation deneniyor...`);
           
           const textGeneration = await client.textGeneration({
             model: model,
@@ -378,35 +334,28 @@ export async function generateExamplesWithHuggingFace(
             }
           });
 
-          console.log(`📥 Text generation response from ${model}:`, textGeneration);
           
           const generatedText = textGeneration.generated_text;
-          console.log(`📄 Generated text:`, generatedText);
           
           if (generatedText) {
             const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
-            console.log(`📊 İşlenen örnekler:`, examples);
             
             if (examples.length > 0) {
-              console.log(`✅ Model ${model} text generation ile başarılı, ${examples.length} örnek döndürüldü`);
               return { examples };
             }
           }
           
         } catch (textError) {
-          console.error(`❌ Model ${model} text generation hatası:`, textError);
           continue; // Sonraki modeli dene
         }
       }
     }
 
     // Tüm modeller başarısız oldu
-    console.warn('⚠️ Tüm modeller başarısız oldu, fallback örnekler döndürülüyor');
     const fallbackExamples = await getFallbackExamplesWithTranslation(word);
     return { examples: fallbackExamples };
     
   } catch (error) {
-    console.error('❌ Hugging Face SDK genel hatası:', error);
     const fallbackExamples = await getFallbackExamplesWithTranslation(word);
     return { examples: fallbackExamples };
   }
@@ -414,7 +363,6 @@ export async function generateExamplesWithHuggingFace(
 
 // Üretilen metni örnek cümlelere dönüştür ve çevir - SDK için optimize edilmiş
 async function processGeneratedTextWithTranslation(text: string, word: string, count: number): Promise<string[]> {
-  console.log('🔄 Metin işleniyor:', text);
   
   let sentences: string[] = [];
   
@@ -429,7 +377,6 @@ async function processGeneratedTextWithTranslation(text: string, word: string, c
     .replace(/["']/g, '') // Tüm tırnak işaretlerini kaldır
     .trim();
   
-  console.log('🧹 Temizlenmiş metin:', cleanText);
   
   // Farklı ayırıcıları dene
   const separators = ['\n', '. ', '! ', '? ', '; '];
@@ -453,7 +400,6 @@ async function processGeneratedTextWithTranslation(text: string, word: string, c
       .slice(0, count);
     
     if (sentences.length >= count) {
-      console.log(`✅ ${separator} ayırıcısı ile ${sentences.length} cümle bulundu`);
       break;
     }
   }
@@ -475,29 +421,23 @@ async function processGeneratedTextWithTranslation(text: string, word: string, c
     const fallbackNeeded = count - sentences.length;
     const fallbackExamples = getFallbackExamples(word).slice(0, fallbackNeeded);
     sentences = [...sentences, ...fallbackExamples];
-    console.log(`⚠️ ${fallbackNeeded} fallback örnek eklendi`);
   }
   
-  console.log('📊 Final cümleler:', sentences);
   
   // Her cümleyi çevir ve birleştir
   const examplesWithTranslation: string[] = [];
   
   for (const sentence of sentences) {
     try {
-      console.log(`🔄 Çeviriliyor: ${sentence}`);
       const translation = await translateWithGoogle(sentence, 'tr', 'en');
       const combinedExample = `${sentence}\n${translation.translatedText}`;
       examplesWithTranslation.push(combinedExample);
-      console.log(`✅ Çeviri tamamlandı: ${translation.translatedText}`);
     } catch (error) {
-      console.error(`❌ Çeviri hatası:`, error);
       // Çeviri başarısız olursa sadece İngilizce cümleyi ekle
       examplesWithTranslation.push(sentence);
     }
   }
   
-  console.log('📊 Çevirili örnekler:', examplesWithTranslation);
   return examplesWithTranslation;
 }
 
@@ -509,7 +449,6 @@ function getFallbackExamples(word: string): string[] {
     `Learning to use "${word}" properly takes practice and understanding.`
   ];
   
-  console.log('🔄 Fallback örnekler döndürülüyor:', fallbackExamples);
   return fallbackExamples;
 }
 
@@ -520,13 +459,10 @@ async function getFallbackExamplesWithTranslation(word: string): Promise<string[
   
   for (const example of fallbackExamples) {
     try {
-      console.log(`🔄 Fallback çeviriliyor: ${example}`);
       const translation = await translateWithGoogle(example, 'tr', 'en');
       const combinedExample = `${example}\n${translation.translatedText}`;
       examplesWithTranslation.push(combinedExample);
-      console.log(`✅ Fallback çeviri tamamlandı: ${translation.translatedText}`);
     } catch (error) {
-      console.error(`❌ Fallback çeviri hatası:`, error);
       // Çeviri başarısız olursa sadece İngilizce cümleyi ekle
       examplesWithTranslation.push(example);
     }

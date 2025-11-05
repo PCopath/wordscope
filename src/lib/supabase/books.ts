@@ -16,7 +16,6 @@ export async function createBook(userId: string, title: string, text: string): P
     .single()
 
   if (error) {
-    console.error('Error creating book:', error)
     throw error
   }
 
@@ -43,7 +42,6 @@ export async function createBookWithPDF(
     .single()
 
   if (bookError) {
-    console.error('Error creating book:', bookError)
     throw bookError
   }
 
@@ -64,7 +62,6 @@ export async function createBookWithPDF(
       .single()
 
     if (updateError) {
-      console.error('Error updating book with PDF info:', updateError)
       // PDF yüklendi ama database güncellenemedi, PDF'i sil
       await deleteBookPDF(uploadResult.path)
       throw updateError
@@ -88,7 +85,6 @@ export async function getBooksByUser(userId: string): Promise<Book[]> {
     .order('uploaded_at', { ascending: false })
 
   if (error) {
-    console.error('Error fetching books:', error)
     throw error
   }
 
@@ -106,7 +102,6 @@ export async function getBookById(id: string, userId: string): Promise<Book | nu
     .order('uploaded_at', { ascending: false })
 
   if (error) {
-    console.error('Error fetching books:', error)
     throw error
   }
 
@@ -132,7 +127,6 @@ export async function getBookWithSignedUrl(id: string, userId: string): Promise<
       pdf_url: signedUrlResult.url
     }
   } catch (error) {
-    console.error('Error creating signed URL:', error)
     // Signed URL oluşturulamazsa orijinal book'u döndür
     return book
   }
@@ -153,7 +147,6 @@ export async function deleteBook(id: string, userId: string): Promise<void> {
     try {
       await deleteBookPDF(book.pdf_storage_path)
     } catch (error) {
-      console.error('Error deleting PDF from storage:', error)
       // PDF silinemedi ama devam et
     }
   }
@@ -166,7 +159,6 @@ export async function deleteBook(id: string, userId: string): Promise<void> {
     .eq('user_id', userId)
 
   if (error) {
-    console.error('Error deleting book:', error)
     throw error
   }
 }

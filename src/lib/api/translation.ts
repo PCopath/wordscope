@@ -36,7 +36,6 @@ export async function translateWithGoogle(
 
     if (!response.ok) {
       const errorData = await response.text();
-      console.error('Google Translate API v2 detaylı hata:', errorData);
       throw new Error(`Google Translate API v2 hatası: ${response.status} - ${errorData}`);
     }
 
@@ -47,7 +46,6 @@ export async function translateWithGoogle(
       targetLanguage: targetLang
     };
   } catch (error) {
-    console.error('Google Translate API v2 hatası:', error);
     throw error;
   }
 }
@@ -74,7 +72,6 @@ export async function translateWithMyMemory(
       targetLanguage: targetLang
     };
   } catch (error) {
-    console.error('MyMemory API hatası:', error);
     throw error;
   }
 }
