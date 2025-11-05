@@ -49,8 +49,7 @@ export default function ReaderClient({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_currentWordPage, setCurrentWordPage] = useState(1)
   const [translationCache, setTranslationCache] = useState<Map<string, string>>(new Map())
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [_savedWords, setSavedWords] = useState<SavedWord[]>([])
+  const [savedWords, setSavedWords] = useState<SavedWord[]>([])
   const [isClient, setIsClient] = useState(false)
   const sentencesPerPage = 10
   const wordDetailCardRef = useRef<HTMLDivElement>(null)
@@ -457,6 +456,7 @@ export default function ReaderClient({
         onWordSearch={handleWordSearch}
         isWordSearching={isWordSearching}
         hasBookText={!!book.text}
+        savedWords={savedWords}
       />
 
       {/* Main content */}

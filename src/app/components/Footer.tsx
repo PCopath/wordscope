@@ -18,7 +18,7 @@ export default function Footer() {
             className="text-muted-foreground text-sm mb-2"
             whileHover={{ scale: 1.02 }}
           >
-            WordScope - İngilizce öğrenme yolculuğunuzda yanınızda
+            WordScopeAI - İngilizce öğrenme yolculuğunuzda yanınızda
           </motion.p>
           <p className="text-xs text-muted-foreground/70">
             Akıllı okuma yardımcısı ile kelimelerinizi keşfedin

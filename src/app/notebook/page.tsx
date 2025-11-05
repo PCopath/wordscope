@@ -168,12 +168,12 @@ export default function NotebookPage() {
               >
                 <Image
                   src="/android-chrome-512x512.png"
-                  alt="WordScope"
+                  alt="WordScopeAI"
                   width={56}
                   height={56}
                   className="w-14 h-14 md:w-20 md:h-20 -mr-1"
                 />
-                WordScope
+                WordScopeAI
               </motion.h1>
               <p className="text-muted-foreground mt-1 text-sm md:text-base">
                 Kelime Defteri - Kaydettiğiniz kelimeleri yönetin ve çalışın

@@ -9,7 +9,7 @@ import { notebookEvents } from '@/lib/events';
 import { useAuth } from '@/context/AuthContext';
 import { getNotebookWords } from '@/lib/supabase/saved-words';
 import WordCard from './WordCard';
-import { slideInRight, slideInUp, fadeInUp, smoothTransition } from '@/lib/animations';
+import { slideInLeft, slideInUp, fadeInUp, smoothTransition } from '@/lib/animations';
 
 interface NotebookPanelProps {
   onSearchWord: (word: string) => void;
@@ -87,9 +87,9 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
     <motion.div
       initial="hidden"
       animate="visible"
-      variants={slideInRight}
+      variants={slideInLeft}
       transition={smoothTransition}
-      className="hidden lg:block fixed right-4 top-1/2 transform -translate-y-1/2 w-80 max-h-[80vh] z-10"
+      className="hidden lg:block fixed left-4 top-1/2 transform -translate-y-1/2 w-80 max-h-[80vh] z-50"
     >
       <motion.div
         className="bg-white dark:bg-card rounded-2xl shadow-xl border border-border overflow-hidden"

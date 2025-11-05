@@ -689,6 +689,7 @@ export default function Home() {
                   onWordSearch={handleWordSearch}
                   isWordSearching={isWordSearching}
                   hasBookText={!!book.text}
+                  savedWords={savedWords.filter(w => w.bookTitle === book.title)}
                 />
               </div>
 
