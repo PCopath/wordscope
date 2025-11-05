@@ -196,10 +196,10 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
                         e.stopPropagation();
                         handleReadBook(book);
                       }}
-                      className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200 transition-colors min-h-[32px]"
-                      title="Kitabı oku"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-green-100 text-green-800 hover:bg-green-200 active:bg-green-300 transition-all min-h-[44px] shadow-sm hover:shadow-md"
+                      title="Kitabı tam ekran oku"
                     >
-                      📖 Oku
+                      📖 Tam Ekran Oku
                     </button>
                   )}
                 </div>

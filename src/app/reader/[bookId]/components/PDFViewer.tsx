@@ -45,6 +45,20 @@ export default function PDFViewer({
   const [error, setError] = useState<string | null>(null)
   const [isClient, setIsClient] = useState(false)
   const [pageWidth, setPageWidth] = useState<number>(800)
+  const [documentKey, setDocumentKey] = useState<string>(book.pdf_url || '')
+
+  // Book değiştiğinde PDF'i sıfırla ve yeniden yükle
+  useEffect(() => {
+    if (book.pdf_url && book.pdf_url !== documentKey) {
+      // State'leri sıfırla
+      setNumPages(0)
+      setIsLoading(true)
+      setError(null)
+      setDocumentKey(book.pdf_url)
+      // Highlight'ları temizle
+      clearAllHighlights()
+    }
+  }, [book.pdf_url, documentKey])
 
   // Client-side kontrolü ve genişlik hesaplaması
   useEffect(() => {
@@ -68,11 +82,18 @@ export default function PDFViewer({
   }, [])
 
   const handleDocumentLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
-    setNumPages(numPages)
-    setIsLoading(false)
-    setError(null)
-    onDocumentLoad(numPages)
-  }, [onDocumentLoad])
+    try {
+      setNumPages(numPages)
+      setIsLoading(false)
+      setError(null)
+      onDocumentLoad(numPages)
+    } catch (error) {
+      console.error('Document load success error:', error)
+      setError('PDF yüklenirken bir hata oluştu')
+      setIsLoading(false)
+      onError(error as Error)
+    }
+  }, [onDocumentLoad, onError])
 
   const handleDocumentLoadError = useCallback((error: Error) => {
     console.error('PDF yükleme hatası:', error)
@@ -82,14 +103,19 @@ export default function PDFViewer({
   }, [onError])
 
   const handlePageLoadSuccess = useCallback(async () => {
-    // Text layer yüklenene kadar bekle
-    const isReady = await waitForTextLayer(3000)
-    
-    if (isReady && searchTerm) {
-      // Arama terimi varsa highlight yap
-      setTimeout(() => {
-        highlightTextInPDF(searchTerm, true)
-      }, 100)
+    try {
+      // Text layer yüklenene kadar bekle
+      const isReady = await waitForTextLayer(3000)
+      
+      if (isReady && searchTerm) {
+        // Arama terimi varsa highlight yap
+        setTimeout(() => {
+          highlightTextInPDF(searchTerm, true)
+        }, 100)
+      }
+    } catch (error) {
+      console.error('Page load success error:', error)
+      // Hata olsa bile devam et
     }
   }, [searchTerm])
 
@@ -180,22 +206,26 @@ export default function PDFViewer({
         )}
         
         <div className="w-full flex justify-center overflow-x-auto">
-          <Document
-            file={book.pdf_url}
-            onLoadSuccess={handleDocumentLoadSuccess}
-            onLoadError={handleDocumentLoadError}
-            loading={null} // Custom loading gösteriyoruz
-            className="flex justify-center"
-          >
-            <Page
-              pageNumber={currentPage}
-              onLoadSuccess={handlePageLoadSuccess}
-              renderTextLayer={true}
-              renderAnnotationLayer={false}
-              width={pageWidth}
-              className="max-w-full"
-            />
-          </Document>
+          {book.pdf_url && Document && Page && (
+            <Document
+              key={documentKey}
+              file={book.pdf_url}
+              onLoadSuccess={handleDocumentLoadSuccess}
+              onLoadError={handleDocumentLoadError}
+              loading={null} // Custom loading gösteriyoruz
+              className="flex justify-center"
+            >
+              <Page
+                key={`${documentKey}-${currentPage}`}
+                pageNumber={currentPage}
+                onLoadSuccess={handlePageLoadSuccess}
+                renderTextLayer={true}
+                renderAnnotationLayer={false}
+                width={pageWidth}
+                className="max-w-full"
+              />
+            </Document>
+          )}
         </div>
       </div>
       
