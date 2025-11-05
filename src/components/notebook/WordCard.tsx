@@ -12,12 +12,17 @@ interface WordCardProps {
 }
 
 export default function WordCard({ word, onRemove, onSearch }: WordCardProps) {
+  // Get word text and translation (normalized or fallback)
+  const wordText = word.word?.word || word.wordString || 'unknown';
+  const translation = word.word?.translation || word.translation || 'çeviri bulunamadı';
+  const definition = word.word?.allDefinitions?.[0]?.definition || word.firstDefinition;
+
   const handleRemove = () => {
-    onRemove(word.word, word.bookTitle);
+    onRemove(wordText, word.bookTitle);
   };
 
   const handleSearch = () => {
-    onSearch(word.word);
+    onSearch(wordText);
   };
 
   return (
@@ -38,14 +43,14 @@ export default function WordCard({ word, onRemove, onSearch }: WordCardProps) {
             whileHover={{ x: 2 }}
           >
             <h4 className="font-semibold text-foreground group-hover:text-primary transition-colors truncate">
-              {word.word}
+              {wordText}
             </h4>
             <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-              {word.translation}
+              {translation}
             </p>
-            {word.firstDefinition && (
+            {definition && (
               <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-                {word.firstDefinition}
+                {definition}
               </p>
             )}
           </motion.button>

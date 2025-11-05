@@ -56,16 +56,41 @@ export interface WordResultsProps {
   isLoading?: boolean;
 }
 
+// Global Word type (shared across users)
+export interface Word {
+  id?: string;
+  word: string; // "benevolence", "benevolencia", "present"
+  sourceLanguageCode: string; // "en", "es", "fr", "de", vs.
+  targetLanguageCode: string; // "tr", "en", "de", "fr", vs.
+  translation: string; // Hedef dile çeviri
+  allDefinitions?: WordDefinition[]; // İlk 5-10 tanım (performans için sınırlı)
+  aiExampleSentences?: string[]; // AI örnek cümleleri (sabit 3 adet)
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface SavedWord {
   id?: string;
   userId?: string;
   bookId?: string;
-  word: string;
-  translation: string;
+  wordId?: string; // -> words.id (YENİ)
+  word?: Word; // JOIN edildiğinde (YENİ)
+  
+  // Geriye dönük uyumluluk için (eski kayıtlar - DEPRECATED)
+  wordString?: string; // DEPRECATED - wordId kullanılacak, eski kayıtlar için fallback
+  translation?: string; // DEPRECATED - word.translation kullanılacak, eski kayıtlar için fallback
+  firstDefinition?: string; // DEPRECATED - word.allDefinitions[0] kullanılacak, eski kayıtlar için fallback
+  
+  // Yeni alanlar
+  quizBookSentence?: string; // Quiz için TEK cümle
+  quizBookSentencePage?: number;
+  selectedBookSentence?: string; // Kullanıcının seçtiği cümle (varsa)
+  selectedBookSentencePage?: number;
+  
+  // Mevcut alanlar korunacak
   bookTitle: string;
   savedAt: string;
   occurrenceCount: number;
-  firstDefinition?: string;
 }
 
 export interface VocabularyNotebook {
@@ -80,6 +105,7 @@ export interface QuizQuestion {
   question: string;
   correctAnswer: string;
   options: string[];
+  usageSource?: 'book' | 'ai' | 'fallback'; // Sadece usage tipi için: cümlenin kaynağı
 }
 
 export interface QuizSession {

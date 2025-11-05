@@ -1,43 +1,13 @@
 import { SavedWord, QuizQuestion, QuizSettings } from '@/types';
 
-// Mock definitions for quiz questions
-const mockDefinitions: { [key: string]: string[] } = {
-  'obscure': ['belirsiz, anlaşılmaz', 'karanlık, gizli', 'bilinmeyen, tanınmayan', 'karmaşık, zor'],
-  'magnificent': ['muhteşem, görkemli', 'harika, büyüleyici', 'etkileyici, göz alıcı', 'olağanüstü, fevkalade'],
-  'enormous': ['muazzam, çok büyük', 'devasa, kocaman', 'büyük, geniş', 'kapsamlı, kapsayıcı'],
-  'beautiful': ['güzel, hoş', 'çekici, alımlı', 'zarif, şık', 'mükemmel, kusursuz'],
-  'wonderful': ['harika, muhteşem', 'olağanüstü, fevkalade', 'mükemmel, kusursuz', 'etkileyici, büyüleyici'],
-  'amazing': ['şaşırtıcı, hayret verici', 'olağanüstü, fevkalade', 'muhteşem, harika', 'etkileyici, büyüleyici'],
-  'incredible': ['inanılmaz, akıl almaz', 'olağanüstü, fevkalade', 'muhteşem, harika', 'şaşırtıcı, hayret verici'],
-  'fantastic': ['fantastik, harika', 'muhteşem, olağanüstü', 'mükemmel, kusursuz', 'etkileyici, büyüleyici'],
-  'brilliant': ['parlak, zeki', 'mükemmel, kusursuz', 'olağanüstü, fevkalade', 'etkileyici, büyüleyici'],
-  'excellent': ['mükemmel, kusursuz', 'olağanüstü, fevkalade', 'harika, muhteşem', 'etkileyici, büyüleyici']
-};
-
-// Mock usage examples for fill-in-the-blank questions
-const mockUsageExamples: { [key: string]: string[] } = {
-  'obscure': [
-    'The meaning of this ancient text is quite ____.',
-    'His intentions remained ____ throughout the meeting.',
-    'The path through the forest was ____ and difficult to follow.'
-  ],
-  'magnificent': [
-    'The view from the mountain was absolutely ____.',
-    'She wore a ____ dress to the ball.',
-    'The palace had ____ architecture.'
-  ],
-  'enormous': [
-    'The elephant was ____ compared to other animals.',
-    'She felt ____ pressure to succeed.',
-    'The building had an ____ impact on the city.'
-  ]
-};
-
 export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQuestion[] {
   console.log('🔍 QuizGenerator: generateQuiz called with:', { 
     wordsCount: words.length, 
     settings,
-    words: words.map(w => ({ word: w.word, book: w.bookTitle }))
+    words: words.map(w => ({ 
+      word: w.word?.word || w.wordString || 'unknown', 
+      book: w.bookTitle 
+    }))
   });
   
   if (words.length < 4) {
@@ -67,11 +37,63 @@ export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQu
   const shuffledWords = [...filteredWords].sort(() => Math.random() - 0.5);
   console.log('🔍 QuizGenerator: Shuffled words:', shuffledWords.length);
 
+  // Ağırlıklı soru tipi seçimi: Çeviri sorularını azalt, tanım ve kullanım sorularını artır
+  const getWeightedQuestionType = (): 'translation' | 'definition' | 'usage' => {
+    const availableTypes = settings.questionTypes;
+    if (availableTypes.length === 0) return 'translation';
+    
+    // Eğer sadece bir tip seçiliyse, onu döndür
+    if (availableTypes.length === 1) return availableTypes[0];
+    
+    // Ağırlıklar: translation daha az, definition ve usage daha fazla
+    const weights = {
+      translation: 0.25,  // %25 - azaltıldı
+      definition: 0.375,  // %37.5
+      usage: 0.375        // %37.5
+    };
+    
+    // Sadece seçili tipleri kontrol et ve ağırlıkları topla
+    const availableWeights: { [key: string]: number } = {};
+    let totalWeight = 0;
+    
+    availableTypes.forEach(type => {
+      if (weights[type as keyof typeof weights]) {
+        const weight = weights[type as keyof typeof weights];
+        availableWeights[type] = weight;
+        totalWeight += weight;
+      }
+    });
+    
+    // Normalize weights (toplam 1 olmalı)
+    const normalizedWeights: { [key: string]: number } = {};
+    Object.keys(availableWeights).forEach(key => {
+      normalizedWeights[key] = availableWeights[key] / totalWeight;
+    });
+    
+    // Random seçim (cumulative probability)
+    const random = Math.random();
+    let cumulative = 0;
+    
+    for (const type of availableTypes) {
+      if (normalizedWeights[type]) {
+        cumulative += normalizedWeights[type];
+        if (random <= cumulative) {
+          return type as 'translation' | 'definition' | 'usage';
+        }
+      }
+    }
+    
+    // Fallback: ilk seçili tip
+    return availableTypes[0];
+  };
+
   for (let i = 0; i < Math.min(settings.questionCount, shuffledWords.length); i++) {
     const word = shuffledWords[i];
-    const questionType = settings.questionTypes[Math.floor(Math.random() * settings.questionTypes.length)];
+    const questionType = getWeightedQuestionType();
     
-    console.log(`🔍 QuizGenerator: Generating question ${i + 1} for word "${word.word}" with type "${questionType}"`);
+    // Get word text for logging (from word object or fallback)
+    const wordText = word.word?.word || word.wordString || 'unknown';
+    console.log(`🔍 QuizGenerator: Generating question ${i + 1} for word "${wordText}" with type "${questionType}"`);
     
     let question: QuizQuestion;
     
@@ -98,52 +120,135 @@ export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQu
 }
 
 function generateTranslationQuestion(word: SavedWord, allWords: SavedWord[]): QuizQuestion {
-  const correctAnswer = word.translation;
+  // Use word.word?.translation (normalized) or fallback to word.translation (backward compatibility)
+  const wordText = word.word?.word || word.wordString || 'unknown';
+  const correctAnswer = word.word?.translation || word.translation || 'çeviri bulunamadı';
   const wrongAnswers = generateWrongAnswers(allWords, word, 'translation');
   const options = shuffleArray([correctAnswer, ...wrongAnswers]);
 
   return {
-    id: `translation-${word.word}-${Date.now()}`,
+    id: `translation-${wordText}-${Date.now()}`,
     word,
     type: 'translation',
-    question: `"${word.word}" kelimesinin Türkçe karşılığı nedir?`,
+    question: `"${wordText}" kelimesinin Türkçe karşılığı nedir?`,
     correctAnswer,
     options
   };
 }
 
 function generateDefinitionQuestion(word: SavedWord, allWords: SavedWord[]): QuizQuestion {
-  const wordKey = word.word.toLowerCase();
-  const definitions = mockDefinitions[wordKey] || [word.translation];
-  const correctAnswer = definitions[0];
+  // Use word.word?.allDefinitions (normalized) or fallback
+  const wordText = word.word?.word || word.wordString || 'unknown';
+  
+  // Get definition from normalized word or fallback
+  let correctAnswer: string;
+  if (word.word?.allDefinitions && word.word.allDefinitions.length > 0) {
+    // Use first definition from normalized word
+    correctAnswer = word.word.allDefinitions[0].definition;
+  } else if (word.firstDefinition) {
+    // Fallback to firstDefinition (backward compatibility)
+    correctAnswer = word.firstDefinition;
+  } else {
+    // Last fallback
+    correctAnswer = word.word?.translation || word.translation || 'tanım bulunamadı';
+  }
+  
   const wrongAnswers = generateWrongAnswers(allWords, word, 'definition');
   const options = shuffleArray([correctAnswer, ...wrongAnswers]);
 
   return {
-    id: `definition-${word.word}-${Date.now()}`,
+    id: `definition-${wordText}-${Date.now()}`,
     word,
     type: 'definition',
-    question: `Aşağıdaki tanımlardan hangisi "${word.word}" kelimesine aittir?`,
+    question: `Aşağıdaki tanımlardan hangisi "${wordText}" kelimesine aittir?`,
     correctAnswer,
     options
   };
 }
 
 function generateUsageQuestion(word: SavedWord, allWords: SavedWord[]): QuizQuestion {
-  const wordKey = word.word.toLowerCase();
-  const examples = mockUsageExamples[wordKey] || [`The ____ was very important.`];
-  const example = examples[0];
-  const correctAnswer = word.word;
+  const wordText = word.word?.word || word.wordString || 'unknown';
+  
+  // Debug: Word object ve AI examples kontrolü
+  console.log(`🔍 generateUsageQuestion for "${wordText}":`, {
+    hasWordObject: !!word.word,
+    hasQuizSentence: !!word.quizBookSentence,
+    quizSentence: word.quizBookSentence,
+    hasAiExamples: !!word.word?.aiExampleSentences,
+    aiExamplesCount: word.word?.aiExampleSentences?.length || 0,
+    aiExamples: word.word?.aiExampleSentences
+  });
+  
+  // Rastgele seçim: Eğer hem kitap cümlesi hem AI cümlesi varsa, rastgele seç
+  // Bu sayede AI cümleleri de quiz'de sorulur
+  let exampleSentence: string;
+  let usageSource: 'book' | 'ai' | 'fallback' = 'fallback';
+  
+  const hasBookSentence = !!word.quizBookSentence;
+  const hasAiExamples = word.word?.aiExampleSentences && word.word.aiExampleSentences.length > 0;
+  
+  // Debug: Mevcut durumu logla
+  console.log(`🔍 generateUsageQuestion for "${wordText}":`, {
+    hasBookSentence,
+    hasAiExamples,
+    bookSentence: word.quizBookSentence,
+    aiExamplesCount: word.word?.aiExampleSentences?.length || 0
+  });
+  
+  if (hasBookSentence && hasAiExamples) {
+    // Her ikisi de varsa: %50-%50 rastgele seçim (AI cümleleri de sorulsun)
+    const useAi = Math.random() < 0.5;
+    if (useAi && word.word?.aiExampleSentences && word.word.aiExampleSentences.length > 0) {
+      // AI örneklerinden rastgele birini seç
+      const randomIndex = Math.floor(Math.random() * word.word.aiExampleSentences.length);
+      const aiExample = word.word.aiExampleSentences[randomIndex];
+      exampleSentence = aiExample.split('\n')[0]; // Çeviri kısmını kaldır
+      usageSource = 'ai';
+      console.log(`✅ Using AI example sentence (random): ${exampleSentence}`);
+    } else {
+      exampleSentence = word.quizBookSentence || `The ____ was very important.`;
+      usageSource = 'book';
+      console.log(`✅ Using quizBookSentence: ${exampleSentence}`);
+    }
+  }
+  // 1. Sadece quizBookSentence varsa
+  else if (hasBookSentence) {
+    exampleSentence = word.quizBookSentence || `The ____ was very important.`;
+    usageSource = 'book';
+    console.log(`✅ Using quizBookSentence: ${exampleSentence}`);
+  }
+  // 2. Sadece AI örnekleri varsa
+  else if (hasAiExamples && word.word?.aiExampleSentences && word.word.aiExampleSentences.length > 0) {
+    // AI örneklerinden rastgele birini seç
+    const randomIndex = Math.floor(Math.random() * word.word.aiExampleSentences.length);
+    const aiExample = word.word.aiExampleSentences[randomIndex];
+    exampleSentence = aiExample.split('\n')[0]; // Çeviri kısmını kaldır
+    usageSource = 'ai';
+    console.log(`✅ Using AI example sentence: ${exampleSentence}`);
+  }
+  // 3. Fallback: Generic cümle
+  else {
+    exampleSentence = `The ____ was very important.`;
+    usageSource = 'fallback';
+    console.log(`⚠️ Using fallback sentence: ${exampleSentence}`);
+  }
+  
+  // Cümlede kelimeyi ____ ile değiştir
+  const wordRegex = new RegExp(`\\b${wordText}\\b`, 'gi');
+  const sentenceWithBlank = exampleSentence.replace(wordRegex, '____');
+  
+  const correctAnswer = wordText;
   const wrongAnswers = generateWrongAnswers(allWords, word, 'usage');
   const options = shuffleArray([correctAnswer, ...wrongAnswers]);
 
   return {
-    id: `usage-${word.word}-${Date.now()}`,
+    id: `usage-${wordText}-${Date.now()}`,
     word,
     type: 'usage',
-    question: `Aşağıdaki cümlede boş bırakılan yere hangi kelime gelmelidir?\n\n"${example}"`,
+    question: `Aşağıdaki cümlede boş bırakılan yere hangi kelime gelmelidir?\n\n"${sentenceWithBlank}"`,
     correctAnswer,
-    options
+    options,
+    usageSource
   };
 }
 
@@ -153,13 +258,17 @@ function generateWrongAnswers(allWords: SavedWord[], correctWord: SavedWord, typ
   
   // Add correct answer to used set to avoid duplicates
   if (type === 'translation') {
-    usedAnswers.add(correctWord.translation);
+    const correctAnswer = correctWord.word?.translation || correctWord.translation;
+    usedAnswers.add(correctAnswer || '');
   } else if (type === 'definition') {
-    const wordKey = correctWord.word.toLowerCase();
-    const definitions = mockDefinitions[wordKey] || [correctWord.translation];
-    usedAnswers.add(definitions[0]);
+    const correctAnswer = correctWord.word?.allDefinitions?.[0]?.definition 
+      || correctWord.firstDefinition 
+      || correctWord.word?.translation 
+      || correctWord.translation;
+    usedAnswers.add(correctAnswer || '');
   } else {
-    usedAnswers.add(correctWord.word);
+    const correctAnswer = correctWord.word?.word || correctWord.wordString;
+    usedAnswers.add(correctAnswer || '');
   }
 
   // Generate 3 wrong answers
@@ -168,16 +277,18 @@ function generateWrongAnswers(allWords: SavedWord[], correctWord: SavedWord, typ
     
     let wrongAnswer: string;
     if (type === 'translation') {
-      wrongAnswer = randomWord.translation;
+      wrongAnswer = randomWord.word?.translation || randomWord.translation || '';
     } else if (type === 'definition') {
-      const wordKey = randomWord.word.toLowerCase();
-      const definitions = mockDefinitions[wordKey] || [randomWord.translation];
-      wrongAnswer = definitions[0];
+      wrongAnswer = randomWord.word?.allDefinitions?.[0]?.definition 
+        || randomWord.firstDefinition 
+        || randomWord.word?.translation 
+        || randomWord.translation 
+        || '';
     } else {
-      wrongAnswer = randomWord.word;
+      wrongAnswer = randomWord.word?.word || randomWord.wordString || '';
     }
     
-    if (!usedAnswers.has(wrongAnswer)) {
+    if (wrongAnswer && !usedAnswers.has(wrongAnswer)) {
       wrongAnswers.push(wrongAnswer);
       usedAnswers.add(wrongAnswer);
     }

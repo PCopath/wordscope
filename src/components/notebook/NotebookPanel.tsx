@@ -67,7 +67,10 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
 
   const handleRemoveWord = (word: string, bookTitle: string) => {
     clientStorage.removeFromNotebook(word, bookTitle);
-    setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+    setSavedWords(prev => prev.filter(w => {
+      const wordText = w.word?.word || w.wordString || '';
+      return !(wordText === word && w.bookTitle === bookTitle);
+    }));
   };
 
   const handleViewAll = () => {
@@ -124,20 +127,23 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
               animate="visible"
               className="space-y-3"
             >
-              {displayWords.map((word, index) => (
-                <motion.div
-                  key={`${word.word}-${word.bookTitle}`}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <WordCard
-                    word={word}
-                    onRemove={handleRemoveWord}
-                    onSearch={onSearchWord}
-                  />
-                </motion.div>
-              ))}
+              {displayWords.map((word, index) => {
+                const wordId = word.id || word.word?.id || `temp-${index}`;
+                return (
+                  <motion.div
+                    key={`${wordId}-${word.bookTitle}`}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                      <WordCard
+                        word={word}
+                        onRemove={handleRemoveWord}
+                        onSearch={onSearchWord}
+                      />
+                  </motion.div>
+                );
+              })}
             </motion.div>
           </AnimatePresence>
 
@@ -232,7 +238,10 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
 
   const handleRemoveWord = (word: string, bookTitle: string) => {
     clientStorage.removeFromNotebook(word, bookTitle);
-    setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+    setSavedWords(prev => prev.filter(w => {
+      const wordText = w.word?.word || w.wordString || '';
+      return !(wordText === word && w.bookTitle === bookTitle);
+    }));
   };
 
   if (!isClient || savedWords.length === 0) {
@@ -302,23 +311,26 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
               {/* Content */}
               <div className="px-6 py-4 max-h-[50vh] overflow-y-auto">
                 <div className="space-y-3">
-                  {savedWords.map((word, index) => (
-                    <motion.div
-                      key={`${word.word}-${word.bookTitle}`}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                    >
-                      <WordCard
-                        word={word}
-                        onRemove={handleRemoveWord}
-                        onSearch={(word) => {
-                          onSearchWord(word);
-                          setIsOpen(false);
-                        }}
-                      />
-                    </motion.div>
-                  ))}
+                  {savedWords.map((word, index) => {
+                    const wordId = word.id || word.word?.id || `temp-${index}`;
+                    return (
+                      <motion.div
+                        key={`${wordId}-${word.bookTitle}`}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                      >
+                        <WordCard
+                          word={word}
+                          onRemove={handleRemoveWord}
+                          onSearch={(word) => {
+                            onSearchWord(word);
+                            setIsOpen(false);
+                          }}
+                        />
+                      </motion.div>
+                    );
+                  })}
                 </div>
               </div>
             </motion.div>

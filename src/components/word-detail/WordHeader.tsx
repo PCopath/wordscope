@@ -4,10 +4,11 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, BookOpen, Volume2, LogIn } from 'lucide-react';
 import { clientStorage } from '@/lib/db';
-import { SavedWord } from '@/types';
+import { SavedWord, WordDefinition, SentenceWithPage } from '@/types';
 import { scaleIn, smoothTransition } from '@/lib/animations';
 import { useAuth } from '@/context/AuthContext';
 import { saveWordToNotebook, isWordSaved } from '@/lib/supabase/saved-words';
+import { DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE, SourceLanguageCode, TargetLanguageCode } from '@/lib/constants/languages';
 
 interface WordHeaderProps {
   word: string;
@@ -17,6 +18,12 @@ interface WordHeaderProps {
   firstDefinition?: string;
   bookId?: string;
   onWordSaved?: (newWord: SavedWord) => void;
+  // Yeni alanlar - SearchResult'tan
+  definitions?: WordDefinition[];
+  bookSentences?: SentenceWithPage[];
+  exampleSentences?: string[];
+  sourceLanguageCode?: string;
+  targetLanguageCode?: string;
 }
 
 export default function WordHeader({ 
@@ -26,7 +33,12 @@ export default function WordHeader({
   bookTitle,
   firstDefinition,
   bookId,
-  onWordSaved
+  onWordSaved,
+  definitions,
+  bookSentences,
+  exampleSentences,
+  sourceLanguageCode,
+  targetLanguageCode
 }: WordHeaderProps) {
   const [isSaved, setIsSaved] = useState(false);
   const [isClient, setIsClient] = useState(false);
@@ -82,13 +94,22 @@ export default function WordHeader({
         setIsLoading(false);
         return;
       } else {
-        // Save to notebook
+        // Save to notebook with new normalized structure
         const savedWord = await saveWordToNotebook(user.id, bookId, {
           word,
           translation,
           occurrenceCount: wordCount,
           firstDefinition,
-          bookTitle
+          bookTitle,
+          // Yeni alanlar
+          sourceLanguageCode: (sourceLanguageCode as SourceLanguageCode) || DEFAULT_SOURCE_LANGUAGE,
+          targetLanguageCode: (targetLanguageCode as TargetLanguageCode) || DEFAULT_TARGET_LANGUAGE,
+          definitions: definitions,
+          aiExampleSentences: exampleSentences?.slice(0, 3), // İlk 3 AI örneği
+          bookSentences: bookSentences,
+          // Kullanıcı cümle seçimi şimdilik yok, gelecekte eklenebilir
+          selectedBookSentence: undefined,
+          selectedBookSentencePage: undefined
         });
         setIsSaved(true);
         onWordSaved?.(savedWord);

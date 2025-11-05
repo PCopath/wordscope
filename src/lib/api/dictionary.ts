@@ -66,8 +66,13 @@ export async function getWordDefinitions(word: string): Promise<WordDetails> {
     
     console.log(`📊 ${definitions.length} adet tanım bulundu`);
     
+    // Performans için ilk 5-10 tanımı al (sınırlandır)
+    const MAX_DEFINITIONS = 10;
+    const limitedDefinitions = definitions.slice(0, MAX_DEFINITIONS);
+    console.log(`📊 Performans için ${limitedDefinitions.length} tanım kullanılacak (ilk ${MAX_DEFINITIONS})`);
+    
     // Her tanımı Türkçe'ye çevir
-    for (const def of definitions) {
+    for (const def of limitedDefinitions) {
       try {
         console.log(`🔄 Çeviriliyor: ${def.definition}`);
         const translation = await translateWithGoogle(def.definition, 'tr', 'en');
@@ -81,8 +86,8 @@ export async function getWordDefinitions(word: string): Promise<WordDetails> {
     
     return {
       word: data.word || word,
-      definitions,
-      translations
+      definitions: limitedDefinitions, // Sınırlandırılmış tanımlar
+      translations: translations.slice(0, MAX_DEFINITIONS) // Sınırlandırılmış çeviriler
     };
   } catch (error) {
     console.error('❌ Free Dictionary API hatası:', error);
