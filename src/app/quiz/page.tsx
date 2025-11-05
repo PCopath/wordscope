@@ -240,13 +240,13 @@ export default function QuizPage() {
               {savedWords.length === 0 && (
                 <motion.button
                   onClick={() => {
-                    // Add some test words for demo purposes
+                    // Add some test words for demo purposes (using deprecated wordString for backward compatibility)
                     const testWords: SavedWord[] = [
-                      { word: 'beautiful', translation: 'güzel', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
-                      { word: 'amazing', translation: 'şaşırtıcı', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
-                      { word: 'wonderful', translation: 'harika', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
-                      { word: 'fantastic', translation: 'fantastik', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
-                      { word: 'excellent', translation: 'mükemmel', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 }
+                      { wordString: 'beautiful', translation: 'güzel', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
+                      { wordString: 'amazing', translation: 'şaşırtıcı', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
+                      { wordString: 'wonderful', translation: 'harika', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
+                      { wordString: 'fantastic', translation: 'fantastik', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
+                      { wordString: 'excellent', translation: 'mükemmel', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 }
                     ];
                     // Test words for development - no need to save to storage
                     setSavedWords(testWords);

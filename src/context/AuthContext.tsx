@@ -72,21 +72,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       console.log('🔍 Fetching profile for user:', userId)
       
-      // Add timeout to prevent hanging
-      const profilePromise = supabase
+      // Use maybeSingle() instead of single() to avoid 406 errors
+      // maybeSingle() returns null if no row found, single() throws an error
+      const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
-        .single()
-
-      const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Profile fetch timeout')), 10000)
-      )
-
-      const { data, error } = await Promise.race([profilePromise, timeoutPromise]) as { data: unknown; error: unknown }
+        .maybeSingle()
 
       if (error) {
-        console.log('⚠️ Profile not found, creating one...')
+        // Check if it's a "not found" error (406 or 404) or a real error
+        if (error.code === 'PGRST116' || error.message?.includes('No rows found')) {
+          // Profile doesn't exist, create one
+          console.log('⚠️ Profile not found, creating one...')
+          await createUserProfile(userId)
+          return
+        } else {
+          // Real error (like 406)
+          console.error('❌ Error fetching profile:', error)
+          // Try to create profile anyway as fallback
+          console.log('⚠️ Attempting to create profile as fallback...')
+          await createUserProfile(userId)
+          return
+        }
+      }
+
+      if (!data) {
+        // No profile found, create one
+        console.log('⚠️ Profile not found (null data), creating one...')
         await createUserProfile(userId)
         return
       }
@@ -95,7 +108,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAppUser(data as AppUser | null)
     } catch (error) {
       console.error('❌ Error fetching user profile:', error)
-      // Continue without profile data
+      // Try to create profile as fallback
+      try {
+        console.log('⚠️ Attempting to create profile as fallback after error...')
+        await createUserProfile(userId)
+      } catch (createError) {
+        console.error('❌ Failed to create profile as fallback:', createError)
+        // Continue without profile data
+      }
     }
   }, [supabase, createUserProfile])
 
@@ -143,8 +163,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       getInitialSession()
     }, 100)
 
-    return () => clearTimeout(timeoutId)
-
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
@@ -169,7 +187,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     )
 
-    return () => subscription.unsubscribe()
+    return () => {
+      clearTimeout(timeoutId)
+      subscription.unsubscribe()
+    }
   }, [fetchUserProfile, supabase.auth])
 
 

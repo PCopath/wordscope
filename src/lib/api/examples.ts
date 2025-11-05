@@ -278,7 +278,7 @@ export async function generateExamples(
   try {
     console.log('🔄 Diğer Hugging Face modelleri ile deneniyor...');
     return await generateExamplesWithOtherHFModels(word, count);
-  } catch (error) {
+  } catch {
     console.error('❌ Tüm modeller başarısız oldu');
     const fallbackExamples = await getFallbackExamplesWithTranslation(word);
     return { examples: fallbackExamples };

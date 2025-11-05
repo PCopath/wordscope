@@ -97,7 +97,11 @@ export const clientStorage = {
   saveToNotebook: (savedWord: SavedWord) => {
     if (typeof window !== 'undefined') {
       const notebook = clientStorage.getNotebookWords();
-      const existingIndex = notebook.findIndex(w => w.word === savedWord.word && w.bookTitle === savedWord.bookTitle);
+      const existingIndex = notebook.findIndex(w => {
+        const wordText = w.word?.word || w.wordString;
+        const savedWordText = savedWord.word?.word || savedWord.wordString;
+        return wordText === savedWordText && w.bookTitle === savedWord.bookTitle;
+      });
       
       if (existingIndex >= 0) {
         // Update existing word
@@ -116,7 +120,10 @@ export const clientStorage = {
   removeFromNotebook: (word: string, bookTitle: string) => {
     if (typeof window !== 'undefined') {
       const notebook = clientStorage.getNotebookWords();
-      const filteredNotebook = notebook.filter(w => !(w.word === word && w.bookTitle === bookTitle));
+      const filteredNotebook = notebook.filter(w => {
+        const wordText = w.word?.word || w.wordString;
+        return !(wordText === word && w.bookTitle === bookTitle);
+      });
       localStorage.setItem('wordscope_notebook', JSON.stringify(filteredNotebook));
       console.log(`🗑️ "${word}" kelimesi notebook'dan silindi`);
       notebookEvents.dispatch();
@@ -142,7 +149,10 @@ export const clientStorage = {
   isWordSaved: (word: string, bookTitle: string): boolean => {
     if (typeof window !== 'undefined') {
       const notebook = clientStorage.getNotebookWords();
-      return notebook.some(w => w.word === word && w.bookTitle === bookTitle);
+      return notebook.some(w => {
+        const wordText = w.word?.word || w.wordString;
+        return wordText === word && w.bookTitle === bookTitle;
+      });
     }
     return false;
   },

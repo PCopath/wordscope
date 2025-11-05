@@ -79,10 +79,12 @@ export default function NotebookPage() {
 
     // Filter by search term
     if (searchTerm) {
-      filtered = filtered.filter(word => 
-        word.word.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        word.translation.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+      filtered = filtered.filter(word => {
+        const wordText = word.word?.word || word.wordString || '';
+        const translation = word.word?.translation || word.translation || '';
+        return wordText.toLowerCase().includes(searchTerm.toLowerCase()) ||
+               translation.toLowerCase().includes(searchTerm.toLowerCase());
+      });
     }
 
     setFilteredWords(filtered);
@@ -93,17 +95,26 @@ export default function NotebookPage() {
       // Remove from Supabase for authenticated users
       try {
         await removeWordFromNotebook(user.id, word, bookTitle);
-        setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+        setSavedWords(prev => prev.filter(w => {
+          const wordText = w.word?.word || w.wordString || '';
+          return !(wordText === word && w.bookTitle === bookTitle);
+        }));
       } catch (error) {
         console.error('Error removing word from Supabase:', error);
         // Fallback to localStorage
         clientStorage.removeFromNotebook(word, bookTitle);
-        setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+        setSavedWords(prev => prev.filter(w => {
+          const wordText = w.word?.word || w.wordString || '';
+          return !(wordText === word && w.bookTitle === bookTitle);
+        }));
       }
     } else {
       // Remove from localStorage for non-authenticated users
       clientStorage.removeFromNotebook(word, bookTitle);
-      setSavedWords(prev => prev.filter(w => !(w.word === word && w.bookTitle === bookTitle)));
+      setSavedWords(prev => prev.filter(w => {
+        const wordText = w.word?.word || w.wordString || '';
+        return !(wordText === word && w.bookTitle === bookTitle);
+      }));
     }
   };
 
@@ -318,18 +329,22 @@ export default function NotebookPage() {
           </motion.div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredWords.map((word) => (
-              <div
-                key={`${word.word}-${word.bookTitle}`}
-                className="relative"
-              >
-                <WordCard
-                  word={word}
-                  onRemove={handleRemoveWord}
-                  onSearch={handleSearchWord}
-                />
-              </div>
-            ))}
+            {filteredWords.map((word, index) => {
+              // Get word ID for key
+              const wordId = word.id || word.word?.id || `temp-${index}`;
+              return (
+                <div
+                  key={`${wordId}-${word.bookTitle}`}
+                  className="relative"
+                >
+                  <WordCard
+                    word={word}
+                    onRemove={handleRemoveWord}
+                    onSearch={handleSearchWord}
+                  />
+                </div>
+              );
+            })}
           </div>
         )}
 

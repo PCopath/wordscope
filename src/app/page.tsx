@@ -434,34 +434,70 @@ export default function Home() {
       // Count word occurrences
       const wordCount = (book.text.toLowerCase().match(new RegExp(`\\b${word.toLowerCase()}\\b`, 'g')) || []).length;
       
-      // Get translation
-      const wordLower = word.toLowerCase();
-      const mockData = mockWordData[wordLower];
+      // ÖNCE veritabanından kontrol et - eğer kelime varsa tanımları ve AI cümlelerini oradan al
+      const { getWordByWordAndLang } = await import('@/lib/supabase/words');
+      const { DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE } = await import('@/lib/constants/languages');
       
       let translation: string;
-      if (mockData?.translation) {
-        translation = mockData.translation;
-      } else {
-        try {
-          const result = await translateWithGoogle(word, 'tr', 'en');
-          translation = result.translatedText;
-        } catch (error) {
-          console.error('Translation error:', error);
-          translation = `${word}: çeviri bulunamadı`;
-        }
-      }
-      
-      // Get word definitions
       let wordDefinitions: WordDefinition[] = [];
-      try {
-        const wordDetails = await getWordDefinitions(word);
-        wordDefinitions = wordDetails.definitions.map((def, index) => ({
-          ...def,
-          translation: wordDetails.translations[index]
-        }));
-      } catch (error) {
-        console.error('Word definitions error:', error);
-        wordDefinitions = [];
+      let exampleSentences: string[] = [];
+      
+      const existingWord = await getWordByWordAndLang(
+        word,
+        DEFAULT_SOURCE_LANGUAGE,
+        DEFAULT_TARGET_LANGUAGE
+      );
+      
+      if (existingWord) {
+        // Kelime veritabanında var - tanımları ve AI cümlelerini oradan al
+        console.log('✅ Kelime veritabanında bulundu, mevcut veriler kullanılıyor:', word);
+        translation = existingWord.translation;
+        wordDefinitions = existingWord.allDefinitions || [];
+        exampleSentences = existingWord.aiExampleSentences || [];
+      } else {
+        // Kelime veritabanında yok - API'den çek
+        console.log('🔍 Kelime veritabanında bulunamadı, API\'den çekiliyor:', word);
+        
+        // Get translation
+        const wordLower = word.toLowerCase();
+        const mockData = mockWordData[wordLower];
+        
+        if (mockData?.translation) {
+          translation = mockData.translation;
+        } else {
+          try {
+            const result = await translateWithGoogle(word, 'tr', 'en');
+            translation = result.translatedText;
+          } catch (error) {
+            console.error('Translation error:', error);
+            translation = `${word}: çeviri bulunamadı`;
+          }
+        }
+        
+        // Get word definitions
+        try {
+          const wordDetails = await getWordDefinitions(word);
+          wordDefinitions = wordDetails.definitions.map((def, index) => ({
+            ...def,
+            translation: wordDetails.translations[index]
+          }));
+        } catch (error) {
+          console.error('Word definitions error:', error);
+          wordDefinitions = [];
+        }
+        
+        // AI cümleleri yoksa oluştur (sadece veritabanında yoksa)
+        if (mockExamples[wordLower]) {
+          exampleSentences = mockExamples[wordLower];
+        } else {
+          try {
+            const result = await generateExamples(word, 3);
+            exampleSentences = result.examples;
+          } catch (error) {
+            console.error('Example sentences error:', error);
+            exampleSentences = [];
+          }
+        }
       }
       
       // Translate book sentences (only current page)
@@ -498,20 +534,6 @@ export default function Home() {
               pageNumber: sentenceData.pageNumber
             });
           }
-        }
-      }
-      
-      // Get example sentences
-      let exampleSentences: string[];
-      if (mockExamples[wordLower]) {
-        exampleSentences = mockExamples[wordLower];
-      } else {
-        try {
-          const result = await generateExamples(word, 3);
-          exampleSentences = result.examples;
-        } catch (error) {
-          console.error('Example sentences error:', error);
-          exampleSentences = [];
         }
       }
 

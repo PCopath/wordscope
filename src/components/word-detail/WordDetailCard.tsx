@@ -97,6 +97,11 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
             firstDefinition={result.definitions[0]?.definition}
             bookId={bookId}
             onWordSaved={onWordSaved}
+            definitions={result.definitions}
+            bookSentences={result.bookSentences}
+            exampleSentences={result.exampleSentences}
+            sourceLanguageCode="en"
+            targetLanguageCode="tr"
           />
 
           <DefinitionsList definitions={result.definitions} />

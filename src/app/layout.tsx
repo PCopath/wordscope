@@ -8,6 +8,9 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: false, // Preload uyarılarını önlemek için false yapıyoruz
+  adjustFontFallback: true,
+  fallback: ["system-ui", "arial"],
 });
 
 const inter = Inter({
@@ -15,6 +18,9 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: false, // Preload uyarılarını önlemek için false yapıyoruz
+  adjustFontFallback: true,
+  fallback: ["system-ui", "arial"],
 });
 
 export const metadata: Metadata = {

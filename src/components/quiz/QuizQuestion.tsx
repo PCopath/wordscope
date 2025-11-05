@@ -75,6 +75,10 @@ export default function QuizQuestion({
       case 'definition':
         return 'Tanım Sorusu';
       case 'usage':
+        // AI cümlelerinden oluşturulan sorular için özel etiket
+        if (question.usageSource === 'ai') {
+          return 'AI Kullanım Sorusu';
+        }
         return 'Kullanım Sorusu';
       default:
         return 'Quiz Sorusu';
