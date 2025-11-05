@@ -56,7 +56,7 @@ export default function WordHeader({
           try {
             const saved = await isWordSaved(user.id, word, bookId);
             setIsSaved(saved);
-          } catch (error) {
+          } catch {
           }
         } else {
           // For non-authenticated users, check localStorage
@@ -113,7 +113,7 @@ export default function WordHeader({
         setIsSaved(true);
         onWordSaved?.(savedWord);
       }
-    } catch (error) {
+    } catch {
       alert('Kelime kaydedilirken bir hata oluştu.');
     } finally {
       setIsLoading(false);

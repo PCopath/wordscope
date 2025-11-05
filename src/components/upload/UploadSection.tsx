@@ -118,13 +118,13 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
       animate="visible"
       variants={fadeInUp}
       transition={smoothTransition}
-      className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6 md:p-8 mb-6"
+      className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-4 md:p-6 mb-6"
     >
       <motion.h2 
-        className="text-xl md:text-2xl font-semibold text-foreground mb-6 flex items-center gap-3"
+        className="text-xl md:text-2xl font-semibold text-foreground mb-4 flex items-center gap-3"
         variants={fadeInUp}
       >
-        <FileText className="w-6 h-6 text-primary" />
+        <FileText className="w-5 h-5 md:w-6 md:h-6 text-primary" />
         📚 Kitap Yükle
       </motion.h2>
       
@@ -133,7 +133,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
           initial="hidden"
           animate="visible"
           variants={fadeInUp}
-          className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-6"
+          className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-3 mb-4"
         >
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -153,21 +153,21 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
             exit="hidden"
             variants={scaleIn}
             transition={smoothTransition}
-            className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6"
+            className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4"
           >
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
               >
-                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+                <CheckCircle className="w-6 h-6 md:w-8 md:h-8 text-green-600 dark:text-green-400" />
               </motion.div>
               <div className="flex-1">
-                <h3 className="text-green-800 dark:text-green-200 font-semibold text-lg mb-1">
+                <h3 className="text-green-800 dark:text-green-200 font-semibold text-base md:text-lg mb-0.5">
                   {uploadedBook.title}
                 </h3>
-                <p className="text-green-600 dark:text-green-400 text-sm">
+                <p className="text-green-600 dark:text-green-400 text-xs md:text-sm">
                   Yüklendi: {isClient ? formattedDate : 'Yükleniyor...'}
                 </p>
               </div>
@@ -185,7 +185,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
           >
             <motion.div
               className={`
-                border-2 border-dashed rounded-xl p-8 md:p-12 text-center transition-all duration-300
+                border-2 border-dashed rounded-xl p-6 md:p-8 text-center transition-all duration-300
                 ${isDragOver 
                   ? 'border-primary bg-primary/5 dark:bg-primary/10' 
                   : 'border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/50'
@@ -208,24 +208,24 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
               />
               <label
                 htmlFor="pdf-upload"
-                className="cursor-pointer flex flex-col items-center gap-4 min-h-[44px]"
+                className="cursor-pointer flex flex-col items-center gap-3 min-h-[44px]"
               >
                 <motion.div
                   animate={isUploading ? { rotate: 360 } : { rotate: 0 }}
                   transition={{ duration: 2, repeat: isUploading ? Infinity : 0, ease: 'linear' }}
                 >
                   {isUploading ? (
-                    <Upload className="w-12 h-12 text-primary animate-pulse" />
+                    <Upload className="w-10 h-10 md:w-12 md:h-12 text-primary animate-pulse" />
                   ) : (
-                    <Upload className="w-12 h-12 text-muted-foreground" />
+                    <Upload className="w-10 h-10 md:w-12 md:h-12 text-muted-foreground" />
                   )}
                 </motion.div>
                 
-                <div className="space-y-2">
-                  <p className="text-lg font-medium text-foreground">
-                    {isUploading ? 'PDF işleniyor...' : 'PDF dosyası seçin'}
+                <div className="space-y-1.5">
+                  <p className="text-base md:text-lg font-medium text-foreground">
+                    {isUploading ? 'PDF işleniyor...' : 'PDF dosyası seçin veya sürükleyin'}
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs md:text-sm text-muted-foreground">
                     İngilizce kitabınızı yükleyin ve kelime aramaya başlayın
                   </p>
                 </div>
@@ -253,11 +253,11 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={smoothTransition}
-            className="mt-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4"
+            className="mt-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3"
           >
-            <div className="flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" />
-              <p className="text-red-800 dark:text-red-200 text-sm">{uploadError}</p>
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 md:w-5 md:h-5 text-red-600 dark:text-red-400 flex-shrink-0" />
+              <p className="text-red-800 dark:text-red-200 text-xs md:text-sm">{uploadError}</p>
             </div>
           </motion.div>
         )}

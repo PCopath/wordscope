@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { BookOpen, Search, Trash2, Download, Play, BookMarked } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { BookOpen, Search, Trash2, Download, Play, BookMarked, ChevronDown, FileText, FileJson } from 'lucide-react';
 import Image from 'next/image';
 import { SavedWord } from '@/types';
 import { clientStorage } from '@/lib/db';
@@ -10,7 +10,7 @@ import { notebookEvents } from '@/lib/events';
 import { useAuth } from '@/context/AuthContext';
 import { getNotebookWords, removeWordFromNotebook } from '@/lib/supabase/saved-words';
 import WordCard from '@/components/notebook/WordCard';
-import { fadeInUp, smoothTransition } from '@/lib/animations';
+import { fadeInDown, fadeInUp } from '@/lib/animations';
 
 export default function NotebookPage() {
   const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
@@ -18,11 +18,27 @@ export default function NotebookPage() {
   const [selectedBook, setSelectedBook] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [isClient, setIsClient] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
 
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  // Dropdown menüyü dışarı tıklandığında kapat
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(event.target as Node)) {
+        setShowExportMenu(false);
+      }
+    };
+
+    if (showExportMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [showExportMenu]);
 
   const loadWords = useCallback(async () => {
     
@@ -33,7 +49,7 @@ export default function NotebookPage() {
           const words = await getNotebookWords(user.id);
           setSavedWords(words);
           setFilteredWords(words);
-        } catch (error) {
+        } catch {
           // Fallback to localStorage
           const words = clientStorage.getNotebookWords();
           setSavedWords(words);
@@ -89,7 +105,7 @@ export default function NotebookPage() {
           const wordText = w.word?.word || w.wordString || '';
           return !(wordText === word && w.bookTitle === bookTitle);
         }));
-      } catch (error) {
+      } catch {
         // Fallback to localStorage
         clientStorage.removeFromNotebook(word, bookTitle);
         setSavedWords(prev => prev.filter(w => {
@@ -120,13 +136,115 @@ export default function NotebookPage() {
     }
   };
 
-  const handleExport = () => {
-    const dataStr = JSON.stringify(savedWords, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+  const handleExport = (format: 'csv' | 'txt' | 'json' = 'csv') => {
+    let content = '';
+    let filename = '';
+    let mimeType = '';
+
+    if (format === 'csv') {
+      // CSV format - Excel/Google Sheets uyumlu
+      const headers = ['Kelime', 'Çeviri', 'Tanım', 'Kitap', 'Geçiş Sayısı', 'Kayıt Tarihi', 'Örnek Cümle'];
+      const rows = savedWords.map(word => {
+        const wordText = word.word?.word || word.wordString || '';
+        const translation = word.word?.translation || word.translation || '';
+        const definition = word.word?.allDefinitions?.[0]?.definition || word.firstDefinition || '';
+        const bookTitle = word.bookTitle || '';
+        const occurrenceCount = word.occurrenceCount || 0;
+        const savedAt = word.savedAt ? new Date(word.savedAt).toLocaleDateString('tr-TR') : '';
+        // Önce kitap cümlesi, sonra AI cümleleri (ilk 2 tanesini al)
+        const bookSentence = word.selectedBookSentence || word.quizBookSentence || '';
+        const aiSentences = word.word?.aiExampleSentences || [];
+        const aiSentencesText = Array.isArray(aiSentences) && aiSentences.length > 0 
+          ? aiSentences.slice(0, 2).join(' | ') 
+          : '';
+        // Kitap cümlesi varsa onu kullan, yoksa AI cümlelerini ekle
+        const exampleSentence = bookSentence 
+          ? (aiSentencesText ? `${bookSentence} | AI: ${aiSentencesText}` : bookSentence)
+          : aiSentencesText;
+        
+        // CSV için özel karakterleri escape et
+        const escapeCSV = (str: string) => {
+          if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+            return `"${str.replace(/"/g, '""')}"`;
+          }
+          return str;
+        };
+        
+        return [
+          escapeCSV(wordText),
+          escapeCSV(translation),
+          escapeCSV(definition),
+          escapeCSV(bookTitle),
+          occurrenceCount.toString(),
+          savedAt,
+          escapeCSV(exampleSentence)
+        ].join(',');
+      });
+      
+      content = [headers.join(','), ...rows].join('\n');
+      filename = `wordscope-notebook-${new Date().toISOString().split('T')[0]}.csv`;
+      mimeType = 'text/csv;charset=utf-8;';
+    } else if (format === 'txt') {
+      // TXT format - Okunabilir format
+      content = `WordScope Kelime Defteri\n`;
+      content += `Dışa Aktarım Tarihi: ${new Date().toLocaleDateString('tr-TR')}\n`;
+      content += `Toplam Kelime: ${savedWords.length}\n`;
+      content += `\n${'='.repeat(80)}\n\n`;
+      
+      savedWords.forEach((word, index) => {
+        const wordText = word.word?.word || word.wordString || '';
+        const translation = word.word?.translation || word.translation || '';
+        const definition = word.word?.allDefinitions?.[0]?.definition || word.firstDefinition || '';
+        const bookTitle = word.bookTitle || '';
+        const occurrenceCount = word.occurrenceCount || 0;
+        const savedAt = word.savedAt ? new Date(word.savedAt).toLocaleDateString('tr-TR') : '';
+        // Önce kitap cümlesi, sonra AI cümleleri (ilk 2 tanesini al)
+        const bookSentence = word.selectedBookSentence || word.quizBookSentence || '';
+        const aiSentences = word.word?.aiExampleSentences || [];
+        const aiSentencesText = Array.isArray(aiSentences) && aiSentences.length > 0 
+          ? aiSentences.slice(0, 2).join(' | ') 
+          : '';
+        // Kitap cümlesi varsa onu kullan, yoksa AI cümlelerini ekle
+        const exampleSentence = bookSentence 
+          ? (aiSentencesText ? `${bookSentence} | AI: ${aiSentencesText}` : bookSentence)
+          : aiSentencesText;
+        
+        content += `${index + 1}. ${wordText.toUpperCase()}\n`;
+        content += `   Çeviri: ${translation}\n`;
+        if (definition) {
+          content += `   Tanım: ${definition}\n`;
+        }
+        content += `   Kitap: ${bookTitle}\n`;
+        content += `   Geçiş Sayısı: ${occurrenceCount}\n`;
+        if (savedAt) {
+          content += `   Kayıt Tarihi: ${savedAt}\n`;
+        }
+        if (exampleSentence) {
+          content += `   Örnek: ${exampleSentence}\n`;
+        }
+        content += `\n${'-'.repeat(80)}\n\n`;
+      });
+      
+      filename = `wordscope-notebook-${new Date().toISOString().split('T')[0]}.txt`;
+      mimeType = 'text/plain;charset=utf-8;';
+    } else {
+      // JSON format (eski format)
+      content = JSON.stringify(savedWords, null, 2);
+      filename = `wordscope-notebook-${new Date().toISOString().split('T')[0]}.json`;
+      mimeType = 'application/json';
+    }
+
+    // BOM ekle (UTF-8 için Excel uyumluluğu)
+    if (format === 'csv') {
+      const BOM = '\uFEFF';
+      content = BOM + content;
+    }
+
+    const dataBlob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(dataBlob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'wordscope-notebook.json';
+    link.download = filename;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -153,52 +271,119 @@ export default function NotebookPage() {
       <motion.div
         initial="hidden"
         animate="visible"
-        variants={fadeInUp}
-        transition={smoothTransition}
+        variants={fadeInDown}
+        transition={{ duration: 0.3, ease: 'easeInOut' }}
         className="bg-white/80 dark:bg-card/80 backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-20"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="max-w-6xl mx-auto px-4 py-4 md:py-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 py-2 md:py-3">
+          <div className="flex items-center justify-between">
             <div className="flex-1">
-              <motion.h1 
-                className="text-2xl md:text-3xl font-bold text-foreground flex items-center cursor-pointer"
-                whileHover={{ scale: 1.02 }}
+              <motion.button
                 onClick={() => window.location.href = '/'}
-                title="Ana sayfaya dön"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 transition-colors group"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                title="Ana Sayfa"
               >
                 <Image
                   src="/android-chrome-512x512.png"
                   alt="WordScopeAI"
-                  width={56}
-                  height={56}
-                  className="w-14 h-14 md:w-20 md:h-20 -mr-1"
+                  width={40}
+                  height={40}
+                  className="w-10 h-10 md:w-12 md:h-12"
                 />
-                WordScopeAI
-              </motion.h1>
-              <p className="text-muted-foreground mt-1 text-sm md:text-base">
-                Kelime Defteri - Kaydettiğiniz kelimeleri yönetin ve çalışın
-              </p>
+                <div className="flex flex-col items-start">
+                  <span className="text-xl md:text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
+                    WordScopeAI
+                  </span>
+                  <p className="text-muted-foreground text-xs md:text-sm hidden md:block">
+                    Kelime Defteri - Kaydettiğiniz kelimeleri yönetin ve çalışın
+                  </p>
+                </div>
+              </motion.button>
             </div>
             
             <div className="flex items-center gap-3">
-              <motion.button
-                onClick={handleExport}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Download className="w-4 h-4" />
-                <span>Dışa Aktar</span>
-              </motion.button>
+              <div className="relative" ref={exportMenuRef}>
+                <motion.button
+                  onClick={() => setShowExportMenu(!showExportMenu)}
+                  className="flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors border border-primary/20 shadow-sm hover:shadow-md"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  title="Dışa Aktar"
+                >
+                  <Download className="w-4 h-4" />
+                  <span className="hidden md:inline text-sm font-semibold">Dışa Aktar</span>
+                  <ChevronDown className={`w-4 h-4 transition-transform ${showExportMenu ? 'rotate-180' : ''}`} />
+                </motion.button>
+                
+                <AnimatePresence>
+                  {showExportMenu && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.2 }}
+                      className="absolute right-0 mt-2 w-56 bg-white dark:bg-card rounded-lg shadow-xl border border-border z-50 py-1"
+                    >
+                    <button
+                      onClick={() => {
+                        handleExport('csv');
+                        setShowExportMenu(false);
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition-colors text-sm"
+                    >
+                      <FileText className="w-4 h-4 text-primary" />
+                      <div className="flex flex-col">
+                        <span className="font-medium text-foreground">CSV (Excel)</span>
+                        <span className="text-xs text-muted-foreground">Excel/Sheets uyumlu</span>
+                      </div>
+                    </button>
+                    
+                    <button
+                      onClick={() => {
+                        handleExport('txt');
+                        setShowExportMenu(false);
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition-colors text-sm"
+                    >
+                      <FileText className="w-4 h-4 text-primary" />
+                      <div className="flex flex-col">
+                        <span className="font-medium text-foreground">TXT (Metin)</span>
+                        <span className="text-xs text-muted-foreground">Okunabilir format</span>
+                      </div>
+                    </button>
+                    
+                    <div className="border-t border-border my-1" />
+                    
+                    <button
+                      onClick={() => {
+                        handleExport('json');
+                        setShowExportMenu(false);
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition-colors text-sm"
+                    >
+                      <FileJson className="w-4 h-4 text-primary" />
+                      <div className="flex flex-col">
+                        <span className="font-medium text-foreground">JSON</span>
+                        <span className="text-xs text-muted-foreground">Teknik format</span>
+                      </div>
+                    </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
               
               <motion.button
                 onClick={handleClearAll}
-                className="flex items-center gap-2 px-4 py-2 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 transition-colors border border-destructive/20 shadow-sm hover:shadow-md"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
+                title="Temizle"
               >
                 <Trash2 className="w-4 h-4" />
-                <span>Temizle</span>
+                <span className="hidden md:inline text-sm font-semibold">Temizle</span>
               </motion.button>
             </div>
           </div>

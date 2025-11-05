@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       setAppUser(data)
-    } catch (error) {
+    } catch {
     }
   }, [supabase])
 
@@ -81,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       setAppUser(data as AppUser | null)
-    } catch (error) {
+    } catch {
       // Continue without profile data
     }
   }, [supabase, createUserProfile])
@@ -109,7 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } else {
         }
         
-      } catch (error) {
+      } catch {
         // Continue without session
         setUser(null)
         setAppUser(null)
@@ -137,7 +137,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           } else {
             setAppUser(null)
           }
-        } catch (error) {
+        } catch {
           // Continue with current state
         } finally {
           setLoading(false)
@@ -190,7 +190,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       
       
-    } catch (error) {
+    } catch {
       // Even if there's an error, try manual cleanup
       setUser(null)
       setAppUser(null)

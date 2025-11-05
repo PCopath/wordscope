@@ -34,7 +34,7 @@ export async function extractTextFromPDF(file: File): Promise<string> {
     }
     
     return fullText;
-  } catch (error) {
+  } catch {
     throw new Error('PDF metni çıkarılırken hata oluştu');
   }
 }

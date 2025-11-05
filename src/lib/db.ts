@@ -12,7 +12,8 @@ export async function getWordData(): Promise<WordData | null> {
   return null;
 }
 
-export async function saveWordData(wordData: WordData): Promise<void> {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function saveWordData(_wordData: WordData): Promise<void> {
   // For now, do nothing - we'll implement this with API routes
 }
 

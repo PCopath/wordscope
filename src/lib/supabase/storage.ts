@@ -109,7 +109,7 @@ export async function checkStorageBucket(): Promise<boolean> {
     }
     
     return true
-  } catch (error) {
+  } catch {
     return false
   }
 }

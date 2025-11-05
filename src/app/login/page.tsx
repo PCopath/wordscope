@@ -19,7 +19,7 @@ export default function LoginPage() {
       setError(null)
       await signInWithGoogle()
       // Redirect will be handled by the auth callback
-    } catch (error) {
+    } catch {
       setError('Giriş yapılırken bir hata oluştu. Lütfen tekrar deneyin.')
     } finally {
       setIsLoading(false)

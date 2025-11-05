@@ -41,7 +41,7 @@ export default function ReaderPageClient({ bookId, initialPage, initialHighlight
         }
 
         setBook(bookData)
-      } catch (err) {
+      } catch {
         setError('Kitap yüklenirken hata oluştu')
       } finally {
         setLoading(false)

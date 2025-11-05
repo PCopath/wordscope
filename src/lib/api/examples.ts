@@ -197,7 +197,7 @@ export async function generateExamplesWithOtherHFModels(
             return { examples };
           }
         }
-      } catch (error) {
+      } catch {
         continue; // Sonraki modeli dene
       }
     }
@@ -229,12 +229,12 @@ export async function generateExamples(
     if (preferredModel === 'deepseek') {
       try {
         return await generateExamplesWithDeepSeek(word, count);
-      } catch (error) {
+      } catch {
       }
     } else if (preferredModel === 'gemini') {
       try {
         return await generateExamplesWithGemini(word, count);
-      } catch (error) {
+      } catch {
       }
     }
   }
@@ -242,7 +242,7 @@ export async function generateExamples(
   // Varsayılan öncelik sırası: DeepSeek -> Gemini -> Diğer HF modelleri
   try {
     return await generateExamplesWithDeepSeek(word, count);
-  } catch (error) {
+  } catch {
   }
   
   try {
@@ -250,7 +250,7 @@ export async function generateExamples(
     if (geminiKey) {
       return await generateExamplesWithGemini(word, count);
     }
-  } catch (error) {
+  } catch {
   }
   
   try {
@@ -318,7 +318,7 @@ export async function generateExamplesWithHuggingFace(
         }
         
         
-      } catch (error) {
+      } catch {
         
         // Eğer chat completion desteklenmiyorsa, text generation dene
         try {
@@ -355,7 +355,7 @@ export async function generateExamplesWithHuggingFace(
     const fallbackExamples = await getFallbackExamplesWithTranslation(word);
     return { examples: fallbackExamples };
     
-  } catch (error) {
+  } catch {
     const fallbackExamples = await getFallbackExamplesWithTranslation(word);
     return { examples: fallbackExamples };
   }
@@ -432,7 +432,7 @@ async function processGeneratedTextWithTranslation(text: string, word: string, c
       const translation = await translateWithGoogle(sentence, 'tr', 'en');
       const combinedExample = `${sentence}\n${translation.translatedText}`;
       examplesWithTranslation.push(combinedExample);
-    } catch (error) {
+    } catch {
       // Çeviri başarısız olursa sadece İngilizce cümleyi ekle
       examplesWithTranslation.push(sentence);
     }
@@ -462,7 +462,7 @@ async function getFallbackExamplesWithTranslation(word: string): Promise<string[
       const translation = await translateWithGoogle(example, 'tr', 'en');
       const combinedExample = `${example}\n${translation.translatedText}`;
       examplesWithTranslation.push(combinedExample);
-    } catch (error) {
+    } catch {
       // Çeviri başarısız olursa sadece İngilizce cümleyi ekle
       examplesWithTranslation.push(example);
     }

@@ -111,7 +111,7 @@ export default function PDFViewer({
           highlightTextInPDF(searchTerm, true)
         }, 100)
       }
-    } catch (error) {
+    } catch {
       // Hata olsa bile devam et
     }
   }, [searchTerm])

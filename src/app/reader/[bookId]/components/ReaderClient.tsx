@@ -121,7 +121,7 @@ export default function ReaderClient({
   }, [])
 
   // Error handling
-  const handleError = useCallback((error: Error) => {
+  const handleError = useCallback(() => {
     // PDF yüklenemezse text viewer'a geç
     if (readerState.viewMode === 'pdf') {
       setReaderState(prev => ({
@@ -207,7 +207,7 @@ export default function ReaderClient({
           const words = await getNotebookWords(user.id)
           const filteredWords = words.filter(word => word.bookTitle === book.title)
           setSavedWords(filteredWords)
-        } catch (error) {
+        } catch {
         }
       } else {
         const words = clientStorage.getBookWords(book.title)
@@ -297,7 +297,7 @@ export default function ReaderClient({
           try {
             const result = await translateWithGoogle(word, 'tr', 'en')
             translation = result.translatedText
-          } catch (error) {
+          } catch {
             translation = `${word}: çeviri bulunamadı`
           }
         }
@@ -309,7 +309,7 @@ export default function ReaderClient({
             ...def,
             translation: wordDetails.translations[index]
           }))
-        } catch (error) {
+        } catch {
           wordDefinitions = []
         }
         
@@ -320,7 +320,7 @@ export default function ReaderClient({
           try {
             const result = await generateExamples(word, 3)
             exampleSentences = result.examples
-          } catch (error) {
+          } catch {
             exampleSentences = []
           }
         }
@@ -353,7 +353,7 @@ export default function ReaderClient({
               sentence: combinedSentence,
               pageNumber: sentenceData.pageNumber
             })
-          } catch (error) {
+          } catch {
             bookSentencesWithTranslation.push({
               sentence: sentenceData.sentence,
               pageNumber: sentenceData.pageNumber
@@ -379,7 +379,7 @@ export default function ReaderClient({
       // Cache the result
       clientStorage.saveSearchResult(word, result)
       setWordSearchResult(result)
-    } catch (error) {
+    } catch {
       alert('Arama sırasında bir hata oluştu.')
     } finally {
       setIsWordSearching(false)
@@ -421,7 +421,7 @@ export default function ReaderClient({
               sentence: combinedSentence,
               pageNumber: sentenceData.pageNumber
             })
-          } catch (error) {
+          } catch {
             bookSentencesWithTranslation.push({
               sentence: sentenceData.sentence,
               pageNumber: sentenceData.pageNumber
@@ -437,7 +437,7 @@ export default function ReaderClient({
       }
 
       setWordSearchResult(updatedResult)
-    } catch (error) {
+    } catch {
     }
   }, [book.text, wordSearchResult, allBookSentences, translationCache, sentencesPerPage])
 

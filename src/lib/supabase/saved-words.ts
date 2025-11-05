@@ -205,7 +205,7 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
           if (typeof item.words.ai_example_sentences === 'string') {
             try {
               parsedAiExamples = JSON.parse(item.words.ai_example_sentences);
-            } catch (e) {
+            } catch {
               parsedAiExamples = undefined;
             }
           } else if (Array.isArray(item.words.ai_example_sentences)) {
@@ -219,7 +219,7 @@ export async function getNotebookWords(userId: string): Promise<SavedWord[]> {
           if (typeof item.words.all_definitions === 'string') {
             try {
               parsedDefinitions = JSON.parse(item.words.all_definitions);
-            } catch (e) {
+            } catch {
               parsedDefinitions = undefined;
             }
           } else if (Array.isArray(item.words.all_definitions)) {
@@ -347,7 +347,7 @@ export async function isWordSaved(userId: string, word: string, bookId: string):
     
     const data = await response.json()
     return data && data.length > 0
-  } catch (error) {
+  } catch {
     return false; // Return false on error instead of throwing
   }
 }

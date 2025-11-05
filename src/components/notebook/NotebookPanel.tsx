@@ -36,7 +36,7 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
             ? words.filter(word => word.bookTitle === bookTitle)
             : words;
           setSavedWords(filteredWords);
-        } catch (error) {
+        } catch {
           // Fallback to localStorage
           const words = bookTitle 
             ? clientStorage.getBookWords(bookTitle)
@@ -206,7 +206,7 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
             ? words.filter(word => word.bookTitle === bookTitle)
             : words;
           setSavedWords(filteredWords);
-        } catch (error) {
+        } catch {
           // Fallback to localStorage
           const words = bookTitle 
             ? clientStorage.getBookWords(bookTitle)

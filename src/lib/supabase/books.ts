@@ -126,7 +126,7 @@ export async function getBookWithSignedUrl(id: string, userId: string): Promise<
       ...book,
       pdf_url: signedUrlResult.url
     }
-  } catch (error) {
+  } catch {
     // Signed URL oluşturulamazsa orijinal book'u döndür
     return book
   }
@@ -146,7 +146,7 @@ export async function deleteBook(id: string, userId: string): Promise<void> {
   if (book.pdf_storage_path) {
     try {
       await deleteBookPDF(book.pdf_storage_path)
-    } catch (error) {
+    } catch {
       // PDF silinemedi ama devam et
     }
   }

@@ -26,7 +26,7 @@ export default function Header() {
         window.location.href = '/';
       }, 500); // Small delay to ensure cleanup is complete
       
-    } catch (error) {
+    } catch {
       // Even if there's an error, redirect to home
       window.location.href = '/';
     }

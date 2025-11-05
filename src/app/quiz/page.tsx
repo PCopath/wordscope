@@ -35,7 +35,7 @@ export default function QuizPage() {
           try {
             const words = await getNotebookWords(user.id);
             setSavedWords(words);
-          } catch (error) {
+          } catch {
             // Fallback to localStorage if Supabase fails
             const words = clientStorage.getNotebookWords();
             setSavedWords(words);
@@ -78,7 +78,7 @@ export default function QuizPage() {
           
           const supabaseSession = await Promise.race([supabasePromise, timeoutPromise]) as { id: string };
           setCurrentSessionId(supabaseSession.id);
-        } catch (error) {
+        } catch {
           // Continue with local session if Supabase fails
         }
       }
@@ -86,7 +86,7 @@ export default function QuizPage() {
       setQuizSettings(settings);
       setQuizSession(session);
       setCurrentState('question');
-    } catch (error) {
+    } catch {
       alert('Quiz oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
     }
   };
@@ -111,7 +111,7 @@ export default function QuizPage() {
         );
         
         await Promise.race([savePromise, timeoutPromise]);
-      } catch (error) {
+      } catch {
         // Continue with local session if Supabase fails
       }
     }
@@ -144,7 +144,7 @@ export default function QuizPage() {
           );
           
           await Promise.race([completePromise, timeoutPromise]);
-        } catch (error) {
+        } catch {
         }
       }
       
