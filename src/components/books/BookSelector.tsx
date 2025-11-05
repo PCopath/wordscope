@@ -35,7 +35,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
           try {
             const parsedBooks = JSON.parse(cachedBooks);
             setBooks(parsedBooks);
-          } catch (error) {
+          } catch {
           }
         }
       }
@@ -73,7 +73,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
       if (!selectedBook && formattedBooks.length > 0) {
         onBookSelect(formattedBooks[0]);
       }
-    } catch (error) {
+    } catch {
       setHasLoaded(true); // Mark as loaded even on error to prevent retry loops
     } finally {
       setIsLoading(false);
@@ -108,7 +108,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
       if (!selectedBook && formattedBooks.length > 0) {
         onBookSelect(formattedBooks[0]);
       }
-    } catch (error) {
+    } catch {
     } finally {
       setIsLoading(false);
     }

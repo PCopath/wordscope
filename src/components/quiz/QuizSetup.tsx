@@ -61,7 +61,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
     
     try {
       onStartQuiz(settings);
-    } catch (error) {
+    } catch {
     }
   };
 

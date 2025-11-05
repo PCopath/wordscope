@@ -72,7 +72,7 @@ export async function getWordDefinitions(word: string): Promise<WordDetails> {
       try {
         const translation = await translateWithGoogle(def.definition, 'tr', 'en');
         translations.push(translation.translatedText);
-      } catch (error) {
+      } catch {
         translations.push(def.definition); // Çeviri başarısız olursa orijinal metni kullan
       }
     }

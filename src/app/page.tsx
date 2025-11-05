@@ -87,7 +87,7 @@ export default function Home() {
           try {
             const words = await getNotebookWords(user.id);
             setSavedWords(words);
-          } catch (error) {
+          } catch {
           }
         }
       } else {
@@ -121,7 +121,7 @@ export default function Home() {
             finalBook = convertedBook;
           }
         }
-      } catch (error) {
+      } catch {
       }
     }
     
@@ -173,7 +173,7 @@ export default function Home() {
               finalBook = convertedBook;
             }
           }
-        } catch (error) {
+        } catch {
         }
       } else if (book.pdf_url) {
         // Use existing pdf_url directly (might be expired but try anyway)
@@ -284,7 +284,7 @@ export default function Home() {
     }, 300);
   }, [book]);
 
-  const handleError = useCallback((error: Error) => {
+  const handleError = useCallback(() => {
     if (readerState.viewMode === 'pdf') {
       setReaderState(prev => ({
         ...prev,
@@ -390,7 +390,7 @@ export default function Home() {
                   sentence: combinedSentence,
                   pageNumber: sentenceData.pageNumber
                 });
-              } catch (error) {
+              } catch {
                 bookSentencesWithTranslation.push({
                   sentence: sentenceData.sentence,
                   pageNumber: sentenceData.pageNumber
@@ -452,9 +452,9 @@ export default function Home() {
           try {
             const result = await translateWithGoogle(word, 'tr', 'en');
             translation = result.translatedText;
-          } catch (error) {
-            translation = `${word}: çeviri bulunamadı`;
-          }
+            } catch {
+              translation = `${word}: çeviri bulunamadı`;
+            }
         }
         
         // Get word definitions
@@ -464,7 +464,7 @@ export default function Home() {
             ...def,
             translation: wordDetails.translations[index]
           }));
-        } catch (error) {
+        } catch {
           wordDefinitions = [];
         }
         
@@ -475,7 +475,7 @@ export default function Home() {
           try {
             const result = await generateExamples(word, 3);
             exampleSentences = result.examples;
-          } catch (error) {
+          } catch {
             exampleSentences = [];
           }
         }
@@ -508,7 +508,7 @@ export default function Home() {
               sentence: combinedSentence,
               pageNumber: sentenceData.pageNumber
             });
-          } catch (error) {
+          } catch {
             bookSentencesWithTranslation.push({
               sentence: sentenceData.sentence,
               pageNumber: sentenceData.pageNumber
@@ -539,7 +539,7 @@ export default function Home() {
       // Cache bilgilerini güncelle
       const info = clientStorage.getCacheInfo();
       setCacheInfo(info);
-    } catch (error) {
+    } catch {
       alert('Arama sırasında bir hata oluştu.');
     } finally {
       setIsWordSearching(false);
@@ -617,7 +617,7 @@ export default function Home() {
               sentence: combinedSentence,
               pageNumber: sentenceData.pageNumber
             });
-          } catch (error) {
+          } catch {
             bookSentencesWithTranslation.push({
               sentence: sentenceData.sentence,
               pageNumber: sentenceData.pageNumber
@@ -635,7 +635,7 @@ export default function Home() {
 
       setWordSearchResult(updatedResult);
       setSearchResult(updatedResult);
-    } catch (error) {
+    } catch {
     }
   }, [book, wordSearchResult, allBookSentences, translationCache, sentencesPerPage]);
 
@@ -675,8 +675,8 @@ export default function Home() {
           {/* PDF Viewer Section */}
           {book && (
             <>
-              {/* ReaderToolbar - Sticky */}
-              <div className="sticky top-0 z-40 -mx-4 px-4" data-reader-toolbar>
+              {/* ReaderToolbar */}
+              <div className="-mx-4 px-4" data-reader-toolbar>
                 <ReaderToolbar
                   book={book}
                   currentPage={readerState.currentPage}

@@ -77,9 +77,6 @@ export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQu
     const word = shuffledWords[i];
     const questionType = getWeightedQuestionType();
     
-    // Get word text for logging (from word object or fallback)
-    const wordText = word.word?.word || word.wordString || 'unknown';
-    
     let question: QuizQuestion;
     
     switch (questionType) {
