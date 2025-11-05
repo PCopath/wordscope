@@ -6,7 +6,7 @@ import { Book } from '@/types/supabase'
 import { ReaderState, SearchResult, SavedWord } from '@/types'
 import { updateReaderUrl, findSentencesWithWord } from '@/lib/reader-utils'
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db'
-import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace, WordDefinition } from '@/lib/api'
+import { getWordDefinitions, translateWithGoogle, generateExamples, WordDefinition } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
 import { getNotebookWords } from '@/lib/supabase/saved-words'
 import ReaderToolbar from './ReaderToolbar'
@@ -341,7 +341,7 @@ export default function ReaderClient({
         exampleSentences = mockExamples[wordLower]
       } else {
         try {
-          const result = await generateExamplesWithHuggingFace(word, 3)
+          const result = await generateExamples(word, 3)
           exampleSentences = result.examples
         } catch (error) {
           console.error('Example sentences error:', error)

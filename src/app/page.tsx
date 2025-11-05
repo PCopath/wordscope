@@ -10,7 +10,7 @@ import { BookData, SearchResult, WordDefinition, SavedWord, ReaderState } from '
 import { Book } from '@/types/supabase';
 import { findSentencesWithWord } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
-import { getWordDefinitions, translateWithGoogle, generateExamplesWithHuggingFace } from '@/lib/api';
+import { getWordDefinitions, translateWithGoogle, generateExamples } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { getNotebookWords } from '@/lib/supabase/saved-words';
 import { getBookWithSignedUrl } from '@/lib/supabase/books';
@@ -507,7 +507,7 @@ export default function Home() {
         exampleSentences = mockExamples[wordLower];
       } else {
         try {
-          const result = await generateExamplesWithHuggingFace(word, 3);
+          const result = await generateExamples(word, 3);
           exampleSentences = result.examples;
         } catch (error) {
           console.error('Example sentences error:', error);

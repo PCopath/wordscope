@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { fadeInDown } from '@/lib/animations';
+import ModelSelector from '@/components/search/ModelSelector';
 
 export default function Header() {
   const { user, signOut } = useAuth();
@@ -67,6 +68,9 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Model Selector */}
+            <ModelSelector />
+            
             {/* User Menu */}
             {user ? (
               <>
@@ -144,6 +148,11 @@ export default function Header() {
             className="md:hidden bg-white/95 dark:bg-card/95 backdrop-blur-md border-b border-border"
           >
             <div className="px-4 py-4 space-y-3">
+              {/* Model Selector - Mobile */}
+              <div className="md:hidden">
+                <ModelSelector />
+              </div>
+              
               {user ? (
                 <>
                   {/* User Info */}
