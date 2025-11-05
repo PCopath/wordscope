@@ -1,4 +1,5 @@
 import { InferenceClient } from "@huggingface/inference";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { translateWithGoogle } from './translation';
 
 export interface ExampleResponse {
@@ -55,6 +56,232 @@ export async function generateExamplesWithOpenAI(
   } catch (error) {
     console.error('OpenAI API hatası:', error);
     throw error;
+  }
+}
+
+// Google Gemini API ile örnek cümleler oluşturma - Hızlı ve optimize edilmiş
+export async function generateExamplesWithGemini(
+  word: string,
+  count: number = 3
+): Promise<ExampleResponse> {
+  console.log('🚀 generateExamplesWithGemini başladı:', { word, count });
+  
+  const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+  
+  if (!apiKey) {
+    throw new Error('Gemini API key bulunamadı');
+  }
+
+  try {
+    const genAI = new GoogleGenerativeAI(apiKey);
+    // Gemini 2.5 Flash model - hızlı ve optimize edilmiş
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    
+    const prompt = `Sen bir İngilizce öğretmenisin. "${word}" kelimesi için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Sadece cümleleri numaralandırarak ver (1. 2. 3. gibi), başka açıklama yapma.`;
+    
+    console.log('📡 Gemini API isteği gönderiliyor...');
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    const generatedText = response.text();
+    
+    console.log('📥 Gemini response:', generatedText);
+    
+    if (generatedText) {
+      const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
+      
+      if (examples.length > 0) {
+        console.log(`✅ Gemini başarılı, ${examples.length} örnek döndürüldü`);
+        return { examples };
+      }
+    }
+    
+    throw new Error('Gemini geçerli örnek üretemedi');
+    
+  } catch (error) {
+    console.error('❌ Gemini API hatası:', error);
+    throw error;
+  }
+}
+
+// Hugging Face DeepSeek ile örnek cümleler - Öncelikli model
+export async function generateExamplesWithDeepSeek(
+  word: string,
+  count: number = 3
+): Promise<ExampleResponse> {
+  console.log('🚀 generateExamplesWithDeepSeek başladı:', { word, count });
+  
+  const apiKey = process.env.NEXT_PUBLIC_HUGGINGFACE_API_KEY;
+  
+  if (!apiKey) {
+    throw new Error('Hugging Face API key bulunamadı');
+  }
+
+  try {
+    const client = new InferenceClient(apiKey);
+    const model = 'deepseek-ai/DeepSeek-V3-0324';
+    
+    console.log(`🔄 DeepSeek model deneniyor: ${model}`);
+    
+    const chatCompletion = await client.chatCompletion({
+      model: model,
+      messages: [
+        {
+          role: "system",
+          content: `Sen bir İngilizce öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Sadece cümleleri ver, başka açıklama yapma.`
+        },
+        {
+          role: "user",
+          content: `"${word}" kelimesi için ${count} adet örnek cümle oluştur.`
+        }
+      ],
+      max_tokens: 200,
+      temperature: 0.7
+    });
+
+    const generatedText = chatCompletion.choices[0]?.message?.content;
+    
+    if (generatedText) {
+      const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
+      
+      if (examples.length > 0) {
+        console.log(`✅ DeepSeek başarılı, ${examples.length} örnek döndürüldü`);
+        return { examples };
+      }
+    }
+    
+    throw new Error('DeepSeek geçerli örnek üretemedi');
+    
+  } catch (error) {
+    console.error('❌ DeepSeek API hatası:', error);
+    throw error;
+  }
+}
+
+// Diğer Hugging Face modelleri ile örnek cümleler (DeepSeek hariç)
+export async function generateExamplesWithOtherHFModels(
+  word: string,
+  count: number = 3
+): Promise<ExampleResponse> {
+  console.log('🚀 generateExamplesWithOtherHFModels başladı:', { word, count });
+  
+  const apiKey = process.env.NEXT_PUBLIC_HUGGINGFACE_API_KEY;
+  
+  if (!apiKey) {
+    throw new Error('Hugging Face API key bulunamadı');
+  }
+
+  try {
+    const client = new InferenceClient(apiKey);
+    
+    // DeepSeek hariç diğer modeller
+    const models = [
+      'microsoft/DialoGPT-medium',
+      'gpt2',
+      'distilgpt2'
+    ];
+
+    for (const model of models) {
+      try {
+        console.log(`🔄 Model deneniyor: ${model}`);
+        
+        const chatCompletion = await client.chatCompletion({
+          model: model,
+          messages: [
+            {
+              role: "system",
+              content: `Sen bir İngilizce öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Sadece cümleleri ver, başka açıklama yapma.`
+            },
+            {
+              role: "user",
+              content: `"${word}" kelimesi için ${count} adet örnek cümle oluştur.`
+            }
+          ],
+          max_tokens: 200,
+          temperature: 0.7
+        });
+
+        const generatedText = chatCompletion.choices[0]?.message?.content;
+        
+        if (generatedText) {
+          const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
+          
+          if (examples.length > 0) {
+            console.log(`✅ Model ${model} başarılı, ${examples.length} örnek döndürüldü`);
+            return { examples };
+          }
+        }
+      } catch (error) {
+        console.error(`❌ Model ${model} hatası:`, error);
+        continue; // Sonraki modeli dene
+      }
+    }
+    
+    throw new Error('Tüm Hugging Face modelleri başarısız oldu');
+    
+  } catch (error) {
+    console.error('❌ Hugging Face modelleri hatası:', error);
+    throw error;
+  }
+}
+
+// Ana fonksiyon: Öncelik sırası - DeepSeek -> Gemini -> Diğer HF modelleri
+export async function generateExamples(
+  word: string,
+  count: number = 3,
+  preferredModel?: string // 'deepseek' | 'gemini' | 'auto'
+): Promise<ExampleResponse> {
+  // localStorage'dan kullanıcı tercihini oku (eğer parametre verilmemişse)
+  if (!preferredModel && typeof window !== 'undefined') {
+    const savedModel = localStorage.getItem('preferredModel');
+    if (savedModel && ['deepseek', 'gemini', 'auto'].includes(savedModel)) {
+      preferredModel = savedModel;
+    }
+  }
+  
+  console.log('🚀 generateExamples başladı:', { word, count, preferredModel });
+  
+  // Kullanıcı tercihi varsa onu kullan
+  if (preferredModel && preferredModel !== 'auto') {
+    if (preferredModel === 'deepseek') {
+      try {
+        return await generateExamplesWithDeepSeek(word, count);
+      } catch (error) {
+        console.warn('⚠️ DeepSeek başarısız, otomatik fallback deneniyor...', error);
+      }
+    } else if (preferredModel === 'gemini') {
+      try {
+        return await generateExamplesWithGemini(word, count);
+      } catch (error) {
+        console.warn('⚠️ Gemini başarısız, otomatik fallback deneniyor...', error);
+      }
+    }
+  }
+  
+  // Varsayılan öncelik sırası: DeepSeek -> Gemini -> Diğer HF modelleri
+  try {
+    console.log('🔄 DeepSeek ile deneniyor...');
+    return await generateExamplesWithDeepSeek(word, count);
+  } catch (error) {
+    console.warn('⚠️ DeepSeek başarısız, Gemini deneniyor...', error);
+  }
+  
+  try {
+    const geminiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    if (geminiKey) {
+      console.log('✨ Gemini ile deneniyor...');
+      return await generateExamplesWithGemini(word, count);
+    }
+  } catch (error) {
+    console.warn('⚠️ Gemini başarısız, diğer HF modelleri deneniyor...', error);
+  }
+  
+  try {
+    console.log('🔄 Diğer Hugging Face modelleri ile deneniyor...');
+    return await generateExamplesWithOtherHFModels(word, count);
+  } catch (error) {
+    console.error('❌ Tüm modeller başarısız oldu');
+    const fallbackExamples = await getFallbackExamplesWithTranslation(word);
+    return { examples: fallbackExamples };
   }
 }
 
