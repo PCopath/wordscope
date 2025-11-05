@@ -14,7 +14,6 @@ export async function getWordData(): Promise<WordData | null> {
 
 export async function saveWordData(wordData: WordData): Promise<void> {
   // For now, do nothing - we'll implement this with API routes
-  console.log('Saving word data:', wordData);
 }
 
 export async function getAllWords(): Promise<WordData[]> {
@@ -69,7 +68,6 @@ export const clientStorage = {
           localStorage.removeItem(key);
         }
       });
-      console.log('🗑️ Tüm WordScope cache temizlendi');
     }
   },
   
@@ -77,7 +75,6 @@ export const clientStorage = {
     if (typeof window !== 'undefined') {
       const key = `wordscope_search_${word.toLowerCase()}`;
       localStorage.removeItem(key);
-      console.log(`🗑️ "${word}" kelimesi cache'den silindi`);
     }
   },
   
@@ -97,9 +94,9 @@ export const clientStorage = {
   saveToNotebook: (savedWord: SavedWord) => {
     if (typeof window !== 'undefined') {
       const notebook = clientStorage.getNotebookWords();
+      const savedWordText = savedWord.word?.word || savedWord.wordString || '';
       const existingIndex = notebook.findIndex(w => {
-        const wordText = w.word?.word || w.wordString;
-        const savedWordText = savedWord.word?.word || savedWord.wordString;
+        const wordText = w.word?.word || w.wordString || '';
         return wordText === savedWordText && w.bookTitle === savedWord.bookTitle;
       });
       
@@ -112,7 +109,6 @@ export const clientStorage = {
       }
       
       localStorage.setItem('wordscope_notebook', JSON.stringify(notebook));
-      console.log(`📚 "${savedWord.word}" kelimesi notebook'a kaydedildi`);
       notebookEvents.dispatch();
     }
   },
@@ -121,11 +117,10 @@ export const clientStorage = {
     if (typeof window !== 'undefined') {
       const notebook = clientStorage.getNotebookWords();
       const filteredNotebook = notebook.filter(w => {
-        const wordText = w.word?.word || w.wordString;
+        const wordText = w.word?.word || w.wordString || '';
         return !(wordText === word && w.bookTitle === bookTitle);
       });
       localStorage.setItem('wordscope_notebook', JSON.stringify(filteredNotebook));
-      console.log(`🗑️ "${word}" kelimesi notebook'dan silindi`);
       notebookEvents.dispatch();
     }
   },
@@ -150,7 +145,7 @@ export const clientStorage = {
     if (typeof window !== 'undefined') {
       const notebook = clientStorage.getNotebookWords();
       return notebook.some(w => {
-        const wordText = w.word?.word || w.wordString;
+        const wordText = w.word?.word || w.wordString || '';
         return wordText === word && w.bookTitle === bookTitle;
       });
     }
@@ -160,7 +155,6 @@ export const clientStorage = {
   clearNotebook: () => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('wordscope_notebook');
-      console.log('🗑️ Tüm notebook temizlendi');
       notebookEvents.dispatch();
     }
   }

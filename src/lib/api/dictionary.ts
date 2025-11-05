@@ -18,7 +18,6 @@ export interface WordDetails {
 // Free Dictionary API - Detaylı kelime bilgileri
 export async function getWordDefinitions(word: string): Promise<WordDetails> {
   try {
-    console.log(`🔍 Free Dictionary API'den "${word}" kelimesi için detaylı bilgi alınıyor...`);
     
     const response = await fetch(`https://freedictionaryapi.com/api/v1/entries/en/${word}?translations=true&pretty=true`);
     
@@ -30,7 +29,6 @@ export async function getWordDefinitions(word: string): Promise<WordDetails> {
     }
     
     const data = await response.json();
-    console.log('📥 Free Dictionary API yanıtı:', data);
     
     const definitions: WordDefinition[] = [];
     const translations: string[] = [];
@@ -64,22 +62,17 @@ export async function getWordDefinitions(word: string): Promise<WordDetails> {
       });
     });
     
-    console.log(`📊 ${definitions.length} adet tanım bulundu`);
     
     // Performans için ilk 5-10 tanımı al (sınırlandır)
     const MAX_DEFINITIONS = 10;
     const limitedDefinitions = definitions.slice(0, MAX_DEFINITIONS);
-    console.log(`📊 Performans için ${limitedDefinitions.length} tanım kullanılacak (ilk ${MAX_DEFINITIONS})`);
     
     // Her tanımı Türkçe'ye çevir
     for (const def of limitedDefinitions) {
       try {
-        console.log(`🔄 Çeviriliyor: ${def.definition}`);
         const translation = await translateWithGoogle(def.definition, 'tr', 'en');
         translations.push(translation.translatedText);
-        console.log(`✅ Çeviri tamamlandı: ${translation.translatedText}`);
       } catch (error) {
-        console.error(`❌ Çeviri hatası:`, error);
         translations.push(def.definition); // Çeviri başarısız olursa orijinal metni kullan
       }
     }
@@ -90,7 +83,6 @@ export async function getWordDefinitions(word: string): Promise<WordDetails> {
       translations: translations.slice(0, MAX_DEFINITIONS) // Sınırlandırılmış çeviriler
     };
   } catch (error) {
-    console.error('❌ Free Dictionary API hatası:', error);
     throw error;
   }
 }

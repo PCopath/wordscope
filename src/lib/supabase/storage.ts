@@ -41,7 +41,6 @@ export async function uploadBookPDF(
     })
 
   if (error) {
-    console.error('Error uploading PDF:', error)
     throw new Error(`PDF yüklenirken hata oluştu: ${error.message}`)
   }
 
@@ -68,7 +67,6 @@ export async function getBookPDFUrl(storagePath: string): Promise<SignedUrlResul
     .createSignedUrl(storagePath, 3600) // 1 saat
 
   if (error) {
-    console.error('Error creating signed URL:', error)
     throw new Error(`PDF URL oluşturulurken hata oluştu: ${error.message}`)
   }
 
@@ -89,7 +87,6 @@ export async function deleteBookPDF(storagePath: string): Promise<void> {
     .remove([storagePath])
 
   if (error) {
-    console.error('Error deleting PDF:', error)
     throw new Error(`PDF silinirken hata oluştu: ${error.message}`)
   }
 }
@@ -108,14 +105,11 @@ export async function checkStorageBucket(): Promise<boolean> {
       .list('', { limit: 1 })
     
     if (error) {
-      console.error(`Storage bucket '${BUCKET_NAME}' not accessible:`, error)
       return false
     }
     
-    console.log(`✅ Storage bucket '${BUCKET_NAME}' is accessible`)
     return true
   } catch (error) {
-    console.error(`Storage bucket '${BUCKET_NAME}' check failed:`, error)
     return false
   }
 }
@@ -134,7 +128,6 @@ export async function getUserStorageUsage(userId: string): Promise<number> {
     })
 
   if (error) {
-    console.error('Error getting storage usage:', error)
     return 0
   }
 

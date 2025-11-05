@@ -64,7 +64,6 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
           uploadedAt: book.uploaded_at
         };
         
-        console.log('📚 UploadSection: Kitap Supabase\'e yüklendi:', bookData);
         setUploadedBook(bookData);
         onBookUploaded(bookData);
       } else {
@@ -77,7 +76,6 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
 
         clientStorage.saveBook(bookData);
         
-        console.log('📚 UploadSection: Kitap localStorage\'a yüklendi:', bookData);
         setUploadedBook(bookData);
         onBookUploaded(bookData);
       }

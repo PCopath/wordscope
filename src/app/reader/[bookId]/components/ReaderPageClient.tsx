@@ -42,7 +42,6 @@ export default function ReaderPageClient({ bookId, initialPage, initialHighlight
 
         setBook(bookData)
       } catch (err) {
-        console.error('Kitap yüklenirken hata oluştu:', err)
         setError('Kitap yüklenirken hata oluştu')
       } finally {
         setLoading(false)

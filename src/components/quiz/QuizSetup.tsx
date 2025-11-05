@@ -29,12 +29,10 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
   useEffect(() => {
     if (isClient) {
       const words = selectedWords || clientStorage.getNotebookWords();
-      console.log('🔍 QuizSetup: Setting saved words:', words.length, words);
       setSavedWords(words);
       
       // If no words are available, show a warning
       if (words.length === 0) {
-        console.log('⚠️ QuizSetup: No words available for quiz');
       }
     }
   }, [isClient, selectedWords]);
@@ -45,14 +43,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
   };
 
   const handleStartQuiz = () => {
-    console.log('🔍 QuizSetup: Starting quiz with:', { 
-      savedWordsCount: savedWords.length, 
-      settings, 
-      savedWords 
-    });
-    
     if (savedWords.length < 4) {
-      console.log('❌ QuizSetup: Not enough words:', savedWords.length);
       alert('Quiz başlatmak için en az 4 kelime gerekli!');
       return;
     }
@@ -62,21 +53,15 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
       ? savedWords 
       : savedWords.filter(word => settings.selectedBooks.includes(word.bookTitle));
     
-    console.log('🔍 QuizSetup: Available words after filtering:', availableWords.length, availableWords);
     
     if (availableWords.length < 4) {
-      console.log('❌ QuizSetup: Not enough words after filtering:', availableWords.length);
       alert('Seçilen kitaplarda yeterli kelime yok! En az 4 kelime gerekli.');
       return;
     }
     
-    console.log('✅ QuizSetup: Starting quiz...');
-    console.log('🔍 QuizSetup: Calling onStartQuiz with settings:', settings);
     try {
       onStartQuiz(settings);
-      console.log('✅ QuizSetup: onStartQuiz called successfully');
     } catch (error) {
-      console.error('❌ QuizSetup: Error calling onStartQuiz:', error);
     }
   };
 

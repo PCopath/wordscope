@@ -123,7 +123,6 @@ export default function ReaderClient({
 
   // Error handling
   const handleError = useCallback((error: Error) => {
-    console.error('Reader error:', error)
     // PDF yüklenemezse text viewer'a geç
     if (readerState.viewMode === 'pdf') {
       setReaderState(prev => ({
@@ -210,7 +209,6 @@ export default function ReaderClient({
           const filteredWords = words.filter(word => word.bookTitle === book.title)
           setSavedWords(filteredWords)
         } catch (error) {
-          console.error('Error loading saved words:', error)
         }
       } else {
         const words = clientStorage.getBookWords(book.title)
@@ -284,13 +282,11 @@ export default function ReaderClient({
       
       if (existingWord) {
         // Kelime veritabanında var - tanımları ve AI cümlelerini oradan al
-        console.log('✅ Kelime veritabanında bulundu, mevcut veriler kullanılıyor:', word)
         translation = existingWord.translation
         wordDefinitions = existingWord.allDefinitions || []
         exampleSentences = existingWord.aiExampleSentences || []
       } else {
         // Kelime veritabanında yok - API'den çek
-        console.log('🔍 Kelime veritabanında bulunamadı, API\'den çekiliyor:', word)
         
         // Get translation
         const wordLower = word.toLowerCase()
@@ -303,7 +299,6 @@ export default function ReaderClient({
             const result = await translateWithGoogle(word, 'tr', 'en')
             translation = result.translatedText
           } catch (error) {
-            console.error('Translation error:', error)
             translation = `${word}: çeviri bulunamadı`
           }
         }
@@ -316,7 +311,6 @@ export default function ReaderClient({
             translation: wordDetails.translations[index]
           }))
         } catch (error) {
-          console.error('Word definitions error:', error)
           wordDefinitions = []
         }
         
@@ -328,7 +322,6 @@ export default function ReaderClient({
             const result = await generateExamples(word, 3)
             exampleSentences = result.examples
           } catch (error) {
-            console.error('Example sentences error:', error)
             exampleSentences = []
           }
         }
@@ -362,7 +355,6 @@ export default function ReaderClient({
               pageNumber: sentenceData.pageNumber
             })
           } catch (error) {
-            console.error('Translation error:', error)
             bookSentencesWithTranslation.push({
               sentence: sentenceData.sentence,
               pageNumber: sentenceData.pageNumber
@@ -389,7 +381,6 @@ export default function ReaderClient({
       clientStorage.saveSearchResult(word, result)
       setWordSearchResult(result)
     } catch (error) {
-      console.error('Search error:', error)
       alert('Arama sırasında bir hata oluştu.')
     } finally {
       setIsWordSearching(false)
@@ -432,7 +423,6 @@ export default function ReaderClient({
               pageNumber: sentenceData.pageNumber
             })
           } catch (error) {
-            console.error('Translation error:', error)
             bookSentencesWithTranslation.push({
               sentence: sentenceData.sentence,
               pageNumber: sentenceData.pageNumber
@@ -449,7 +439,6 @@ export default function ReaderClient({
 
       setWordSearchResult(updatedResult)
     } catch (error) {
-      console.error('Page change error:', error)
     }
   }, [book.text, wordSearchResult, allBookSentences, translationCache, sentencesPerPage])
 
@@ -513,7 +502,7 @@ export default function ReaderClient({
                     getNotebookWords(user.id).then(words => {
                       const filteredWords = words.filter(w => w.bookTitle === book.title)
                       setSavedWords(filteredWords)
-                    }).catch(console.error)
+                    }).catch(() => {})
                   }
                 }}
               />

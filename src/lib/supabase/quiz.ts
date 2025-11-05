@@ -11,11 +11,9 @@ export async function createQuizSession(
     difficulty: 'easy' | 'medium' | 'hard'
   }
 ): Promise<QuizSession> {
-  console.log('🔍 createQuizSession: Starting with userId:', userId, 'settings:', settings);
   
   const supabase = createClient()
   
-  console.log('🔍 createQuizSession: Inserting into quiz_sessions table...');
   const { data, error } = await supabase
     .from('quiz_sessions')
     .insert({
@@ -26,11 +24,9 @@ export async function createQuizSession(
     .single()
 
   if (error) {
-    console.error('❌ createQuizSession: Error creating quiz session:', error);
     throw error
   }
 
-  console.log('✅ createQuizSession: Session created successfully:', data);
   return data
 }
 
@@ -61,7 +57,6 @@ export async function saveQuizAnswer(
     .single()
 
   if (error) {
-    console.error('Error saving quiz answer:', error)
     throw error
   }
 
@@ -80,7 +75,6 @@ export async function completeQuizSession(sessionId: string, score: number): Pro
     .eq('id', sessionId)
 
   if (error) {
-    console.error('Error completing quiz session:', error)
     throw error
   }
 }
@@ -96,7 +90,6 @@ export async function getQuizHistory(userId: string): Promise<QuizSession[]> {
     .order('completed_at', { ascending: false })
 
   if (error) {
-    console.error('Error fetching quiz history:', error)
     throw error
   }
 
@@ -120,7 +113,6 @@ export async function getQuizStats(userId: string): Promise<{
     .not('completed_at', 'is', null)
 
   if (sessionsError) {
-    console.error('Error fetching quiz sessions for stats:', sessionsError)
     throw sessionsError
   }
 
@@ -136,7 +128,6 @@ export async function getQuizStats(userId: string): Promise<{
       .in('session_id', sessionIds)
 
     if (answersError) {
-      console.error('Error fetching quiz answers for stats:', answersError)
       throw answersError
     }
 

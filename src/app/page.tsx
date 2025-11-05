@@ -88,7 +88,6 @@ export default function Home() {
             const words = await getNotebookWords(user.id);
             setSavedWords(words);
           } catch (error) {
-            console.error('Error loading saved words:', error);
           }
         }
       } else {
@@ -123,7 +122,6 @@ export default function Home() {
           }
         }
       } catch (error) {
-        console.error('Error getting signed URL:', error);
       }
     }
     
@@ -147,10 +145,8 @@ export default function Home() {
     }
     
     // BookSelector'ı yenile
-    console.log('🔄 refreshTrigger artırılıyor...');
     setBooksRefreshTrigger(prev => {
       const newValue = prev + 1;
-      console.log('🔄 refreshTrigger yeni değer:', newValue);
       return newValue;
     });
   };
@@ -178,7 +174,6 @@ export default function Home() {
             }
           }
         } catch (error) {
-          console.error('Error getting signed URL:', error);
         }
       } else if (book.pdf_url) {
         // Use existing pdf_url directly (might be expired but try anyway)
@@ -196,13 +191,6 @@ export default function Home() {
     
     // Set book and update viewMode based on final book's pdf_url
     if (finalBook) {
-      console.log('📖 Setting book:', { 
-        id: finalBook.id, 
-        title: finalBook.title, 
-        hasPdfUrl: !!finalBook.pdf_url,
-        pdf_url: finalBook.pdf_url,
-        viewMode: finalBook.pdf_url ? 'pdf' : 'text'
-      });
       setBook(finalBook);
       setReaderState(prev => ({
         ...prev,
@@ -297,7 +285,6 @@ export default function Home() {
   }, [book]);
 
   const handleError = useCallback((error: Error) => {
-    console.error('Reader error:', error);
     if (readerState.viewMode === 'pdf') {
       setReaderState(prev => ({
         ...prev,
@@ -404,7 +391,6 @@ export default function Home() {
                   pageNumber: sentenceData.pageNumber
                 });
               } catch (error) {
-                console.error('Translation error:', error);
                 bookSentencesWithTranslation.push({
                   sentence: sentenceData.sentence,
                   pageNumber: sentenceData.pageNumber
@@ -450,13 +436,11 @@ export default function Home() {
       
       if (existingWord) {
         // Kelime veritabanında var - tanımları ve AI cümlelerini oradan al
-        console.log('✅ Kelime veritabanında bulundu, mevcut veriler kullanılıyor:', word);
         translation = existingWord.translation;
         wordDefinitions = existingWord.allDefinitions || [];
         exampleSentences = existingWord.aiExampleSentences || [];
       } else {
         // Kelime veritabanında yok - API'den çek
-        console.log('🔍 Kelime veritabanında bulunamadı, API\'den çekiliyor:', word);
         
         // Get translation
         const wordLower = word.toLowerCase();
@@ -469,7 +453,6 @@ export default function Home() {
             const result = await translateWithGoogle(word, 'tr', 'en');
             translation = result.translatedText;
           } catch (error) {
-            console.error('Translation error:', error);
             translation = `${word}: çeviri bulunamadı`;
           }
         }
@@ -482,7 +465,6 @@ export default function Home() {
             translation: wordDetails.translations[index]
           }));
         } catch (error) {
-          console.error('Word definitions error:', error);
           wordDefinitions = [];
         }
         
@@ -494,7 +476,6 @@ export default function Home() {
             const result = await generateExamples(word, 3);
             exampleSentences = result.examples;
           } catch (error) {
-            console.error('Example sentences error:', error);
             exampleSentences = [];
           }
         }
@@ -528,7 +509,6 @@ export default function Home() {
               pageNumber: sentenceData.pageNumber
             });
           } catch (error) {
-            console.error('Translation error:', error);
             bookSentencesWithTranslation.push({
               sentence: sentenceData.sentence,
               pageNumber: sentenceData.pageNumber
@@ -560,7 +540,6 @@ export default function Home() {
       const info = clientStorage.getCacheInfo();
       setCacheInfo(info);
     } catch (error) {
-      console.error('Search error:', error);
       alert('Arama sırasında bir hata oluştu.');
     } finally {
       setIsWordSearching(false);
@@ -603,7 +582,6 @@ export default function Home() {
     // Total pages'i kontrol et
     const calculatedTotalPages = Math.ceil(sentencesToUse.length / sentencesPerPage);
     if (newPage > calculatedTotalPages) {
-      console.warn(`Sayfa ${newPage} mevcut değil. Toplam sayfa: ${calculatedTotalPages}`);
       return;
     }
 
@@ -614,14 +592,7 @@ export default function Home() {
       
       // Eğer slice boşsa, hata logla
       if (currentPageSentences.length === 0) {
-        console.error('Sayfa için cümle bulunamadı:', {
-          newPage,
-          startIndex,
-          endIndex,
-          totalSentences: sentencesToUse.length,
-          sentencesPerPage,
-          calculatedTotalPages
-        });
+        // Empty slice, skip
       }
       
       const bookSentencesWithTranslation: { sentence: string; pageNumber: number }[] = [];
@@ -647,7 +618,6 @@ export default function Home() {
               pageNumber: sentenceData.pageNumber
             });
           } catch (error) {
-            console.error('Translation error:', error);
             bookSentencesWithTranslation.push({
               sentence: sentenceData.sentence,
               pageNumber: sentenceData.pageNumber
@@ -666,7 +636,6 @@ export default function Home() {
       setWordSearchResult(updatedResult);
       setSearchResult(updatedResult);
     } catch (error) {
-      console.error('Page change error:', error);
     }
   }, [book, wordSearchResult, allBookSentences, translationCache, sentencesPerPage]);
 
@@ -782,7 +751,7 @@ export default function Home() {
                       if (newWord) {
                         setSavedWords(prev => [...prev, newWord]);
                       } else if (user) {
-                        getNotebookWords(user.id).then(setSavedWords).catch(console.error);
+                        getNotebookWords(user.id).then(setSavedWords).catch(() => {});
                       }
                     }}
                   />
@@ -803,7 +772,7 @@ export default function Home() {
                 if (newWord) {
                   setSavedWords(prev => [...prev, newWord]);
                 } else if (user) {
-                  getNotebookWords(user.id).then(setSavedWords).catch(console.error);
+                  getNotebookWords(user.id).then(setSavedWords).catch(() => {});
                 }
               }}
             />

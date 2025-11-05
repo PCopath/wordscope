@@ -88,7 +88,6 @@ export default function PDFViewer({
       setError(null)
       onDocumentLoad(numPages)
     } catch (error) {
-      console.error('Document load success error:', error)
       setError('PDF yüklenirken bir hata oluştu')
       setIsLoading(false)
       onError(error as Error)
@@ -96,7 +95,6 @@ export default function PDFViewer({
   }, [onDocumentLoad, onError])
 
   const handleDocumentLoadError = useCallback((error: Error) => {
-    console.error('PDF yükleme hatası:', error)
     setError(error.message)
     setIsLoading(false)
     onError(error)
@@ -114,7 +112,6 @@ export default function PDFViewer({
         }, 100)
       }
     } catch (error) {
-      console.error('Page load success error:', error)
       // Hata olsa bile devam et
     }
   }, [searchTerm])

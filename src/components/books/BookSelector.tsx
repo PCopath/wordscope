@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookData } from '@/types';
 import { getBooksByUser } from '@/lib/supabase/books';
@@ -36,7 +36,6 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
             const parsedBooks = JSON.parse(cachedBooks);
             setBooks(parsedBooks);
           } catch (error) {
-            console.error('Error parsing cached books:', error);
           }
         }
       }
@@ -75,7 +74,6 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
         onBookSelect(formattedBooks[0]);
       }
     } catch (error) {
-      console.error('Error loading books:', error);
       setHasLoaded(true); // Mark as loaded even on error to prevent retry loops
     } finally {
       setIsLoading(false);
@@ -83,7 +81,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
   }, [user, selectedBook, onBookSelect, hasLoaded]);
 
   const refreshBooks = useCallback(async () => {
-    if (!user) return;
+    if (!user || isLoading) return; // Zaten yükleniyorsa tekrar çağırma
     
     setIsLoading(true);
     try {
@@ -111,11 +109,10 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
         onBookSelect(formattedBooks[0]);
       }
     } catch (error) {
-      console.error('❌ BookSelector: Error refreshing books:', error);
     } finally {
       setIsLoading(false);
     }
-  }, [user, selectedBook, onBookSelect]); // hasLoaded dependency'den çıkarıldı çünkü loadBooks içinde kontrol ediliyor
+  }, [user, selectedBook, onBookSelect, isLoading]); // isLoading dependency eklendi - gereksiz çağrıları önlemek için
 
   useEffect(() => {
     if (user && !hasLoaded) {
@@ -124,8 +121,11 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
   }, [user, hasLoaded, loadBooks]); // Sadece user değiştiğinde yükle
 
   // refreshTrigger değiştiğinde kitapları yeniden yükle
+  // Sadece refreshTrigger gerçekten değiştiğinde tetikle (0'dan büyük ve önceki değerden farklı)
+  const prevRefreshTriggerRef = useRef<number>(0);
   useEffect(() => {
-    if (user && refreshTrigger && refreshTrigger > 0) {
+    if (user && refreshTrigger && refreshTrigger > 0 && refreshTrigger !== prevRefreshTriggerRef.current) {
+      prevRefreshTriggerRef.current = refreshTrigger;
       refreshBooks();
     }
   }, [refreshTrigger, user, refreshBooks]);

@@ -37,7 +37,6 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
             : words;
           setSavedWords(filteredWords);
         } catch (error) {
-          console.error('Error loading words from Supabase:', error);
           // Fallback to localStorage
           const words = bookTitle 
             ? clientStorage.getBookWords(bookTitle)
@@ -208,7 +207,6 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
             : words;
           setSavedWords(filteredWords);
         } catch (error) {
-          console.error('Error loading words from Supabase:', error);
           // Fallback to localStorage
           const words = bookTitle 
             ? clientStorage.getBookWords(bookTitle)

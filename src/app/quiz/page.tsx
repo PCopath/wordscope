@@ -30,25 +30,19 @@ export default function QuizPage() {
   useEffect(() => {
     if (isClient) {
       const loadWords = async () => {
-        console.log('🔍 Quiz: Loading words...', { user: !!user, userId: user?.id });
         
         if (user) {
           try {
             const words = await getNotebookWords(user.id);
-            console.log('🔍 Quiz: Loaded words from Supabase:', words.length, words);
             setSavedWords(words);
           } catch (error) {
-            console.error('❌ Quiz: Error loading words from Supabase:', error);
             // Fallback to localStorage if Supabase fails
-            console.log('🔍 Quiz: Falling back to localStorage...');
             const words = clientStorage.getNotebookWords();
-            console.log('🔍 Quiz: Loaded words from localStorage (fallback):', words.length, words);
             setSavedWords(words);
           }
         } else {
           // For non-authenticated users, use localStorage
           const words = clientStorage.getNotebookWords();
-          console.log('🔍 Quiz: Loaded words from localStorage:', words.length, words);
           setSavedWords(words);
         }
       };
@@ -58,12 +52,9 @@ export default function QuizPage() {
   }, [isClient, user]);
 
   const handleStartQuiz = async (settings: QuizSettings) => {
-    console.log('🔍 QuizPage: handleStartQuiz called with:', { settings, savedWordsCount: savedWords.length });
     
     try {
-      console.log('🔍 QuizPage: Generating quiz questions...');
       const questions = generateQuiz(savedWords, settings);
-      console.log('✅ QuizPage: Quiz questions generated:', questions.length, questions);
       
       const session: QuizSession = {
         questions,
@@ -74,12 +65,10 @@ export default function QuizPage() {
         startedAt: new Date().toISOString()
       };
       
-      console.log('🔍 QuizPage: Quiz session created:', session);
       
       // Create quiz session in Supabase if user is authenticated
       if (user) {
         try {
-          console.log('🔍 QuizPage: Creating Supabase session...');
           
           // Add timeout to prevent hanging
           const supabasePromise = createQuizSession(user.id, settings);
@@ -89,21 +78,15 @@ export default function QuizPage() {
           
           const supabaseSession = await Promise.race([supabasePromise, timeoutPromise]) as { id: string };
           setCurrentSessionId(supabaseSession.id);
-          console.log('✅ QuizPage: Supabase session created:', supabaseSession.id);
         } catch (error) {
-          console.error('❌ QuizPage: Error creating quiz session:', error);
-          console.log('🔍 QuizPage: Continuing with local session only');
           // Continue with local session if Supabase fails
         }
       }
       
-      console.log('🔍 QuizPage: Setting quiz state...');
       setQuizSettings(settings);
       setQuizSession(session);
       setCurrentState('question');
-      console.log('✅ QuizPage: Quiz state updated, transitioning to question state');
     } catch (error) {
-      console.error('❌ QuizPage: Quiz oluşturma hatası:', error);
       alert('Quiz oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
     }
   };
@@ -129,7 +112,6 @@ export default function QuizPage() {
         
         await Promise.race([savePromise, timeoutPromise]);
       } catch (error) {
-        console.error('Error saving quiz answer:', error);
         // Continue with local session if Supabase fails
       }
     }
@@ -163,7 +145,6 @@ export default function QuizPage() {
           
           await Promise.race([completePromise, timeoutPromise]);
         } catch (error) {
-          console.error('Error completing quiz session:', error);
         }
       }
       
@@ -240,7 +221,7 @@ export default function QuizPage() {
               {savedWords.length === 0 && (
                 <motion.button
                   onClick={() => {
-                    // Add some test words for demo purposes (using deprecated wordString for backward compatibility)
+                    // Add some test words for demo purposes
                     const testWords: SavedWord[] = [
                       { wordString: 'beautiful', translation: 'güzel', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
                       { wordString: 'amazing', translation: 'şaşırtıcı', bookTitle: 'Test Book', savedAt: new Date().toISOString(), occurrenceCount: 1 },
@@ -250,7 +231,6 @@ export default function QuizPage() {
                     ];
                     // Test words for development - no need to save to storage
                     setSavedWords(testWords);
-                    console.log('✅ Test words added:', testWords);
                   }}
                   className="flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/90 transition-colors"
                   whileHover={{ scale: 1.05 }}
