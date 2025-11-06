@@ -62,10 +62,10 @@ export default function TextViewer({
 
   if (pages.length === 0) {
     return (
-      <div className="flex items-center justify-center h-96 bg-gray-100 dark:bg-gray-800 rounded-lg">
+      <div className="flex items-center justify-center h-96 bg-muted dark:bg-card rounded-lg border border-border">
         <div className="text-center">
           <div className="text-4xl mb-4">📄</div>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-muted-foreground">
             Kitap içeriği bulunamadı
           </p>
         </div>
@@ -77,17 +77,17 @@ export default function TextViewer({
 
   return (
     <div className="w-full max-w-4xl mx-auto">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
+      <div className="bg-card rounded-lg shadow-lg border border-border p-8">
         {/* Sayfa başlığı */}
-        <div className="mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
+        <div className="mb-6 pb-4 border-b border-border">
+          <h2 className="text-lg font-semibold text-foreground">
             {formatPageNumber(currentPage, numPages)}
           </h2>
         </div>
 
         {/* Sayfa içeriği */}
         <div className="prose prose-lg max-w-none dark:prose-invert">
-          <div className="leading-relaxed text-gray-800 dark:text-gray-200">
+          <div className="leading-relaxed text-foreground">
             {highlightedSegments.map((segment, index) => (
               <span
                 key={index}
@@ -109,7 +109,7 @@ export default function TextViewer({
         {!currentPageText.trim() && (
           <div className="text-center py-12">
             <div className="text-4xl mb-4">📄</div>
-            <p className="text-gray-500 dark:text-gray-400">
+            <p className="text-muted-foreground">
               Bu sayfa boş
             </p>
           </div>
@@ -117,7 +117,7 @@ export default function TextViewer({
       </div>
 
       {/* Sayfa bilgisi */}
-      <div className="mt-4 text-center text-sm text-gray-600 dark:text-gray-400">
+      <div className="mt-4 text-center text-sm text-muted-foreground">
         {formatPageNumber(currentPage, numPages)}
       </div>
     </div>

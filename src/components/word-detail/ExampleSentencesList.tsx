@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Lightbulb, Volume2 } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
 
 interface ExampleSentencesListProps {
@@ -10,6 +11,8 @@ interface ExampleSentencesListProps {
 }
 
 export default function ExampleSentencesList({ exampleSentences, word }: ExampleSentencesListProps) {
+  const { theme } = useTheme();
+  
   if (!exampleSentences || exampleSentences.length === 0) {
     return (
       <motion.div
@@ -17,7 +20,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
         animate="visible"
         variants={fadeInUp}
         transition={smoothTransition}
-        className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
+        className="bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
       >
         <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
           <Lightbulb className="w-5 h-5 text-primary" />
@@ -61,7 +64,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
       animate="visible"
       variants={fadeInUp}
       transition={smoothTransition}
-      className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
+      className="bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
     >
       <h3 className="text-lg font-semibold text-foreground mb-6 flex items-center gap-2">
         <Lightbulb className="w-5 h-5 text-primary" />
@@ -84,12 +87,16 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
             <motion.div
               key={index}
               variants={staggerItem}
-              className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800/30"
+              className={`rounded-xl p-4 border border-amber-200 dark:border-border ${
+                theme === 'dark' 
+                  ? 'bg-card' 
+                  : 'bg-gradient-to-r from-amber-50 to-orange-50'
+              }`}
             >
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-1">
-                  <div className="w-6 h-6 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center">
-                    <span className="text-amber-600 dark:text-amber-400 text-xs font-bold">
+                  <div className="w-6 h-6 bg-amber-100 dark:bg-primary/20 rounded-full flex items-center justify-center">
+                    <span className="text-amber-600 dark:text-primary text-xs font-bold">
                       {index + 1}
                     </span>
                   </div>
@@ -108,7 +115,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
                   
                   <motion.button
                     onClick={() => speakSentence(englishSentence)}
-                    className="flex items-center gap-2 px-3 py-1.5 bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 dark:hover:bg-amber-900/70 text-amber-700 dark:text-amber-300 text-sm rounded-lg transition-colors"
+                    className="flex items-center gap-2 px-3 py-1.5 bg-amber-100 dark:bg-primary/20 hover:bg-amber-200 dark:hover:bg-primary/30 text-amber-700 dark:text-primary text-sm rounded-lg transition-colors"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     title="Cümleyi telaffuz et"
@@ -127,9 +134,9 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
-        className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800/30"
+        className="mt-6 p-4 bg-primary/10 dark:bg-primary/20 rounded-xl border border-primary/20 dark:border-primary/30"
       >
-        <p className="text-sm text-blue-700 dark:text-blue-300 text-center">
+        <p className="text-sm text-muted-foreground text-center">
           💡 Bu örnek cümleler AI tarafından oluşturulmuştur ve kelimenin farklı kullanım şekillerini göstermektedir.
         </p>
       </motion.div>

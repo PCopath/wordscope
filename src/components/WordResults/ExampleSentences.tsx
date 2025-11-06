@@ -18,12 +18,12 @@ export default function ExampleSentences({ exampleSentences, word }: ExampleSent
 
   const highlightWord = (text: string, word: string) => {
     const regex = new RegExp(`\\b(${word})\\b`, 'gi');
-    return text.replace(regex, '<strong class="text-lg font-bold text-green-600">$1</strong>');
+    return text.replace(regex, '<strong class="text-lg font-bold text-success">$1</strong>');
   };
 
   return (
     <div>
-      <h3 className="text-lg font-semibold text-gray-700 mb-3 flex items-center">
+      <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center">
         💡 Örnek Cümleler
       </h3>
       <div className="space-y-3">
@@ -36,28 +36,28 @@ export default function ExampleSentences({ exampleSentences, word }: ExampleSent
           return (
             <div
               key={index}
-              className="bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg"
+              className="bg-success/10 dark:bg-success/20 border-l-4 border-success p-4 rounded-r-lg"
             >
               {isClient ? (
                 <>
                   <p 
-                    className="text-gray-700 leading-relaxed mb-2"
+                    className="text-foreground leading-relaxed mb-2"
                     dangerouslySetInnerHTML={{ __html: highlightWord(englishSentence, word) }}
                   />
                   {turkishTranslation && (
                     <p 
-                      className="text-gray-600 text-sm italic leading-relaxed"
+                      className="text-muted-foreground text-sm italic leading-relaxed"
                       dangerouslySetInnerHTML={{ __html: highlightWord(turkishTranslation, word) }}
                     />
                   )}
                 </>
               ) : (
                 <>
-                  <p className="text-gray-700 leading-relaxed mb-2">
+                  <p className="text-foreground leading-relaxed mb-2">
                     {englishSentence}
                   </p>
                   {turkishTranslation && (
-                    <p className="text-gray-600 text-sm italic leading-relaxed">
+                    <p className="text-muted-foreground text-sm italic leading-relaxed">
                       {turkishTranslation}
                     </p>
                   )}

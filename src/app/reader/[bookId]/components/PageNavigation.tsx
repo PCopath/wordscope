@@ -37,17 +37,17 @@ export default function PageNavigation({
   const progressPercentage = totalPages > 0 ? (currentPage / totalPages) * 100 : 0
 
   return (
-    <div className="sticky bottom-0 z-40 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 shadow-lg">
+    <div className="sticky bottom-0 z-40 bg-card border-t border-border shadow-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Sol taraf - Önceki sayfa */}
           <button
             onClick={onPreviousPage}
             disabled={currentPage <= 1}
-            className="flex items-center space-x-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center space-x-2 px-4 py-2 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            <ChevronLeft className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <ChevronLeft className="w-4 h-4 text-foreground" />
+            <span className="text-sm font-medium text-foreground">
               Önceki
             </span>
           </button>
@@ -56,9 +56,9 @@ export default function PageNavigation({
           <div className="flex-1 max-w-md mx-4">
             {/* Progress bar */}
             <div className="mb-2">
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1">
+              <div className="w-full bg-muted rounded-full h-1">
                 <div
-                  className="bg-blue-600 h-1 rounded-full transition-all duration-300"
+                  className="bg-primary h-1 rounded-full transition-all duration-300"
                   style={{ width: `${progressPercentage}%` }}
                 />
               </div>
@@ -74,19 +74,19 @@ export default function PageNavigation({
                     max={totalPages}
                     value={pageInput}
                     onChange={handlePageInputChange}
-                    className="w-16 px-2 py-1 text-center text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                    className="w-16 px-2 py-1 text-center text-sm border border-border rounded bg-card text-foreground"
                     autoFocus
                   />
                   <button
                     type="submit"
-                    className="px-2 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                    className="px-2 py-1 text-xs bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors"
                   >
                     Git
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsPageInputVisible(false)}
-                    className="px-2 py-1 text-xs bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
+                    className="px-2 py-1 text-xs bg-muted text-foreground rounded hover:bg-muted/80 transition-colors"
                   >
                     İptal
                   </button>
@@ -94,10 +94,10 @@ export default function PageNavigation({
               ) : (
                 <button
                   onClick={() => setIsPageInputVisible(true)}
-                  className="flex items-center space-x-2 px-3 py-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  className="flex items-center space-x-2 px-3 py-1 rounded-lg hover:bg-muted transition-colors"
                 >
-                  <BookOpen className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <BookOpen className="w-4 h-4 text-foreground" />
+                  <span className="text-sm font-medium text-foreground">
                     Sayfa {currentPage} / {totalPages}
                   </span>
                 </button>
@@ -109,12 +109,12 @@ export default function PageNavigation({
           <button
             onClick={onNextPage}
             disabled={currentPage >= totalPages}
-            className="flex items-center space-x-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center space-x-2 px-4 py-2 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span className="text-sm font-medium text-foreground">
               Sonraki
             </span>
-            <ChevronRight className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+            <ChevronRight className="w-4 h-4 text-foreground" />
           </button>
         </div>
       </div>

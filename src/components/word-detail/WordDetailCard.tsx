@@ -26,7 +26,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
         animate="visible"
         variants={fadeInUp}
         transition={smoothTransition}
-        className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6"
+        className="bg-card rounded-2xl shadow-lg border border-border p-6"
       >
         <div className="animate-pulse space-y-6">
           {/* Header skeleton */}
@@ -59,7 +59,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
         animate="visible"
         variants={fadeInUp}
         transition={smoothTransition}
-        className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6"
+        className="bg-card rounded-2xl shadow-lg border border-border p-6"
       >
         <div className="text-center text-muted-foreground py-12">
           <div className="text-6xl mb-6">🔍</div>
@@ -126,7 +126,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2 }}
-              className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6"
+              className="bg-card rounded-2xl shadow-lg border border-border p-6"
             >
               <div className="text-center text-muted-foreground py-8">
                 <div className="text-4xl mb-4">😔</div>

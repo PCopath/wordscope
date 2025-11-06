@@ -17,7 +17,7 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
         animate="visible"
         variants={fadeInUp}
         transition={smoothTransition}
-        className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
+        className="bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
       >
         <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" />
@@ -36,7 +36,7 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
       animate="visible"
       variants={fadeInUp}
       transition={smoothTransition}
-      className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
+      className="bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
     >
       <h3 className="text-lg font-semibold text-foreground mb-6 flex items-center gap-2">
         <BookOpen className="w-5 h-5 text-primary" />
@@ -53,7 +53,7 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
           <motion.div
             key={index}
             variants={staggerItem}
-            className="bg-muted/30 dark:bg-muted/20 rounded-lg p-3 border border-border/50"
+            className="bg-card rounded-lg p-3 border border-border"
           >
             <div className="flex items-start gap-2">
               <div className="flex-shrink-0 mt-0.5">
@@ -83,7 +83,7 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
                 )}
                 
                 {definition.example && (
-                  <div className="mt-2 p-2 bg-accent/50 dark:bg-accent/20 rounded border-l-2 border-primary/30">
+                  <div className="mt-2 p-2 bg-muted/50 dark:bg-muted/30 rounded border-l-2 border-primary/30">
                     <p className="text-xs text-foreground">
                       <span className="font-medium">Örnek:</span> {definition.example}
                     </p>
@@ -102,7 +102,7 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
                       </span>
                     ))}
                     {definition.synonyms.length > 2 && (
-                      <span className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs rounded">
+                      <span className="px-1.5 py-0.5 bg-muted text-muted-foreground text-xs rounded">
                         +{definition.synonyms.length - 2}
                       </span>
                     )}
@@ -121,7 +121,7 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
                       </span>
                     ))}
                     {definition.antonyms.length > 1 && (
-                      <span className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs rounded">
+                      <span className="px-1.5 py-0.5 bg-muted text-muted-foreground text-xs rounded">
                         +{definition.antonyms.length - 1}
                       </span>
                     )}

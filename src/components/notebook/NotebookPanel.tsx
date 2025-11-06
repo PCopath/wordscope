@@ -92,7 +92,7 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
       className="hidden lg:block fixed left-4 top-1/2 transform -translate-y-1/2 w-80 max-h-[80vh] z-50"
     >
       <motion.div
-        className="bg-white dark:bg-card rounded-2xl shadow-xl border border-border overflow-hidden"
+        className="bg-card rounded-2xl shadow-xl border border-border overflow-hidden"
         whileHover={{ scale: 1.02 }}
         transition={smoothTransition}
       >
@@ -284,7 +284,7 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
               exit="hidden"
               variants={slideInUp}
               transition={smoothTransition}
-              className="fixed bottom-0 left-0 right-0 bg-white dark:bg-card rounded-t-2xl shadow-xl z-40 lg:hidden max-h-[70vh]"
+              className="fixed bottom-0 left-0 right-0 bg-card rounded-t-2xl shadow-xl z-40 lg:hidden max-h-[70vh]"
             >
               {/* Handle */}
               <div className="flex justify-center pt-3 pb-2">

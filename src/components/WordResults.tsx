@@ -11,7 +11,7 @@ interface WordResultsWithPaginationProps extends WordResultsProps {
 export default function WordResults({ result, isLoading = false, onPageChange, bookId }: WordResultsWithPaginationProps) {
   if (isLoading) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
+      <div className="bg-card rounded-lg shadow-md border border-border p-6">
         <div className="animate-pulse">
           <div className="h-6 bg-gray-200 rounded w-1/4 mb-4"></div>
           <div className="space-y-3">
@@ -26,8 +26,8 @@ export default function WordResults({ result, isLoading = false, onPageChange, b
 
   if (!result) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="text-center text-gray-500">
+      <div className="bg-card rounded-lg shadow-md border border-border p-6">
+          <div className="text-center text-muted-foreground">
           <div className="text-4xl mb-4">🔍</div>
           <p>Bir kelime arayarak sonuçları burada görebilirsiniz.</p>
         </div>
@@ -65,7 +65,7 @@ export default function WordResults({ result, isLoading = false, onPageChange, b
       />
 
       {result.bookSentences.length === 0 && result.exampleSentences.length === 0 && (
-        <div className="text-center text-gray-500 py-8">
+        <div className="text-center text-muted-foreground py-8">
           <div className="text-4xl mb-4">😔</div>
           <p>Bu kelime için cümle bulunamadı.</p>
         </div>
