@@ -149,10 +149,10 @@ export default function PDFViewer({
   // Client-side yüklenene kadar loading göster
   if (!isClient) {
     return (
-      <div className="flex items-center justify-center h-96 bg-gray-100 dark:bg-gray-800 rounded-lg">
+      <div className="flex items-center justify-center h-96 bg-muted rounded-lg">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">PDF yükleniyor...</p>
+          <p className="text-muted-foreground">PDF yükleniyor...</p>
         </div>
       </div>
     )
@@ -161,10 +161,10 @@ export default function PDFViewer({
   // PDF URL'i kontrol et
   if (!book.pdf_url) {
     return (
-      <div className="flex items-center justify-center h-96 bg-gray-100 dark:bg-gray-800 rounded-lg">
+      <div className="flex items-center justify-center h-96 bg-muted rounded-lg">
         <div className="text-center">
           <div className="text-4xl mb-4">📄</div>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-muted-foreground">
             PDF dosyası bulunamadı
           </p>
         </div>
@@ -190,12 +190,12 @@ export default function PDFViewer({
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 md:px-6">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+      <div className="bg-card rounded-lg shadow-lg border border-border overflow-hidden">
         {isLoading && (
           <div className="flex items-center justify-center h-96">
             <div className="text-center">
               <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className="text-muted-foreground">
                 PDF yükleniyor...
               </p>
             </div>
@@ -228,7 +228,7 @@ export default function PDFViewer({
       
       {/* Sayfa bilgisi */}
       {numPages > 0 && (
-        <div className="mt-4 text-center text-sm text-gray-600 dark:text-gray-400">
+        <div className="mt-4 text-center text-sm text-muted-foreground">
           Sayfa {currentPage} / {numPages}
         </div>
       )}

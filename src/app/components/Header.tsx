@@ -55,9 +55,7 @@ export default function Header() {
           <div className="flex-1">
             <motion.button
               onClick={() => window.location.href = '/'}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 transition-colors group"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              className="flex items-center gap-0 px-3 py-2 rounded-lg"
               title="Ana Sayfa"
             >
               <Image
@@ -65,10 +63,10 @@ export default function Header() {
                 alt="WordScopeAI"
                 width={80}
                 height={80}
-                className="w-20 h-20 md:w-24 md:h-24"
+                className="w-20 h-20 md:w-24 md:h-24 -mr-1"
               />
-              <div className="flex flex-col items-start">
-                <span className="text-xl md:text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
+              <div className="flex flex-col items-start -ml-3">
+                <span className="text-xl md:text-2xl font-bold text-foreground">
                   WordScopeAI
                 </span>
                 <p className="text-muted-foreground text-xs md:text-sm hidden md:block">

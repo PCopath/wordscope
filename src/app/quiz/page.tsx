@@ -195,7 +195,7 @@ export default function QuizPage() {
             animate="visible"
             variants={fadeInUp}
             transition={smoothTransition}
-            className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-8 text-center"
+            className="bg-card rounded-2xl shadow-lg border border-border p-8 text-center"
           >
             <div className="text-6xl mb-6">📚</div>
             <h2 className="text-2xl font-bold text-foreground mb-4">
@@ -255,7 +255,7 @@ export default function QuizPage() {
         animate="visible"
         variants={fadeInUp}
         transition={smoothTransition}
-        className="bg-white dark:bg-card border-b border-border sticky top-0 z-10"
+        className="bg-card border-b border-border sticky top-0 z-10"
       >
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">

@@ -110,7 +110,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
       transition={smoothTransition}
       className="max-w-2xl mx-auto p-6"
     >
-      <div className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-8">
+      <div className="bg-card rounded-2xl shadow-lg border border-border p-8">
         {/* Header */}
         <div className="text-center mb-8">
           <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">

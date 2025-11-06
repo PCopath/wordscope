@@ -273,8 +273,11 @@ export default function NotebookPage() {
         animate="visible"
         variants={fadeInDown}
         transition={{ duration: 0.3, ease: 'easeInOut' }}
-        className="bg-white/80 dark:bg-card/80 backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-20"
-        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+        className="backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-20"
+        style={{
+          background: 'var(--header-bg)',
+          paddingTop: 'env(safe-area-inset-top)',
+        }}
       >
         <div className="max-w-6xl mx-auto px-4 py-2 md:py-3">
           <div className="flex items-center justify-between">
@@ -325,7 +328,7 @@ export default function NotebookPage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.2 }}
-                      className="absolute right-0 mt-2 w-56 bg-white dark:bg-card rounded-lg shadow-xl border border-border z-50 py-1"
+                      className="absolute right-0 mt-2 w-56 bg-card rounded-lg shadow-xl border border-border z-50 py-1"
                     >
                     <button
                       onClick={() => {
@@ -399,7 +402,7 @@ export default function NotebookPage() {
           transition={{ delay: 0.1 }}
           className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8"
         >
-          <div className="bg-white dark:bg-card rounded-2xl p-6 border border-border">
+          <div className="bg-card rounded-2xl p-6 border border-border">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
                 <BookOpen className="w-6 h-6 text-primary" />
@@ -411,7 +414,7 @@ export default function NotebookPage() {
             </div>
           </div>
           
-          <div className="bg-white dark:bg-card rounded-2xl p-6 border border-border">
+          <div className="bg-card rounded-2xl p-6 border border-border">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center">
                 <Search className="w-6 h-6 text-green-600 dark:text-green-400" />
@@ -423,7 +426,7 @@ export default function NotebookPage() {
             </div>
           </div>
           
-          <div className="bg-white dark:bg-card rounded-2xl p-6 border border-border">
+          <div className="bg-card rounded-2xl p-6 border border-border">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center">
                 <BookMarked className="w-6 h-6 text-blue-600 dark:text-blue-400" />
@@ -442,7 +445,7 @@ export default function NotebookPage() {
           animate="visible"
           variants={fadeInUp}
           transition={{ delay: 0.2 }}
-          className="bg-white dark:bg-card rounded-2xl p-6 border border-border mb-8"
+          className="bg-card rounded-2xl p-6 border border-border mb-8"
         >
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1">
@@ -480,7 +483,7 @@ export default function NotebookPage() {
             animate="visible"
             variants={fadeInUp}
             transition={{ delay: 0.3 }}
-            className="bg-white dark:bg-card rounded-2xl p-12 border border-border text-center"
+            className="bg-card rounded-2xl p-12 border border-border text-center"
           >
             <div className="text-6xl mb-4">📚</div>
             <h3 className="text-xl font-semibold text-foreground mb-2">

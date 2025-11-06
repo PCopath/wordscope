@@ -96,7 +96,7 @@ export default function QuizQuestion({
       transition={smoothTransition}
       className="max-w-3xl mx-auto p-6"
     >
-      <div className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border overflow-hidden">
+      <div className="bg-card rounded-2xl shadow-lg border border-border overflow-hidden">
         {/* Header */}
         <div className="bg-gradient-to-r from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 p-6 border-b border-border">
           <div className="flex items-center justify-between mb-4">
