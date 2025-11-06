@@ -30,7 +30,7 @@ export default function AuthCodeErrorPage() {
         animate="visible"
         variants={fadeInUp}
         transition={smoothTransition}
-        className="max-w-md w-full bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-8 text-center"
+        className="max-w-md w-full bg-card rounded-2xl shadow-lg border border-border p-8 text-center"
       >
         <motion.div
           initial={{ scale: 0 }}

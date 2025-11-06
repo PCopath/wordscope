@@ -63,7 +63,7 @@ export default function ModelSelector({ onModelChange }: ModelSelectorProps) {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="absolute right-0 mt-2 w-64 bg-white dark:bg-card rounded-lg shadow-lg border border-border z-50 overflow-hidden"
+              className="absolute right-0 mt-2 w-64 bg-card rounded-lg shadow-lg border border-border z-50 overflow-hidden"
             >
               <div className="p-2">
                 <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">

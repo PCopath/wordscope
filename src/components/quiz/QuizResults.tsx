@@ -71,7 +71,7 @@ export default function QuizResults({
         {/* Main Results Card */}
         <motion.div
           variants={staggerItem}
-          className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border overflow-hidden"
+          className="bg-card rounded-2xl shadow-lg border border-border overflow-hidden"
         >
           {/* Header */}
           <div className="bg-gradient-to-r from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 p-8 text-center">
@@ -219,7 +219,7 @@ export default function QuizResults({
           animate="visible"
           variants={fadeInUp}
           transition={{ delay: 0.7 }}
-          className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border"
+          className="bg-card rounded-2xl shadow-lg border border-border"
         >
           <div className="p-6 border-b border-border">
             <button

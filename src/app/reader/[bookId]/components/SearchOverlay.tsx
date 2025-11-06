@@ -32,27 +32,27 @@ export default function SearchOverlay({
 
   return (
     <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 min-w-[300px]">
+      <div className="bg-card rounded-lg shadow-lg border border-border p-4 min-w-[300px]">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center space-x-2">
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span className="text-sm font-medium text-foreground">
               Arama Sonuçları
             </span>
-            <span className="text-xs text-gray-500 dark:text-gray-400">
+            <span className="text-xs text-muted-foreground">
               &ldquo;{searchTerm}&rdquo;
             </span>
           </div>
           <button
             onClick={onClose}
-            className="flex items-center justify-center w-6 h-6 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="flex items-center justify-center w-6 h-6 rounded hover:bg-muted transition-colors"
             aria-label="Aramayı kapat"
           >
-            <X className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+            <X className="w-4 h-4 text-muted-foreground" />
           </button>
         </div>
 
         <div className="flex items-center justify-between">
-          <div className="text-sm text-gray-600 dark:text-gray-400">
+          <div className="text-sm text-muted-foreground">
             {totalMatches > 0 ? (
               <>
                 {currentMatchIndex + 1} / {totalMatches} sonuç
@@ -67,19 +67,19 @@ export default function SearchOverlay({
               <button
                 onClick={onPreviousMatch}
                 disabled={currentMatchIndex <= 0}
-                className="flex items-center justify-center w-8 h-8 rounded bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center justify-center w-8 h-8 rounded bg-muted hover:bg-muted/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 aria-label="Önceki sonuç"
               >
-                <ChevronUp className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                <ChevronUp className="w-4 h-4 text-muted-foreground" />
               </button>
               
               <button
                 onClick={onNextMatch}
                 disabled={currentMatchIndex >= totalMatches - 1}
-                className="flex items-center justify-center w-8 h-8 rounded bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center justify-center w-8 h-8 rounded bg-muted hover:bg-muted/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 aria-label="Sonraki sonuç"
               >
-                <ChevronDown className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                <ChevronDown className="w-4 h-4 text-muted-foreground" />
               </button>
             </div>
           )}
@@ -88,7 +88,7 @@ export default function SearchOverlay({
         {/* Progress bar */}
         {totalMatches > 0 && (
           <div className="mt-3">
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1">
+            <div className="w-full bg-muted rounded-full h-1">
               <div
                 className="bg-blue-600 h-1 rounded-full transition-all duration-300"
                 style={{

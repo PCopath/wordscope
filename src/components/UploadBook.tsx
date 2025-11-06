@@ -57,16 +57,16 @@ export default function UploadBook({ onBookUploaded }: UploadBookProps) {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-4 md:p-6 mb-4 md:mb-6">
-      <h2 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">📚 Kitap Yükle</h2>
+    <div className="bg-card rounded-lg shadow-md border border-border p-4 md:p-6 mb-4 md:mb-6">
+      <h2 className="text-lg md:text-xl font-semibold text-foreground mb-4">📚 Kitap Yükle</h2>
       
       {uploadedBook ? (
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+        <div className="bg-success/10 dark:bg-success/20 border border-success/20 dark:border-success/30 rounded-lg p-4">
           <div className="flex items-center">
-            <div className="text-green-600 mr-3">✅</div>
+            <div className="text-success mr-3">✅</div>
             <div>
-              <p className="text-green-800 font-medium text-sm md:text-base">{uploadedBook.title}</p>
-              <p className="text-green-600 text-xs md:text-sm">
+              <p className="text-success dark:text-success-foreground font-medium text-sm md:text-base">{uploadedBook.title}</p>
+              <p className="text-success dark:text-success-foreground text-xs md:text-sm">
                 Yüklendi: {isClient ? formattedDate : 'Yükleniyor...'}
               </p>
             </div>
@@ -87,10 +87,10 @@ export default function UploadBook({ onBookUploaded }: UploadBookProps) {
             className="cursor-pointer flex flex-col items-center min-h-[44px]"
           >
             <div className="text-3xl md:text-4xl mb-4">📄</div>
-            <p className="text-base md:text-lg font-medium text-gray-700 mb-2">
+            <p className="text-base md:text-lg font-medium text-foreground mb-2">
               {isUploading ? 'PDF işleniyor...' : 'PDF dosyası seçin'}
             </p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               İngilizce kitabınızı yükleyin ve kelime aramaya başlayın
             </p>
           </label>

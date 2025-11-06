@@ -53,10 +53,10 @@ export default function ReaderPageClient({ bookId, initialPage, initialHighlight
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">Kitap yükleniyor...</p>
+          <p className="text-muted-foreground">Kitap yükleniyor...</p>
         </div>
       </div>
     )
@@ -64,12 +64,12 @@ export default function ReaderPageClient({ bookId, initialPage, initialHighlight
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
           <button 
             onClick={() => router.push('/')}
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            className="bg-primary text-primary-foreground px-4 py-2 rounded hover:bg-primary/90"
           >
             Ana Sayfaya Dön
           </button>
@@ -80,12 +80,12 @@ export default function ReaderPageClient({ bookId, initialPage, initialHighlight
 
   if (!book) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <p className="text-gray-600 dark:text-gray-400 mb-4">Kitap bulunamadı</p>
+          <p className="text-muted-foreground mb-4">Kitap bulunamadı</p>
           <button 
             onClick={() => router.push('/')}
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            className="bg-primary text-primary-foreground px-4 py-2 rounded hover:bg-primary/90"
           >
             Ana Sayfaya Dön
           </button>

@@ -1,9 +1,10 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { BookOpen, BookMarked, HelpCircle, FileText, Github, Mail } from 'lucide-react';
+import { BookMarked, HelpCircle, FileText, Github, Mail } from 'lucide-react';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -44,9 +45,15 @@ export default function Footer() {
             variants={fadeInUp}
             className="space-y-4"
           >
-            <div className="flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-primary" />
-              <h3 className="text-lg font-semibold text-foreground">WordScope</h3>
+            <div className="flex items-center gap-0">
+              <Image
+                src="/Cat_logo.png"
+                alt="WordScopeAI"
+                width={64}
+                height={64}
+                className="w-16 h-16 -mr-1"
+              />
+              <h3 className="text-xl font-semibold text-foreground -ml-1">WordScopeAI</h3>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               İngilizce öğrenme yolculuğunuzda yanınızda. Akıllı okuma yardımcısı ile kelimelerinizi keşfedin ve öğrenin.
@@ -141,7 +148,7 @@ export default function Footer() {
         >
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground/70 text-center md:text-left">
-              © {currentYear} WordScope. Tüm hakları saklıdır.
+              © {currentYear} WordScopeAI. Tüm hakları saklıdır.
             </p>
             <div className="flex items-center gap-4">
               <a

@@ -34,7 +34,7 @@ export default function SearchBar({ onSearch, isLoading = false, disabled = fals
       animate="visible"
       variants={fadeInUp}
       transition={smoothTransition}
-      className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6 md:p-8 mb-6"
+      className="bg-card rounded-2xl shadow-lg border border-border p-6 md:p-8 mb-6"
     >
       <motion.h2 
         className="text-xl md:text-2xl font-semibold text-foreground mb-6 flex items-center gap-3"
