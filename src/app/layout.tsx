@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     description: "İngilizce kitaplarınız için akıllı okuma yardımcısı. Kelime arayın, çevirileri görün ve örnek cümleler bulun.",
     images: [
       {
-        url: "/android-chrome-512x512.png",
+        url: "/Cat_logo.png",
         width: 512,
         height: 512,
         alt: "WordScopeAI Logo",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "WordScopeAI - İngilizce Okuma Yardımcısı",
     description: "İngilizce kitaplarınız için akıllı okuma yardımcısı. Kelime arayın, çevirileri görün ve örnek cümleler bulun.",
-    images: ["/android-chrome-512x512.png"],
+    images: ["/Cat_logo.png"],
   },
   robots: {
     index: true,
