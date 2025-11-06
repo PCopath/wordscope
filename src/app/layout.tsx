@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins, Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 
 const poppins = Poppins({
   variable: "--font-heading",
@@ -76,7 +77,7 @@ export const metadata: Metadata = {
         rel: 'icon',
         type: 'image/png',
         sizes: '512x512',
-        url: '/android-chrome-512x512.png',
+        url: '/Cat_logo.png',
       },
     ],
   },
@@ -100,9 +101,11 @@ export default function RootLayout({
           paddingRight: 'env(safe-area-inset-right)',
         }}
       >
-        <AuthProvider>
-          {children}
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            {children}
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

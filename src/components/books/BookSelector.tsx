@@ -148,18 +148,18 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-4 mb-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">📚 Kitaplarım</h3>
+    <div className="bg-card rounded-lg shadow-md border border-border p-4 mb-6">
+      <h3 className="text-lg font-semibold text-foreground mb-4">📚 Kitaplarım</h3>
       
       {isLoading ? (
         <div className="text-center py-4">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="text-gray-600 mt-2">Kitaplar yükleniyor...</p>
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto"></div>
+          <p className="text-muted-foreground mt-2">Kitaplar yükleniyor...</p>
         </div>
       ) : books.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-gray-600 mb-4">Henüz kitap yüklenmemiş</p>
-          <p className="text-sm text-gray-500">Yukarıdaki &quot;Kitap Yükle&quot; bölümünden kitap yükleyebilirsiniz</p>
+          <p className="text-muted-foreground mb-4">Henüz kitap yüklenmemiş</p>
+          <p className="text-sm text-muted-foreground/70">Yukarıdaki &quot;Kitap Yükle&quot; bölümünden kitap yükleyebilirsiniz</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -168,8 +168,8 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
               key={book.id}
               className={`p-3 rounded-lg border-2 transition-all ${
                 selectedBook?.id === book.id
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-primary bg-primary/10 dark:bg-primary/20'
+                  : 'border-border hover:border-primary/50 bg-card dark:bg-muted/30'
               }`}
             >
               <div className="flex items-center justify-between">
@@ -177,16 +177,16 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
                   className="flex-1 cursor-pointer"
                   onClick={() => onBookSelect(book)}
                 >
-                  <h4 className="font-medium text-gray-800 truncate">
+                  <h4 className="font-medium text-foreground truncate">
                     {book.title.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                   </h4>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-muted-foreground">
                     Yüklenme: {new Date(book.uploadedAt).toLocaleDateString('tr-TR')}
                   </p>
                 </div>
                 <div className="ml-3 flex items-center space-x-2">
                   {selectedBook?.id === book.id && (
-                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/20 dark:bg-primary/30 text-primary dark:text-primary-foreground">
                       Seçili
                     </span>
                   )}
@@ -196,7 +196,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
                         e.stopPropagation();
                         handleReadBook(book);
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-green-100 text-green-800 hover:bg-green-200 active:bg-green-300 transition-all min-h-[44px] shadow-sm hover:shadow-md"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-success/20 dark:bg-success/30 text-success dark:text-success-foreground hover:bg-success/30 dark:hover:bg-success/40 active:bg-success/40 dark:active:bg-success/50 transition-all min-h-[44px] shadow-sm hover:shadow-md"
                       title="Kitabı tam ekran oku"
                     >
                       📖 Tam Ekran Oku

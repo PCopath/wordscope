@@ -37,16 +37,16 @@ export default function BookSentences({
 
   const highlightWord = (text: string, word: string) => {
     const regex = new RegExp(`\\b(${word})\\b`, 'gi');
-    return text.replace(regex, '<strong class="text-lg font-bold text-blue-600">$1</strong>');
+    return text.replace(regex, '<strong class="text-lg font-bold text-primary">$1</strong>');
   };
 
   return (
     <div className="mb-6">
-      <h3 className="text-lg font-semibold text-gray-700 mb-3 flex items-center justify-between">
+      <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center justify-between">
         <span className="flex items-center">
           📖 Kitapta Bulunan Cümleler
         </span>
-        <span className="text-sm text-gray-500 font-normal">
+        <span className="text-sm text-muted-foreground font-normal">
           (Sayfa {currentPage} / {totalPages})
         </span>
       </h3>
@@ -60,17 +60,17 @@ export default function BookSentences({
           return (
             <div
               key={index}
-              className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg relative"
+              className="bg-primary/10 dark:bg-primary/20 border-l-4 border-primary p-4 rounded-r-lg relative"
             >
               {/* Sayfa numarası badge'i */}
               <div className="absolute top-2 right-2 flex flex-col gap-2">
-                <span className="bg-blue-600 text-white text-xs font-medium px-2 py-1 rounded-full">
+                <span className="bg-primary text-primary-foreground text-xs font-medium px-2 py-1 rounded-full">
                   📄 Sayfa {sentenceData.pageNumber}
                 </span>
                 {bookId && (
                   <button
                     onClick={() => handleShowInBook(sentenceData.pageNumber)}
-                    className="bg-green-600 hover:bg-green-700 text-white text-xs font-medium px-2 py-1 rounded-full transition-colors min-h-[32px] flex items-center justify-center"
+                    className="bg-success hover:bg-success/90 text-success-foreground text-xs font-medium px-2 py-1 rounded-full transition-colors min-h-[32px] flex items-center justify-center"
                     title="Kitapta göster"
                   >
                     📖 Kitapta Göster
@@ -81,23 +81,23 @@ export default function BookSentences({
               {isClient ? (
                 <>
                   <p 
-                    className="text-gray-700 leading-relaxed mb-2 pr-20"
+                    className="text-foreground leading-relaxed mb-2 pr-20"
                     dangerouslySetInnerHTML={{ __html: highlightWord(englishSentence, word) }}
                   />
                   {turkishTranslation && (
                     <p 
-                      className="text-gray-600 text-sm italic leading-relaxed pr-20"
+                      className="text-muted-foreground text-sm italic leading-relaxed pr-20"
                       dangerouslySetInnerHTML={{ __html: highlightWord(turkishTranslation, word) }}
                     />
                   )}
                 </>
               ) : (
                 <>
-                  <p className="text-gray-700 leading-relaxed mb-2 pr-20">
+                  <p className="text-foreground leading-relaxed mb-2 pr-20">
                     {englishSentence}
                   </p>
                   {turkishTranslation && (
-                    <p className="text-gray-600 text-sm italic leading-relaxed pr-20">
+                    <p className="text-muted-foreground text-sm italic leading-relaxed pr-20">
                       {turkishTranslation}
                     </p>
                   )}
@@ -114,7 +114,7 @@ export default function BookSentences({
           <button
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-3 py-2 text-sm font-medium text-muted-foreground bg-card border border-border rounded-md hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             ← Önceki
           </button>
@@ -138,8 +138,8 @@ export default function BookSentences({
                   onClick={() => onPageChange(pageNum)}
                   className={`px-3 py-2 text-sm font-medium rounded-md ${
                     currentPage === pageNum
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-foreground bg-card border border-border hover:bg-muted'
                   }`}
                 >
                   {pageNum}
@@ -151,7 +151,7 @@ export default function BookSentences({
           <button
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-3 py-2 text-sm font-medium text-muted-foreground bg-card border border-border rounded-md hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             Sonraki →
           </button>

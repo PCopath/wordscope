@@ -31,7 +31,10 @@ export default function Footer() {
       animate="visible"
       variants={fadeInUp}
       transition={smoothTransition}
-      className="bg-white dark:bg-card border-t border-border mt-12"
+      className="border-t border-primary/20 mt-12"
+      style={{
+        background: 'var(--footer-bg)',
+      }}
     >
       <div className="max-w-6xl mx-auto px-4 py-8 md:py-12">
         {/* Main Footer Content */}

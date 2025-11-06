@@ -31,7 +31,7 @@ export default function WordCard({ word, onRemove, onSearch }: WordCardProps) {
       animate="visible"
       variants={scaleIn}
       transition={{ duration: 0.3, ease: 'easeInOut' }}
-      className="bg-white dark:bg-card rounded-xl border border-border p-4 hover:shadow-md transition-shadow relative z-10"
+      className="bg-card rounded-xl border border-border p-4 hover:shadow-md transition-shadow relative z-10"
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
     >

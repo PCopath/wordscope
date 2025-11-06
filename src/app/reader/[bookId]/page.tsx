@@ -29,7 +29,7 @@ export default async function ReaderPage({ params, searchParams }: ReaderPagePro
   const initialHighlight = awaitedSearchParams.highlight || ''
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-background">
       <ReaderPageClient 
         bookId={bookId}
         initialPage={initialPage}

@@ -47,7 +47,7 @@ export default function BookSentencesList({
         animate="visible"
         variants={fadeInUp}
         transition={smoothTransition}
-        className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
+        className="bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
       >
         <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" />
@@ -88,7 +88,7 @@ export default function BookSentencesList({
       animate="visible"
       variants={fadeInUp}
       transition={smoothTransition}
-      className="bg-white dark:bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
+      className="bg-card rounded-2xl shadow-lg border border-border p-6 mb-6"
     >
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
@@ -122,7 +122,7 @@ export default function BookSentencesList({
               <motion.div
                 key={`${currentPage}-${index}`}
                 variants={staggerItem}
-                className="bg-muted/30 dark:bg-muted/20 rounded-xl p-4 border border-border/50"
+                className="bg-card rounded-xl p-4 border border-border"
               >
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 mt-1">
@@ -139,7 +139,7 @@ export default function BookSentencesList({
                       {bookId && (
                         <motion.button
                           onClick={() => handleShowInBook(sentenceData.pageNumber)}
-                          className="inline-flex items-center px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-md hover:bg-green-200 transition-colors min-h-[28px]"
+                          className="inline-flex items-center px-2 py-1 bg-success/20 dark:bg-success/30 text-success dark:text-success-foreground text-xs font-medium rounded-md hover:bg-success/30 dark:hover:bg-success/40 transition-colors min-h-[28px]"
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
                           title="Kitapta göster"

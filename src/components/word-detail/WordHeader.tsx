@@ -194,10 +194,10 @@ export default function WordHeader({
               flex items-center gap-2 px-4 py-3 rounded-xl font-medium
               transition-all duration-200 min-h-[44px]
               ${!user 
-                ? 'bg-blue-500 hover:bg-blue-600 text-white' 
+                ? 'bg-primary hover:bg-primary/90 text-primary-foreground' 
                 : isSaved 
                   ? 'bg-red-500 hover:bg-red-600 text-white' 
-                  : 'bg-white dark:bg-card border border-border hover:border-red-300 text-foreground hover:text-red-500'
+                  : 'bg-card border border-border hover:border-red-300 text-foreground hover:text-red-500'
               }
               disabled:opacity-50 disabled:cursor-not-allowed
             `}

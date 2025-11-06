@@ -28,23 +28,23 @@ export default function CacheManagement({
       animate="visible"
       variants={fadeInUp}
       transition={smoothTransition}
-      className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl shadow-lg overflow-hidden"
+      className="bg-primary/10 dark:bg-primary/20 border border-primary/20 dark:border-primary/30 rounded-2xl shadow-lg overflow-hidden"
     >
       <motion.div
         className="p-4 cursor-pointer"
         onClick={() => setIsExpanded(!isExpanded)}
-        whileHover={{ backgroundColor: 'rgba(59, 130, 246, 0.05)' }}
+        whileHover={{ scale: 1.01 }}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/50 rounded-xl flex items-center justify-center">
-              <Database className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <div className="w-10 h-10 bg-primary/20 dark:bg-primary/30 rounded-xl flex items-center justify-center">
+              <Database className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-200 flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
                 🗄️ Cache Yönetimi
               </h3>
-              <p className="text-blue-600 dark:text-blue-400 text-sm">
+              <p className="text-muted-foreground text-sm">
                 <strong>{totalCachedWords}</strong> kelime cache&apos;de saklanıyor
               </p>
             </div>
@@ -69,9 +69,9 @@ export default function CacheManagement({
               transition={smoothTransition}
             >
               {isExpanded ? (
-                <ChevronUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <ChevronUp className="w-5 h-5 text-foreground" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <ChevronDown className="w-5 h-5 text-foreground" />
               )}
             </motion.div>
           </div>
@@ -85,10 +85,10 @@ export default function CacheManagement({
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={smoothTransition}
-            className="border-t border-blue-200 dark:border-blue-800"
+            className="border-t border-border"
           >
-            <div className="p-4 bg-white dark:bg-card/50">
-              <p className="text-blue-700 dark:text-blue-300 text-sm mb-4">
+            <div className="p-4 bg-card/50 dark:bg-muted/30">
+              <p className="text-muted-foreground text-sm mb-4">
                 Bu kelimeler tekrar arandığında API&apos;ye istek atılmayacak ve daha hızlı sonuç alacaksınız.
               </p>
               
@@ -99,7 +99,7 @@ export default function CacheManagement({
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: index * 0.05 }}
-                    className="flex items-center bg-white dark:bg-card rounded-lg px-3 py-2 border border-border shadow-sm"
+                    className="flex items-center bg-card rounded-lg px-3 py-2 border border-border shadow-sm"
                   >
                     <span className="text-sm text-foreground mr-2 font-medium">{word}</span>
                     <motion.button

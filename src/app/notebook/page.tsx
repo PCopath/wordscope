@@ -287,11 +287,11 @@ export default function NotebookPage() {
                 title="Ana Sayfa"
               >
                 <Image
-                  src="/android-chrome-512x512.png"
+                  src="/Cat_logo.png"
                   alt="WordScopeAI"
-                  width={40}
-                  height={40}
-                  className="w-10 h-10 md:w-12 md:h-12"
+                  width={80}
+                  height={80}
+                  className="w-20 h-20 md:w-24 md:h-24"
                 />
                 <div className="flex flex-col items-start">
                   <span className="text-xl md:text-2xl font-bold text-foreground group-hover:text-primary transition-colors">

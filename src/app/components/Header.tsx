@@ -1,15 +1,17 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Menu, LogOut, User, X } from 'lucide-react';
+import { BookOpen, Menu, LogOut, User, X, Moon, Sun } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
 import { fadeInDown } from '@/lib/animations';
 import ModelSelector from '@/components/search/ModelSelector';
 
 export default function Header() {
   const { user, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
 
@@ -42,8 +44,11 @@ export default function Header() {
       animate="visible"
       variants={fadeInDown}
       transition={{ duration: 0.3, ease: 'easeInOut' }}
-      className="bg-white/80 dark:bg-card/80 backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-20"
-      style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      className="backdrop-blur-md shadow-md border-b border-primary/20 sticky top-0 z-20"
+      style={{
+        background: 'var(--header-bg)',
+        paddingTop: 'env(safe-area-inset-top)',
+      }}
     >
       <div className="max-w-6xl mx-auto px-4 py-2 md:py-3">
         <div className="flex items-center justify-between">
@@ -74,6 +79,22 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Dark Mode Toggle */}
+            <motion.button
+              onClick={toggleTheme}
+              className="p-2.5 rounded-lg bg-muted hover:bg-muted/80 text-foreground border border-border transition-all shadow-sm hover:shadow-md"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              title={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
+              aria-label={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-5 h-5" />
+              ) : (
+                <Moon className="w-5 h-5" />
+              )}
+            </motion.button>
+
             {/* Model Selector */}
             <ModelSelector />
             
@@ -156,9 +177,32 @@ export default function Header() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: 'easeInOut' }}
-            className="md:hidden bg-white/95 dark:bg-card/95 backdrop-blur-md border-b border-border"
+            className="md:hidden backdrop-blur-md border-b border-primary/20"
+            style={{
+              background: 'var(--header-bg)',
+            }}
           >
             <div className="px-4 py-4 space-y-3">
+              {/* Dark Mode Toggle - Mobile */}
+              <motion.button
+                onClick={toggleTheme}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-muted hover:bg-muted/80 text-foreground rounded-lg border border-border transition-all shadow-sm hover:shadow-md"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                {theme === 'dark' ? (
+                  <>
+                    <Sun className="w-4 h-4" />
+                    <span className="text-sm font-semibold">Açık Tema</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="w-4 h-4" />
+                    <span className="text-sm font-semibold">Koyu Tema</span>
+                  </>
+                )}
+              </motion.button>
+
               {/* Model Selector - Mobile */}
               <div className="md:hidden">
                 <ModelSelector />
