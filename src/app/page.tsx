@@ -725,9 +725,9 @@ export default function Home() {
                 onClose={() => handleSearchChange('')}
               />
 
-              {/* Page Navigation - Sticky Bottom */}
+              {/* Page Navigation */}
               {readerState.totalPages > 0 && (
-                <div className="sticky bottom-0 z-40 -mx-3 px-3 md:-mx-4 md:px-4" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+                <div className="z-40 -mx-3 px-3 md:-mx-4 md:px-4" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
                   <PageNavigation
                     currentPage={readerState.currentPage}
                     totalPages={readerState.totalPages}
