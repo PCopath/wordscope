@@ -196,12 +196,11 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
                         e.stopPropagation();
                         handleReadBook(book);
                       }}
-                      className="inline-flex items-center gap-1.5 md:gap-2 px-3 py-2 md:px-4 rounded-lg text-xs md:text-sm font-semibold bg-success/20 dark:bg-success/30 text-success dark:text-success-foreground hover:bg-success/30 dark:hover:bg-success/40 active:bg-success/40 dark:active:bg-success/50 transition-all min-h-[44px] min-w-[44px] shadow-sm hover:shadow-md whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 md:gap-2 px-2.5 md:px-4 py-2 rounded-lg text-xs md:text-sm font-semibold bg-success/20 dark:bg-success/30 text-success dark:text-success-foreground hover:bg-success/30 dark:hover:bg-success/40 active:bg-success/40 dark:active:bg-success/50 transition-all min-h-[44px] shadow-sm hover:shadow-md whitespace-nowrap"
                       title="Kitabı tam ekran oku"
                     >
-                      <span className="hidden sm:inline">📖 </span>
-                      <span className="hidden sm:inline">Tam Ekran Oku</span>
-                      <span className="sm:hidden">📖</span>
+                      <span>📖</span>
+                      <span>Tam Ekran Oku</span>
                     </button>
                   )}
                 </div>
