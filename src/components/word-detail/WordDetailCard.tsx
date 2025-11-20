@@ -26,9 +26,9 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
         animate="visible"
         variants={fadeInUp}
         transition={smoothTransition}
-        className="bg-card rounded-2xl shadow-lg border border-border p-6"
+        className="bg-card rounded-xl md:rounded-2xl shadow-lg border border-border p-4 md:p-6"
       >
-        <div className="animate-pulse space-y-6">
+        <div className="animate-pulse space-y-4 md:space-y-6">
           {/* Header skeleton */}
           <div className="space-y-4">
             <div className="h-8 bg-muted rounded w-1/3"></div>
@@ -59,12 +59,12 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
         animate="visible"
         variants={fadeInUp}
         transition={smoothTransition}
-        className="bg-card rounded-2xl shadow-lg border border-border p-6"
+        className="bg-card rounded-xl md:rounded-2xl shadow-lg border border-border p-4 md:p-6"
       >
-        <div className="text-center text-muted-foreground py-12">
-          <div className="text-6xl mb-6">🔍</div>
-          <h3 className="text-xl font-semibold mb-2">Kelime Arayın</h3>
-          <p className="text-sm">
+        <div className="text-center text-muted-foreground py-8 md:py-12">
+          <div className="text-4xl md:text-6xl mb-4 md:mb-6">🔍</div>
+          <h3 className="text-lg md:text-xl font-semibold mb-2">Kelime Arayın</h3>
+          <p className="text-xs md:text-sm">
             Bir kelime arayarak detaylı sonuçları burada görebilirsiniz.
           </p>
         </div>
@@ -78,7 +78,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
       animate="visible"
       variants={fadeInUp}
       transition={smoothTransition}
-      className="space-y-6"
+      className="space-y-4 md:space-y-6"
     >
       <AnimatePresence mode="wait">
         <motion.div
@@ -87,7 +87,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
           transition={smoothTransition}
-          className="space-y-6"
+          className="space-y-4 md:space-y-6"
         >
           <WordHeader
             word={result.word}
@@ -126,11 +126,11 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2 }}
-              className="bg-card rounded-2xl shadow-lg border border-border p-6"
+              className="bg-card rounded-xl md:rounded-2xl shadow-lg border border-border p-4 md:p-6"
             >
-              <div className="text-center text-muted-foreground py-8">
-                <div className="text-4xl mb-4">😔</div>
-                <p>Bu kelime için cümle bulunamadı.</p>
+              <div className="text-center text-muted-foreground py-6 md:py-8">
+                <div className="text-3xl md:text-4xl mb-3 md:mb-4">😔</div>
+                <p className="text-sm md:text-base">Bu kelime için cümle bulunamadı.</p>
               </div>
             </motion.div>
           )}

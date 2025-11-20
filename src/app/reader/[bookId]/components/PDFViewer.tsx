@@ -66,11 +66,11 @@ export default function PDFViewer({
     
     const calculateWidth = () => {
       if (typeof window !== 'undefined') {
-        // Mobil için: ekran genişliği - padding (32px)
+        // Mobil için: ekran genişliği - padding (16px)
         // Desktop için: maksimum 1000px, ama container genişliğine göre
         const width = window.innerWidth > 768 
           ? Math.min(1000, window.innerWidth - 80) 
-          : window.innerWidth - 32
+          : window.innerWidth - 16
         setPageWidth(width)
       }
     }
@@ -149,10 +149,10 @@ export default function PDFViewer({
   // Client-side yüklenene kadar loading göster
   if (!isClient) {
     return (
-      <div className="flex items-center justify-center h-96 bg-muted rounded-lg">
+      <div className="flex items-center justify-center h-64 md:h-96 bg-muted rounded-lg">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-muted-foreground">PDF yükleniyor...</p>
+          <div className="animate-spin rounded-full h-10 w-10 md:h-12 md:w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-sm md:text-base text-muted-foreground">PDF yükleniyor...</p>
         </div>
       </div>
     )
@@ -161,10 +161,10 @@ export default function PDFViewer({
   // PDF URL'i kontrol et
   if (!book.pdf_url) {
     return (
-      <div className="flex items-center justify-center h-96 bg-muted rounded-lg">
+      <div className="flex items-center justify-center h-64 md:h-96 bg-muted rounded-lg">
         <div className="text-center">
-          <div className="text-4xl mb-4">📄</div>
-          <p className="text-muted-foreground">
+          <div className="text-3xl md:text-4xl mb-4">📄</div>
+          <p className="text-sm md:text-base text-muted-foreground">
             PDF dosyası bulunamadı
           </p>
         </div>
@@ -174,13 +174,13 @@ export default function PDFViewer({
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-96 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
-        <div className="text-center">
-          <div className="text-4xl mb-4">❌</div>
-          <p className="text-red-600 dark:text-red-400 mb-2">
+      <div className="flex items-center justify-center h-64 md:h-96 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+        <div className="text-center px-4">
+          <div className="text-3xl md:text-4xl mb-4">❌</div>
+          <p className="text-sm md:text-base text-red-600 dark:text-red-400 mb-2">
             PDF yüklenirken hata oluştu
           </p>
-          <p className="text-sm text-red-500 dark:text-red-500">
+          <p className="text-xs md:text-sm text-red-500 dark:text-red-500">
             {error}
           </p>
         </div>
@@ -189,10 +189,10 @@ export default function PDFViewer({
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 md:px-6">
+    <div className="w-full max-w-5xl mx-auto px-2 md:px-4 lg:px-6">
       <div className="bg-card rounded-lg shadow-lg border border-border overflow-hidden">
         {isLoading && (
-          <div className="flex items-center justify-center h-96">
+          <div className="flex items-center justify-center h-64 md:h-96">
             <div className="text-center">
               <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
               <p className="text-muted-foreground">
@@ -228,7 +228,7 @@ export default function PDFViewer({
       
       {/* Sayfa bilgisi */}
       {numPages > 0 && (
-        <div className="mt-4 text-center text-sm text-muted-foreground">
+        <div className="mt-3 md:mt-4 text-center text-xs md:text-sm text-muted-foreground">
           Sayfa {currentPage} / {numPages}
         </div>
       )}

@@ -218,20 +218,20 @@ export default function ReaderToolbar({
 
   return (
     <div className="bg-card border-b border-border shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
+        <div className="flex items-center justify-between min-h-[64px] md:h-16">
           {/* Sol taraf - Geri butonu ve kitap adı */}
           <div className="flex items-center space-x-4">
             <button
               onClick={handleBackClick}
-              className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 transition-colors"
+              className="flex items-center justify-center w-10 h-10 md:w-10 md:h-10 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 transition-colors min-w-[44px] min-h-[44px]"
               aria-label="Geri dön"
             >
               <ArrowLeft className="w-5 h-5 text-foreground" />
             </button>
             
             <div className="hidden sm:block">
-              <h1 className="text-lg font-semibold text-foreground truncate max-w-xs">
+              <h1 className="text-base md:text-lg font-semibold text-foreground truncate max-w-xs">
                 {book.title}
               </h1>
             </div>
@@ -242,20 +242,20 @@ export default function ReaderToolbar({
             <button
               onClick={onPreviousPage}
               disabled={currentPage <= 1}
-              className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[44px] min-h-[44px]"
               aria-label="Önceki sayfa"
             >
               <ChevronLeft className="w-5 h-5 text-foreground" />
             </button>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-1.5">
               <input
                 type="number"
                 min="1"
                 max={totalPages}
                 value={currentPage}
                 onChange={handlePageInputChange}
-                className="w-16 px-2 py-1 text-center text-sm border border-border rounded bg-card text-foreground"
+                className="w-16 px-2 py-1.5 text-center text-sm border border-border rounded bg-card text-foreground min-h-[44px]"
                 aria-label="Sayfa numarası"
               />
               <span className="text-sm text-muted-foreground">
@@ -266,7 +266,7 @@ export default function ReaderToolbar({
             <button
               onClick={onNextPage}
               disabled={currentPage >= totalPages}
-              className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[44px] min-h-[44px]"
               aria-label="Sonraki sayfa"
             >
               <ChevronRight className="w-5 h-5 text-foreground" />
@@ -274,16 +274,16 @@ export default function ReaderToolbar({
           </div>
 
           {/* Sağ taraf - Geliştirilmiş Arama */}
-          <div className="flex items-center gap-2 flex-1 md:flex-initial md:min-w-[400px] lg:min-w-[500px] max-w-[600px] ml-2">
+          <div className="flex items-center gap-1.5 md:gap-2 flex-1 md:flex-initial md:min-w-[400px] lg:min-w-[500px] max-w-[600px] ml-1 md:ml-2">
             <form 
               onSubmit={(e) => { e.preventDefault(); handleWordSearch(); }} 
-              className="flex gap-2 w-full items-center relative"
+              className="flex gap-1.5 md:gap-2 w-full items-center relative"
             >
               <div className="relative flex-1 min-w-0">
                 {isWordSearching ? (
-                  <Loader2 className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-primary animate-spin" />
+                  <Loader2 className="absolute left-3 md:left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 md:w-5 md:h-5 text-primary animate-spin" />
                 ) : (
-                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Search className="absolute left-3 md:left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 md:w-5 md:h-5 text-muted-foreground" />
                 )}
                 <input
                   ref={searchInputRef}
@@ -293,7 +293,7 @@ export default function ReaderToolbar({
                   onKeyDown={handleKeyDown}
                   onFocus={handleInputFocus}
                   placeholder="WordScopeAI ile ara"
-                  className="w-full pl-12 pr-4 py-3 text-base border-2 border-border rounded-xl bg-card text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-primary transition-all shadow-sm hover:shadow-md"
+                  className="w-full pl-10 md:pl-12 pr-3 md:pr-4 py-2.5 md:py-3 text-sm md:text-base border-2 border-border rounded-lg md:rounded-xl bg-card text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-primary transition-all shadow-sm hover:shadow-md min-h-[44px]"
                   disabled={isWordSearching}
                 />
                 
@@ -366,10 +366,10 @@ export default function ReaderToolbar({
               <button
                 type="submit"
                 disabled={!localSearchTerm.trim() || isWordSearching || !hasBookText}
-                className="px-6 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center text-sm font-semibold whitespace-nowrap min-w-[80px] shadow-sm hover:shadow-md"
+                className="px-4 md:px-6 py-2.5 md:py-3 bg-primary text-primary-foreground rounded-lg md:rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center text-xs md:text-sm font-semibold whitespace-nowrap min-w-[44px] md:min-w-[80px] shadow-sm hover:shadow-md"
               >
                 {isWordSearching ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-4 h-4 md:w-5 md:h-5 animate-spin" />
                 ) : (
                   <span>Ara</span>
                 )}
@@ -379,25 +379,25 @@ export default function ReaderToolbar({
         </div>
 
         {/* Mobil sayfa navigasyonu */}
-        <div className="md:hidden pb-3 flex items-center justify-center">
-          <div className="flex items-center space-x-2">
+        <div className="md:hidden pb-2.5 md:pb-3 flex items-center justify-center px-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={onPreviousPage}
               disabled={currentPage <= 1}
-              className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[44px] min-h-[44px]"
               aria-label="Önceki sayfa"
             >
               <ChevronLeft className="w-5 h-5 text-foreground" />
             </button>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-1.5">
               <input
                 type="number"
                 min="1"
                 max={totalPages}
                 value={currentPage}
                 onChange={handlePageInputChange}
-                className="w-16 px-2 py-1 text-center text-sm border border-border rounded bg-card text-foreground"
+                className="w-14 md:w-16 px-2 py-1.5 text-center text-sm border border-border rounded bg-card text-foreground min-h-[44px]"
                 aria-label="Sayfa numarası"
               />
               <span className="text-sm text-muted-foreground">
@@ -408,7 +408,7 @@ export default function ReaderToolbar({
             <button
               onClick={onNextPage}
               disabled={currentPage >= totalPages}
-              className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[44px] min-h-[44px]"
               aria-label="Sonraki sayfa"
             >
               <ChevronRight className="w-5 h-5 text-foreground" />
@@ -417,7 +417,7 @@ export default function ReaderToolbar({
         </div>
 
         {/* Mobil kitap adı */}
-        <div className="sm:hidden pb-2">
+        <div className="sm:hidden pb-2 px-3">
           <h1 className="text-sm font-medium text-foreground truncate">
             {book.title}
           </h1>

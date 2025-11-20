@@ -661,8 +661,8 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main className="max-w-6xl mx-auto px-4 py-6 md:py-8">
-        <div className="space-y-6">
+      <main className="max-w-6xl mx-auto px-3 py-4 md:px-4 md:py-6 lg:py-8">
+        <div className="space-y-4 md:space-y-6">
           <UploadSection onBookUploaded={handleBookUploaded} />
           
           <BookSelector 
@@ -676,7 +676,7 @@ export default function Home() {
           {book && (
             <>
               {/* ReaderToolbar */}
-              <div className="-mx-4 px-4" data-reader-toolbar>
+              <div className="-mx-3 px-3 md:-mx-4 md:px-4" data-reader-toolbar>
                 <ReaderToolbar
                   book={book}
                   currentPage={readerState.currentPage}
@@ -727,7 +727,7 @@ export default function Home() {
 
               {/* Page Navigation - Sticky Bottom */}
               {readerState.totalPages > 0 && (
-                <div className="sticky bottom-0 z-40 -mx-4 px-4">
+                <div className="sticky bottom-0 z-40 -mx-3 px-3 md:-mx-4 md:px-4" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
                   <PageNavigation
                     currentPage={readerState.currentPage}
                     totalPages={readerState.totalPages}

@@ -37,9 +37,9 @@ export default function Footer() {
         background: 'var(--footer-bg)',
       }}
     >
-      <div className="max-w-6xl mx-auto px-4 py-8 md:py-12">
+      <div className="max-w-6xl mx-auto px-4 py-6 md:py-8 lg:py-12">
         {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 mb-6 md:mb-8">
           {/* Brand Section */}
           <motion.div
             variants={fadeInUp}
@@ -69,12 +69,12 @@ export default function Footer() {
               <BookMarked className="w-4 h-4" />
               Ürün
             </h4>
-            <ul className="space-y-3">
+            <ul className="space-y-2 md:space-y-3">
               {footerLinks.product.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2"
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 min-h-[44px] py-1"
                   >
                     {link.label}
                   </Link>
@@ -92,13 +92,13 @@ export default function Footer() {
               <HelpCircle className="w-4 h-4" />
               Kaynaklar
             </h4>
-            <ul className="space-y-3">
+            <ul className="space-y-2 md:space-y-3">
               {footerLinks.resources.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
                     onClick={link.onClick}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 cursor-pointer"
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 cursor-pointer min-h-[44px] py-1"
                   >
                     {link.label}
                   </a>
@@ -116,13 +116,13 @@ export default function Footer() {
               <FileText className="w-4 h-4" />
               Yasal & İletişim
             </h4>
-            <ul className="space-y-3">
+            <ul className="space-y-2 md:space-y-3">
               {footerLinks.legal.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
                     onClick={link.onClick}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 cursor-pointer"
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 cursor-pointer min-h-[44px] py-1"
                   >
                     {link.label}
                   </a>
@@ -132,7 +132,7 @@ export default function Footer() {
             <div className="pt-2 space-y-2">
               <a
                 href="mailto:info@wordscope.ai"
-                className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2"
+                className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 min-h-[44px] py-1"
               >
                 <Mail className="w-4 h-4" />
                 İletişim
