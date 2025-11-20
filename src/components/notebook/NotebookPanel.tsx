@@ -251,7 +251,7 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
       {/* Floating Button */}
       <motion.button
         onClick={() => setIsOpen(true)}
-        className="lg:hidden fixed bottom-6 right-6 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg hover:shadow-xl transition-shadow z-20"
+        className="lg:hidden fixed bottom-6 right-6 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg hover:shadow-xl transition-shadow z-[60]"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         initial={{ scale: 0 }}
@@ -274,7 +274,7 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+              className="fixed inset-0 bg-black/50 z-[55] lg:hidden"
             />
             
             {/* Sheet */}
@@ -284,7 +284,7 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
               exit="hidden"
               variants={slideInUp}
               transition={smoothTransition}
-              className="fixed bottom-0 left-0 right-0 bg-card rounded-t-2xl shadow-xl z-40 lg:hidden max-h-[70vh]"
+              className="fixed bottom-0 left-0 right-0 bg-card rounded-t-2xl shadow-xl z-[60] lg:hidden max-h-[70vh]"
             >
               {/* Handle */}
               <div className="flex justify-center pt-3 pb-2">

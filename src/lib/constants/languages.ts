@@ -23,3 +23,9 @@ export const DEFAULT_TARGET_LANGUAGE = LANGUAGE_CODES.TARGET.TR;
 export type SourceLanguageCode = typeof LANGUAGE_CODES.SOURCE[keyof typeof LANGUAGE_CODES.SOURCE];
 export type TargetLanguageCode = typeof LANGUAGE_CODES.TARGET[keyof typeof LANGUAGE_CODES.TARGET];
 
+
+
+
+
+
+
