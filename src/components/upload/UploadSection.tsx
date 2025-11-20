@@ -118,13 +118,13 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
       animate="visible"
       variants={fadeInUp}
       transition={smoothTransition}
-      className="bg-card rounded-2xl shadow-lg border border-border p-4 md:p-6 mb-6"
+      className="bg-card rounded-xl md:rounded-2xl shadow-lg border border-border p-3 md:p-4 lg:p-6 mb-4 md:mb-6"
     >
       <motion.h2 
-        className="text-xl md:text-2xl font-semibold text-foreground mb-4 flex items-center gap-3"
+        className="text-lg md:text-xl lg:text-2xl font-semibold text-foreground mb-3 md:mb-4 flex items-center gap-2 md:gap-3"
         variants={fadeInUp}
       >
-        <FileText className="w-5 h-5 md:w-6 md:h-6 text-primary" />
+        <FileText className="w-4 h-4 md:w-5 md:h-5 lg:w-6 lg:h-6 text-primary" />
         📚 Kitap Yükle
       </motion.h2>
       
@@ -133,7 +133,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
           initial="hidden"
           animate="visible"
           variants={fadeInUp}
-          className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-3 mb-4"
+            className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg md:rounded-xl p-2.5 md:p-3 mb-3 md:mb-4"
         >
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -153,7 +153,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
             exit="hidden"
             variants={scaleIn}
             transition={smoothTransition}
-            className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4"
+            className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg md:rounded-xl p-3 md:p-4"
           >
             <div className="flex items-center gap-3">
               <motion.div
@@ -183,9 +183,9 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
             transition={smoothTransition}
             className="relative"
           >
-            <motion.div
-              className={`
-                border-2 border-dashed rounded-xl p-6 md:p-8 text-center transition-all duration-300
+              <motion.div
+                className={`
+                border-2 border-dashed rounded-lg md:rounded-xl p-4 md:p-6 lg:p-8 text-center transition-all duration-300
                 ${isDragOver 
                   ? 'border-primary bg-primary/5 dark:bg-primary/10' 
                   : 'border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/50'
@@ -208,21 +208,21 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
               />
               <label
                 htmlFor="pdf-upload"
-                className="cursor-pointer flex flex-col items-center gap-3 min-h-[44px]"
+                className="cursor-pointer flex flex-col items-center gap-2 md:gap-3 min-h-[44px] w-full"
               >
                 <motion.div
                   animate={isUploading ? { rotate: 360 } : { rotate: 0 }}
                   transition={{ duration: 2, repeat: isUploading ? Infinity : 0, ease: 'linear' }}
                 >
                   {isUploading ? (
-                    <Upload className="w-10 h-10 md:w-12 md:h-12 text-primary animate-pulse" />
+                    <Upload className="w-8 h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-primary animate-pulse" />
                   ) : (
-                    <Upload className="w-10 h-10 md:w-12 md:h-12 text-muted-foreground" />
+                    <Upload className="w-8 h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-muted-foreground" />
                   )}
                 </motion.div>
                 
-                <div className="space-y-1.5">
-                  <p className="text-base md:text-lg font-medium text-foreground">
+                <div className="space-y-1 md:space-y-1.5">
+                  <p className="text-sm md:text-base lg:text-lg font-medium text-foreground">
                     {isUploading ? 'PDF işleniyor...' : 'PDF dosyası seçin veya sürükleyin'}
                   </p>
                   <p className="text-xs md:text-sm text-muted-foreground">
@@ -253,7 +253,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={smoothTransition}
-            className="mt-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3"
+            className="mt-3 md:mt-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg md:rounded-xl p-2.5 md:p-3"
           >
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 md:w-5 md:h-5 text-red-600 dark:text-red-400 flex-shrink-0" />

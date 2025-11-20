@@ -41,11 +41,11 @@ export default function ModelSelector({ onModelChange }: ModelSelectorProps) {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 text-sm bg-muted hover:bg-muted/80 rounded-lg transition-colors border border-border"
+        className="flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-2 text-xs md:text-sm bg-muted hover:bg-muted/80 rounded-lg transition-colors border border-border min-h-[44px]"
         title="Model Seçimi"
       >
-        <Settings className="w-4 h-4" />
-        <span className="hidden sm:inline">{currentModel?.label}</span>
+        <Settings className="w-4 h-4 flex-shrink-0" />
+        <span className="hidden sm:inline truncate max-w-[120px] md:max-w-none">{currentModel?.label}</span>
         <span className="sm:hidden">Model</span>
       </button>
 
@@ -63,24 +63,24 @@ export default function ModelSelector({ onModelChange }: ModelSelectorProps) {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="absolute right-0 mt-2 w-64 bg-card rounded-lg shadow-lg border border-border z-50 overflow-hidden"
+              className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-64 max-w-[320px] bg-card rounded-lg shadow-lg border border-border z-50 overflow-hidden"
             >
-              <div className="p-2">
-                <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="p-1.5 md:p-2">
+                <div className="px-2.5 md:px-3 py-1.5 md:py-2 text-[10px] md:text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Model Seçimi
                 </div>
                 {MODELS.map((model) => (
                   <button
                     key={model.value}
                     onClick={() => handleModelChange(model.value)}
-                    className={`w-full text-left px-3 py-2 rounded-md transition-colors ${
+                    className={`w-full text-left px-2.5 md:px-3 py-2.5 md:py-2 rounded-md transition-colors min-h-[44px] ${
                       selectedModel === model.value
                         ? 'bg-primary text-primary-foreground'
                         : 'hover:bg-muted'
                     }`}
                   >
-                    <div className="font-medium">{model.label}</div>
-                    <div className={`text-xs mt-0.5 ${
+                    <div className="font-medium text-sm md:text-base">{model.label}</div>
+                    <div className={`text-[11px] md:text-xs mt-0.5 ${
                       selectedModel === model.value
                         ? 'text-primary-foreground/80'
                         : 'text-muted-foreground'
