@@ -38,7 +38,7 @@ export default function PageNavigation({
 
   return (
     <div 
-      className="sticky bottom-0 z-40 bg-card border-t border-border shadow-lg"
+      className="md:sticky md:bottom-0 z-40 bg-card border-t border-border shadow-lg"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
