@@ -52,7 +52,7 @@ export default function BookSentences({
       </h3>
       <div className="space-y-3">
         {bookSentences.map((sentenceData, index) => {
-          // Cümle ve çeviriyi ayır
+          // Separate sentence and translation
           const parts = sentenceData.sentence.split('\n');
           const englishSentence = parts[0];
           const turkishTranslation = parts[1];
@@ -62,7 +62,7 @@ export default function BookSentences({
               key={index}
               className="bg-primary/10 dark:bg-primary/20 border-l-4 border-primary p-4 rounded-r-lg relative"
             >
-              {/* Sayfa numarası badge'i */}
+              {/* Page number badge */}
               <div className="absolute top-2 right-2 flex flex-col gap-2">
                 <span className="bg-primary text-primary-foreground text-xs font-medium px-2 py-1 rounded-full">
                   📄 Page {sentenceData.pageNumber}

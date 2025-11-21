@@ -49,7 +49,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
       const text = await extractTextFromPDF(file);
       const title = file.name.replace('.pdf', '');
       
-      // Kullanıcı giriş yapmışsa Supabase'e kaydet (PDF + text)
+      // If user is logged in, save to Supabase (PDF + text)
       if (user) {
         const book = await createBookWithPDF(user.id, title, text, file);
         
@@ -67,7 +67,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
         setUploadedBook(bookData);
         onBookUploaded(bookData);
       } else {
-        // Giriş yapmamışsa localStorage'a kaydet (sadece text)
+        // If not logged in, save to localStorage (text only)
         const bookData: BookData = {
           title: title,
           text: text,

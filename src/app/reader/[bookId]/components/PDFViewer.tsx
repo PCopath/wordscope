@@ -106,13 +106,13 @@ export default function PDFViewer({
       const isReady = await waitForTextLayer(3000)
       
       if (isReady && searchTerm) {
-        // Arama terimi varsa highlight yap
+        // If search term exists, highlight it
         setTimeout(() => {
           highlightTextInPDF(searchTerm, true)
         }, 100)
       }
     } catch {
-      // Hata olsa bile devam et
+      // Continue even if there's an error
     }
   }, [searchTerm])
 
@@ -130,7 +130,7 @@ export default function PDFViewer({
     }
   }, [searchTerm])
 
-  // Sayfa değiştiğinde highlight'ı temizle ve yeniden uygula
+  // Clear highlight when page changes and reapply it
   useEffect(() => {
     if (searchTerm) {
       // Kısa bir gecikme ile highlight'ı uygula
@@ -226,7 +226,7 @@ export default function PDFViewer({
         </div>
       </div>
       
-      {/* Sayfa bilgisi */}
+      {/* Page information */}
       {numPages > 0 && (
         <div className="mt-3 md:mt-4 text-center text-xs md:text-sm text-muted-foreground">
           Page {currentPage} / {numPages}

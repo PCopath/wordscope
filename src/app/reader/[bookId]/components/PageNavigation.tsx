@@ -43,7 +43,7 @@ export default function PageNavigation({
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
         <div className="flex items-center justify-between min-h-[64px] md:h-16 py-2 md:py-0">
-          {/* Sol taraf - Önceki sayfa */}
+          {/* Left side - Previous page */}
           <button
             onClick={onPreviousPage}
             disabled={currentPage <= 1}
@@ -55,7 +55,7 @@ export default function PageNavigation({
             </span>
           </button>
 
-          {/* Orta - Sayfa bilgisi ve progress */}
+          {/* Center - Page information and progress */}
           <div className="flex-1 max-w-md mx-2 md:mx-4">
             {/* Progress bar */}
             <div className="mb-1.5 md:mb-2">
@@ -67,7 +67,7 @@ export default function PageNavigation({
               </div>
             </div>
 
-            {/* Sayfa bilgisi */}
+            {/* Page information */}
             <div className="flex items-center justify-center gap-1.5 md:gap-2">
               {isPageInputVisible ? (
                 <form onSubmit={handlePageInputSubmit} className="flex items-center gap-1.5 md:gap-2">
@@ -108,7 +108,7 @@ export default function PageNavigation({
             </div>
           </div>
 
-          {/* Sağ taraf - Sonraki sayfa */}
+          {/* Right side - Next page */}
           <button
             onClick={onNextPage}
             disabled={currentPage >= totalPages}

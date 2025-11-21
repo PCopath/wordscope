@@ -81,7 +81,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
     >
       <h3 className="text-lg font-semibold text-foreground mb-6 flex items-center gap-2">
         <Lightbulb className="w-5 h-5 text-primary" />
-        💡 Örnek Cümleler
+        💡 Example Sentences
       </h3>
 
       <motion.div
@@ -91,7 +91,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
         className="space-y-4"
       >
         {exampleSentences.map((sentence, index) => {
-          // Cümle ve çeviriyi ayır (format: "kaynak_dil_cümlesi\nhedef_dil_çevirisi")
+          // Separate sentence and translation (format: "source_language_sentence\ntarget_language_translation")
           const parts = sentence.split('\n');
           const sourceSentence = parts[0];
           const targetTranslation = parts[1];

@@ -13,7 +13,7 @@ interface BookSentencesListProps {
   totalPages: number;
   onPageChange?: (page: number) => void;
   bookId?: string; // Kitap ID'si reader'a yönlendirme için
-  onShowInBook?: (pageNumber: number, word: string) => void; // Ana sayfadaki PDF viewer'da göstermek için callback
+  onShowInBook?: (pageNumber: number, word: string) => void; // Callback to show in main page PDF viewer
 }
 
 export default function BookSentencesList({ 
@@ -28,13 +28,13 @@ export default function BookSentencesList({
   const router = useRouter();
 
   const handleShowInBook = (pageNumber: number) => {
-    // Eğer ana sayfadan callback geliyorsa, onu kullan
+    // If callback comes from main page, use it
     if (onShowInBook) {
       onShowInBook(pageNumber, word);
       return;
     }
     
-    // Yoksa reader sayfasına yönlendir
+    // Otherwise, redirect to reader page
     if (bookId) {
       router.push(`/reader/${bookId}?page=${pageNumber}&highlight=${encodeURIComponent(word)}`);
     }
@@ -134,7 +134,7 @@ export default function BookSentencesList({
                   <div className="flex-1">
                     <div className="mb-2 flex items-center justify-between">
                       <span className="inline-block px-2 py-1 bg-primary/10 text-primary text-xs font-medium rounded-md">
-                        Sayfa {sentenceData.pageNumber}
+                        Page {sentenceData.pageNumber}
                       </span>
                       {bookId && (
                         <motion.button
@@ -151,7 +151,7 @@ export default function BookSentencesList({
                     
                     <div className="space-y-2">
                       {sentenceData.sentence.includes('\n') ? (
-                        // Çeviri ile birlikte gelen cümle
+                        // Sentence with translation
                         sentenceData.sentence.split('\n').map((line, lineIndex) => (
                           <p 
                             key={lineIndex}
@@ -165,7 +165,7 @@ export default function BookSentencesList({
                           </p>
                         ))
                       ) : (
-                        // Sadece İngilizce cümle
+                        // English sentence only
                         <p className="text-foreground leading-relaxed">
                           {highlightWord(sentenceData.sentence, word)}
                         </p>

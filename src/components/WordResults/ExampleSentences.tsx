@@ -24,11 +24,11 @@ export default function ExampleSentences({ exampleSentences, word }: ExampleSent
   return (
     <div>
       <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center">
-        💡 Örnek Cümleler
+        💡 Example Sentences
       </h3>
       <div className="space-y-3">
         {exampleSentences.map((sentence, index) => {
-          // Cümle ve çeviriyi ayır
+          // Separate sentence and translation
           const parts = sentence.split('\n');
           const englishSentence = parts[0];
           const turkishTranslation = parts[1];
