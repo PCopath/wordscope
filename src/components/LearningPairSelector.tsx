@@ -2,21 +2,19 @@
 
 import { useLearningContext } from '@/context/LearningContext';
 import { LANGUAGE_CODES, LANGUAGE_DETAILS, SourceLanguageCode, TargetLanguageCode } from '@/lib/constants/languages';
-import { useTranslations } from 'next-intl';
 
 export default function LearningPairSelector() {
   const { sourceLanguage, targetLanguage, setSourceLanguage, setTargetLanguage, isLoading } = useLearningContext();
-  const t = useTranslations('Language');
 
   if (isLoading) return null;
 
   return (
     <div className="flex flex-col gap-3 p-3 bg-card rounded-lg border border-border shadow-sm max-w-xs">
-      <h3 className="font-semibold text-sm">{t('learningSettings')}</h3>
+      <h3 className="font-semibold text-sm">Learning Settings</h3>
       
       <div className="space-y-2">
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-muted-foreground">{t('sourceLanguage')}</label>
+          <label className="text-xs text-muted-foreground">Source Language</label>
           <select 
             value={sourceLanguage} 
             onChange={(e) => setSourceLanguage(e.target.value as SourceLanguageCode)}
@@ -31,7 +29,7 @@ export default function LearningPairSelector() {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-muted-foreground">{t('targetLanguage')}</label>
+          <label className="text-xs text-muted-foreground">Target Language</label>
           <select 
             value={targetLanguage} 
             onChange={(e) => setTargetLanguage(e.target.value as TargetLanguageCode)}

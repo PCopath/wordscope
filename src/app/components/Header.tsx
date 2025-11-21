@@ -8,7 +8,6 @@ import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { fadeInDown } from '@/lib/animations';
 import ModelSelector from '@/components/search/ModelSelector';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
 import LearningPairSelector from '@/components/LearningPairSelector';
 
 export default function Header() {
@@ -80,11 +79,6 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-1.5 md:gap-3 flex-shrink-0">
-            {/* Language Switcher - Desktop */}
-            <div className="hidden md:block">
-              <LanguageSwitcher />
-            </div>
-
             {/* Settings Toggle - Desktop */}
             <div className="hidden md:block relative">
               <motion.button
@@ -222,12 +216,8 @@ export default function Header() {
               }}
             >
               <div className="px-3 py-3 space-y-2">
-                {/* Language & Settings Mobile */}
+                {/* Settings Mobile */}
                 <div className="p-2 bg-muted/30 rounded-lg space-y-2">
-                  <div className="flex items-center justify-between">
-                     <span className="text-sm font-medium">Dil:</span>
-                     <LanguageSwitcher />
-                  </div>
                   <div className="pt-1">
                      <LearningPairSelector />
                   </div>
