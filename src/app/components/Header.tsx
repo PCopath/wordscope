@@ -15,6 +15,7 @@ export default function Header() {
   const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   
 
   const goToNotebook = () => {
@@ -149,26 +150,52 @@ export default function Header() {
 
                 <div className="h-6 w-px bg-border/60 hidden md:block mx-1" />
 
-                {/* User Info - Button style */}
-                <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-muted/40 rounded-full border border-border/40">
-                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
-                    <User className="w-3.5 h-3.5 text-primary" />
-                  </div>
-                  <span className="text-xs font-medium text-foreground/80 max-w-[120px] truncate">
-                    {user.email}
-                  </span>
-                </div>
+                {/* User Menu Dropdown */}
+                <div className="hidden md:block relative">
+                  <motion.button
+                    onClick={() => setShowUserMenu(!showUserMenu)}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-muted/40 hover:bg-muted/60 rounded-full border border-border/40 transition-colors"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    title="User Menu"
+                  >
+                    <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
+                      <User className="w-3.5 h-3.5 text-primary" />
+                    </div>
+                  </motion.button>
 
-                {/* Sign Out Button */}
-                <motion.button
-                  onClick={handleSignOut}
-                  className="hidden md:flex items-center justify-center p-2 text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  title="Sign Out"
-                >
-                  <LogOut className="w-5 h-5" />
-                </motion.button>
+                  <AnimatePresence>
+                    {showUserMenu && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        className="absolute top-full right-0 mt-2 z-50 w-64"
+                      >
+                        <div className="bg-popover/95 backdrop-blur-xl border border-border/50 rounded-xl shadow-2xl overflow-hidden ring-1 ring-black/5 p-2">
+                          <div className="px-3 py-2 text-sm text-muted-foreground border-b border-border/50 mb-1">
+                            <p className="font-medium text-foreground">Hesabım</p>
+                            <p className="text-xs truncate mt-0.5 opacity-80">{user.email}</p>
+                          </div>
+                          
+                          <button
+                            onClick={handleSignOut}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            <span>Çıkış Yap</span>
+                          </button>
+                        </div>
+                        
+                        {/* Backdrop to close */}
+                        <div 
+                           className="fixed inset-0 z-[-1]" 
+                           onClick={() => setShowUserMenu(false)}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </>
             ) : (
               <motion.button
