@@ -12,7 +12,7 @@ export default function WordHeader({ word, wordCount, translation }: WordHeaderP
           {word}
         </h2>
         <div className="bg-primary/20 dark:bg-primary/30 text-primary dark:text-primary-foreground px-3 py-1 rounded-full text-sm font-medium">
-          📊 {wordCount} kez geçiyor
+          📊 {wordCount} times
         </div>
       </div>
       

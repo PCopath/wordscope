@@ -11,18 +11,18 @@ export default function Footer() {
 
   const footerLinks = {
     product: [
-      { label: 'Ana Sayfa', href: '/' },
-      { label: 'Kitaplarım', href: '/notebook' },
+      { label: 'Home', href: '/' },
+      { label: 'My Books', href: '/notebook' },
       { label: 'Quiz', href: '/quiz' },
     ],
     resources: [
-      { label: 'Nasıl Kullanılır?', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Yakında eklenecek'); } },
-      { label: 'SSS', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Yakında eklenecek'); } },
-      { label: 'Dokümantasyon', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Yakında eklenecek'); } },
+      { label: 'How to Use?', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
+      { label: 'FAQ', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
+      { label: 'Documentation', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
     ],
     legal: [
-      { label: 'Gizlilik Politikası', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Yakında eklenecek'); } },
-      { label: 'Kullanım Koşulları', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Yakında eklenecek'); } },
+      { label: 'Privacy Policy', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
+      { label: 'Terms of Use', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
     ],
   };
 
@@ -56,7 +56,7 @@ export default function Footer() {
               <h3 className="text-xl font-semibold text-foreground -ml-1">WordScopeAI</h3>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              İngilizce öğrenme yolculuğunuzda yanınızda. Akıllı okuma yardımcısı ile kelimelerinizi keşfedin ve öğrenin.
+              With you on your language learning journey. Discover and learn words with our smart reading assistant.
             </p>
           </motion.div>
 
@@ -67,7 +67,7 @@ export default function Footer() {
           >
             <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
               <BookMarked className="w-4 h-4" />
-              Ürün
+              Product
             </h4>
             <ul className="space-y-2 md:space-y-3">
               {footerLinks.product.map((link) => (
@@ -90,7 +90,7 @@ export default function Footer() {
           >
             <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
               <HelpCircle className="w-4 h-4" />
-              Kaynaklar
+              Resources
             </h4>
             <ul className="space-y-2 md:space-y-3">
               {footerLinks.resources.map((link) => (
@@ -114,7 +114,7 @@ export default function Footer() {
           >
             <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
               <FileText className="w-4 h-4" />
-              Yasal & İletişim
+              Legal & Contact
             </h4>
             <ul className="space-y-2 md:space-y-3">
               {footerLinks.legal.map((link) => (
@@ -135,7 +135,7 @@ export default function Footer() {
                 className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 min-h-[44px] py-1"
               >
                 <Mail className="w-4 h-4" />
-                İletişim
+                Contact
               </a>
             </div>
           </motion.div>
@@ -148,7 +148,7 @@ export default function Footer() {
         >
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground/70 text-center md:text-left">
-              © {currentYear} WordScopeAI. Tüm hakları saklıdır.
+              © {currentYear} WordScopeAI. All rights reserved.
             </p>
             <div className="flex items-center gap-4">
               <a

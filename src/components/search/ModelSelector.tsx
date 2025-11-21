@@ -11,8 +11,8 @@ interface ModelSelectorProps {
 }
 
 const MODELS: { value: ModelType; label: string; description: string }[] = [
-  { value: 'auto', label: 'Otomatik (Önerilen)', description: 'DeepSeek → Gemini → Diğer modeller' },
-  { value: 'deepseek', label: 'DeepSeek V3', description: 'Hugging Face DeepSeek modeli' },
+  { value: 'auto', label: 'Auto (Recommended)', description: 'DeepSeek → Gemini → Other models' },
+  { value: 'deepseek', label: 'DeepSeek V3', description: 'Hugging Face DeepSeek model' },
   { value: 'gemini', label: 'Google Gemini', description: 'Google Gemini 2.5 Flash' },
 ];
 
@@ -42,7 +42,7 @@ export default function ModelSelector({ onModelChange }: ModelSelectorProps) {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-2 text-xs md:text-sm bg-muted hover:bg-muted/80 rounded-lg transition-colors border border-border min-h-[44px]"
-        title="Model Seçimi"
+        title="Model Selection"
       >
         <Settings className="w-4 h-4 flex-shrink-0" />
         <span className="hidden sm:inline truncate max-w-[120px] md:max-w-none">{currentModel?.label}</span>
@@ -67,7 +67,7 @@ export default function ModelSelector({ onModelChange }: ModelSelectorProps) {
             >
               <div className="p-1.5 md:p-2">
                 <div className="px-2.5 md:px-3 py-1.5 md:py-2 text-[10px] md:text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Model Seçimi
+                  Model Selection
                 </div>
                 {MODELS.map((model) => (
                   <button

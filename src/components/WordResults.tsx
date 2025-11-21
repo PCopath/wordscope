@@ -29,7 +29,7 @@ export default function WordResults({ result, isLoading = false, onPageChange, b
       <div className="bg-card rounded-lg shadow-md border border-border p-6">
           <div className="text-center text-muted-foreground">
           <div className="text-4xl mb-4">🔍</div>
-          <p>Bir kelime arayarak sonuçları burada görebilirsiniz.</p>
+          <p>Search for a word to see results here.</p>
         </div>
       </div>
     );
@@ -67,7 +67,7 @@ export default function WordResults({ result, isLoading = false, onPageChange, b
       {result.bookSentences.length === 0 && result.exampleSentences.length === 0 && (
         <div className="text-center text-muted-foreground py-8">
           <div className="text-4xl mb-4">😔</div>
-          <p>Bu kelime için cümle bulunamadı.</p>
+          <p>No sentences found for this word.</p>
         </div>
       )}
     </div>

@@ -41,7 +41,7 @@ export default function SearchBar({ onSearch, isLoading = false, disabled = fals
         variants={fadeInUp}
       >
         <Search className="w-6 h-6 text-primary" />
-        🔍 Kelime Ara
+        🔍 Search Word
         {selectedBookTitle && (
           <span className="text-sm font-normal text-muted-foreground ml-2">
             ({selectedBookTitle.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())})
@@ -58,7 +58,7 @@ export default function SearchBar({ onSearch, isLoading = false, disabled = fals
             onKeyDown={handleKeyDown}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
-            placeholder={disabled ? "Önce bir kitap yükleyin..." : "Aramak istediğiniz kelimeyi yazın..."}
+            placeholder={disabled ? "Please upload a book first..." : "Type the word you want to search..."}
             disabled={isLoading || disabled}
             className={`
               w-full px-4 py-4 pl-12 min-h-[44px] 
@@ -113,7 +113,7 @@ export default function SearchBar({ onSearch, isLoading = false, disabled = fals
                 className="flex items-center gap-2"
               >
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Aranıyor...</span>
+                <span>Searching...</span>
               </motion.div>
             ) : (
               <motion.div
@@ -124,7 +124,7 @@ export default function SearchBar({ onSearch, isLoading = false, disabled = fals
                 className="flex items-center gap-2"
               >
                 <Search className="w-4 h-4" />
-                <span>Ara</span>
+                <span>Search</span>
               </motion.div>
             )}
           </AnimatePresence>
@@ -139,15 +139,15 @@ export default function SearchBar({ onSearch, isLoading = false, disabled = fals
       >
         {disabled ? (
           <>
-            Kelime aramak için önce bir kitap yüklemeniz gerekiyor.
+            You need to upload a book first to search for words.
             <br />
-            <span className="text-xs opacity-75">Yukarıdaki &quot;Kitap Yükle&quot; bölümünden PDF dosyanızı seçin.</span>
+            <span className="text-xs opacity-75">Select your PDF file from the &quot;Upload Book&quot; section above.</span>
           </>
         ) : (
           <>
-            Kitapta geçen cümleleri ve Türkçe çevirisini görmek için bir kelime arayın.
+            Search for a word to see sentences from the book and their translation.
             <br />
-            <span className="text-xs opacity-75">Enter tuşuna basarak da arama yapabilirsiniz.</span>
+            <span className="text-xs opacity-75">You can also search by pressing Enter.</span>
           </>
         )}
       </motion.p>

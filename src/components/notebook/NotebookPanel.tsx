@@ -102,7 +102,7 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
             <div className="flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-primary" />
               <h3 className="font-semibold text-foreground">
-                📚 Kelime Defteri
+                📚 Notebook
               </h3>
             </div>
             <span className="text-sm text-muted-foreground bg-primary/10 px-2 py-1 rounded-full">
@@ -156,12 +156,12 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
               {isExpanded ? (
                 <>
                   <ChevronUp className="w-4 h-4" />
-                  Daha Az Göster
+                  Show Less
                 </>
               ) : (
                 <>
                   <ChevronDown className="w-4 h-4" />
-                  {savedWords.length - 3} Daha Fazla
+                  {savedWords.length - 3} More
                 </>
               )}
             </motion.button>
@@ -297,7 +297,7 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
                   <div className="flex items-center gap-2">
                     <BookOpen className="w-5 h-5 text-primary" />
                     <h3 className="font-semibold text-foreground">
-                      📚 Kelime Defteri
+                      📚 Notebook
                     </h3>
                   </div>
                   <span className="text-sm text-muted-foreground bg-primary/10 px-2 py-1 rounded-full">

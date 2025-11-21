@@ -45,6 +45,6 @@ export async function generateMetadata({ params }: { params: Promise<{ bookId: s
   
   return {
     title: 'WordScopeAI Reader',
-    description: 'Kitabınızı WordScopeAI ile okuyun'
+    description: 'Read your book with WordScopeAI'
   }
 }

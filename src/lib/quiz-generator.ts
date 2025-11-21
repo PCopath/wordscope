@@ -2,7 +2,7 @@ import { SavedWord, QuizQuestion, QuizSettings } from '@/types';
 
 export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQuestion[] {
   if (words.length < 4) {
-    throw new Error('Quiz oluşturmak için en az 4 kelime gerekli. Şu anda ' + words.length + ' kelime var.');
+    throw new Error('At least 4 words are required to create a quiz. Currently there are ' + words.length + ' words.');
   }
 
   const questions: QuizQuestion[] = [];
@@ -102,7 +102,7 @@ export function generateQuiz(words: SavedWord[], settings: QuizSettings): QuizQu
 function generateTranslationQuestion(word: SavedWord, allWords: SavedWord[]): QuizQuestion {
   // Use word.word?.translation (normalized) or fallback to word.translation (backward compatibility)
   const wordText = word.word?.word || word.wordString || 'unknown';
-  const correctAnswer = word.word?.translation || word.translation || 'çeviri bulunamadı';
+    const correctAnswer = word.word?.translation || word.translation || 'translation not found';
   const wrongAnswers = generateWrongAnswers(allWords, word, 'translation');
   const options = shuffleArray([correctAnswer, ...wrongAnswers]);
 
@@ -110,7 +110,7 @@ function generateTranslationQuestion(word: SavedWord, allWords: SavedWord[]): Qu
     id: `translation-${wordText}-${Date.now()}`,
     word,
     type: 'translation',
-    question: `"${wordText}" kelimesinin Türkçe karşılığı nedir?`,
+    question: `What is the translation of the word "${wordText}"?`,
     correctAnswer,
     options
   };
@@ -130,7 +130,7 @@ function generateDefinitionQuestion(word: SavedWord, allWords: SavedWord[]): Qui
     correctAnswer = word.firstDefinition;
   } else {
     // Last fallback
-    correctAnswer = word.word?.translation || word.translation || 'tanım bulunamadı';
+    correctAnswer = word.word?.translation || word.translation || 'definition not found';
   }
   
   const wrongAnswers = generateWrongAnswers(allWords, word, 'definition');
@@ -140,7 +140,7 @@ function generateDefinitionQuestion(word: SavedWord, allWords: SavedWord[]): Qui
     id: `definition-${wordText}-${Date.now()}`,
     word,
     type: 'definition',
-    question: `Aşağıdaki tanımlardan hangisi "${wordText}" kelimesine aittir?`,
+    question: `Which of the following definitions belongs to the word "${wordText}"?`,
     correctAnswer,
     options
   };
@@ -215,7 +215,7 @@ function generateUsageQuestion(word: SavedWord, allWords: SavedWord[]): QuizQues
     id: `usage-${wordText}-${Date.now()}`,
     word,
     type: 'usage',
-    question: `Aşağıdaki cümlede boş bırakılan yere hangi kelime gelmelidir?\n\n"${sentenceWithBlank}"`,
+    question: `Which word should fill the blank in the following sentence?\n\n"${sentenceWithBlank}"`,
     correctAnswer,
     options,
     usageSource
@@ -266,8 +266,8 @@ function generateWrongAnswers(allWords: SavedWord[], correctWord: SavedWord, typ
 
   // If we don't have enough wrong answers, add some generic ones
   const genericAnswers = {
-    translation: ['bilinmeyen', 'tanımsız', 'belirsiz'],
-    definition: ['tanım bulunamadı', 'bilinmeyen anlam', 'belirsiz tanım'],
+      translation: ['unknown', 'undefined', 'unclear'],
+      definition: ['definition not found', 'unknown meaning', 'unclear definition'],
     usage: ['unknown', 'undefined', 'unclear']
   };
 
