@@ -16,14 +16,14 @@ export default function Footer() {
       { label: 'Quiz', href: '/quiz' },
     ],
     resources: [
-      { label: 'How it Works', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
-      { label: 'FAQ', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
-      { label: 'Updates', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
+      { label: 'How it Works', href: '/how-it-works' },
+      { label: 'FAQ', href: '/faq' },
+      { label: 'Updates', href: '/updates' },
     ],
     legal: [
-      { label: 'Privacy Policy', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
-      { label: 'Terms of Service', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
-      { label: 'Cookie Policy', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
+      { label: 'Privacy Policy', href: '/privacy-policy' },
+      { label: 'Terms of Service', href: '/terms-of-service' },
+      { label: 'Cookie Policy', href: '/cookie-policy' },
     ],
   };
 
@@ -99,13 +99,12 @@ export default function Footer() {
               <ul className="space-y-2">
                 {footerLinks.resources.map((link) => (
                   <li key={link.label}>
-                    <a
+                    <Link
                       href={link.href}
-                      onClick={link.onClick}
-                      className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 cursor-pointer hover:translate-x-0.5 duration-200"
+                      className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 hover:translate-x-0.5 duration-200"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -120,13 +119,12 @@ export default function Footer() {
               <ul className="space-y-2">
                 {footerLinks.legal.map((link) => (
                   <li key={link.label}>
-                    <a
+                    <Link
                       href={link.href}
-                      onClick={link.onClick}
-                      className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 cursor-pointer hover:translate-x-0.5 duration-200"
+                      className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 hover:translate-x-0.5 duration-200"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
