@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Sparkles, Check, Bot, Zap } from 'lucide-react';
+import { Sparkles, Check, Bot, Zap, type LucideIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export type ModelType = 'auto' | 'deepseek' | 'gemini';
@@ -10,7 +10,7 @@ interface ModelSelectorProps {
   onModelChange?: (model: ModelType) => void;
 }
 
-const MODELS: { value: ModelType; label: string; description: string; icon: any }[] = [
+const MODELS: { value: ModelType; label: string; description: string; icon: LucideIcon }[] = [
   { value: 'auto', label: 'Auto Mode', description: 'Smart routing (Recommended)', icon: Zap },
   { value: 'deepseek', label: 'DeepSeek V3', description: 'Optimized for reasoning', icon: Bot },
   { value: 'gemini', label: 'Google Gemini', description: 'Fast & efficient processing', icon: Sparkles },

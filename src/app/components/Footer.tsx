@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { BookMarked, HelpCircle, FileText, Github, Mail, Twitter, Linkedin } from 'lucide-react';
+import { BookMarked, HelpCircle, FileText, Github, Mail, Twitter, Linkedin, type LucideIcon } from 'lucide-react';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -156,7 +156,7 @@ export default function Footer() {
   );
 }
 
-function SocialLink({ href, icon: Icon, label }: { href: string; icon: any; label: string }) {
+function SocialLink({ href, icon: Icon, label }: { href: string; icon: LucideIcon; label: string }) {
   return (
     <a
       href={href}
