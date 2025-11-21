@@ -4,12 +4,17 @@ import { motion } from 'framer-motion';
 import { BookOpen, Hash } from 'lucide-react';
 import { WordDefinition } from '@/types';
 import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
+import { useLearningContext } from '@/context/LearningContext';
+import { LANGUAGE_DETAILS } from '@/lib/constants/languages';
 
 interface DefinitionsListProps {
   definitions: WordDefinition[];
 }
 
 export default function DefinitionsList({ definitions }: DefinitionsListProps) {
+  const { targetLanguage } = useLearningContext();
+  const targetLangName = LANGUAGE_DETAILS[targetLanguage]?.nativeName || targetLanguage.toUpperCase();
+  
   if (!definitions || definitions.length === 0) {
     return (
       <motion.div
@@ -78,7 +83,7 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
                 
                 {definition.translation && (
                   <p className="text-muted-foreground text-xs italic">
-                    <strong>Türkçe:</strong> {definition.translation}
+                    <strong>{targetLangName}:</strong> {definition.translation}
                   </p>
                 )}
                 

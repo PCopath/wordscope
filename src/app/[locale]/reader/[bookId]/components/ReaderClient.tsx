@@ -8,6 +8,7 @@ import { updateReaderUrl, findSentencesWithWord } from '@/lib/reader-utils'
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db'
 import { getWordDefinitions, translateWithGoogle, generateExamples, WordDefinition } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
+import { useLearningContext } from '@/context/LearningContext'
 import { getNotebookWords } from '@/lib/supabase/saved-words'
 import ReaderToolbar from './ReaderToolbar'
 import PDFViewer from './PDFViewer'
@@ -31,6 +32,7 @@ export default function ReaderClient({
   const router = useRouter()
   const searchParams = useSearchParams()
   const { user } = useAuth()
+  const { sourceLanguage, targetLanguage } = useLearningContext()
   
   // Reader state
   const [readerState, setReaderState] = useState<ReaderState>({
@@ -267,7 +269,6 @@ export default function ReaderClient({
       
       // ÖNCE veritabanından kontrol et - eğer kelime varsa tanımları ve AI cümlelerini oradan al
       const { getWordByWordAndLang } = await import('@/lib/supabase/words')
-      const { DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE } = await import('@/lib/constants/languages')
       
       let translation: string
       let wordDefinitions: WordDefinition[] = []
@@ -275,8 +276,8 @@ export default function ReaderClient({
       
       const existingWord = await getWordByWordAndLang(
         word,
-        DEFAULT_SOURCE_LANGUAGE,
-        DEFAULT_TARGET_LANGUAGE
+        sourceLanguage,
+        targetLanguage
       )
       
       if (existingWord) {
@@ -295,7 +296,7 @@ export default function ReaderClient({
           translation = mockData.translation
         } else {
           try {
-            const result = await translateWithGoogle(word, 'tr', 'en')
+            const result = await translateWithGoogle(word, targetLanguage, sourceLanguage)
             translation = result.translatedText
           } catch {
             translation = `${word}: çeviri bulunamadı`
@@ -304,7 +305,7 @@ export default function ReaderClient({
         
         // Get word definitions
         try {
-          const wordDetails = await getWordDefinitions(word)
+          const wordDetails = await getWordDefinitions(word, sourceLanguage, targetLanguage)
           wordDefinitions = wordDetails.definitions.map((def, index) => ({
             ...def,
             translation: wordDetails.translations[index]
@@ -318,7 +319,7 @@ export default function ReaderClient({
           exampleSentences = mockExamples[wordLower]
         } else {
           try {
-            const result = await generateExamples(word, 3)
+            const result = await generateExamples(word, 3, undefined, sourceLanguage, targetLanguage)
             exampleSentences = result.examples
           } catch {
             exampleSentences = []
@@ -344,7 +345,7 @@ export default function ReaderClient({
           })
         } else {
           try {
-            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en')
+            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage)
             const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`
             
             setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText))
@@ -384,7 +385,7 @@ export default function ReaderClient({
     } finally {
       setIsWordSearching(false)
     }
-  }, [book.text, translationCache])
+  }, [book.text, translationCache, sourceLanguage, targetLanguage])
 
   // Word search page change handler
   const handleWordPageChange = useCallback(async (newPage: number) => {
@@ -412,7 +413,7 @@ export default function ReaderClient({
           })
         } else {
           try {
-            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en')
+            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage)
             const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`
             
             setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText))
@@ -439,7 +440,7 @@ export default function ReaderClient({
       setWordSearchResult(updatedResult)
     } catch {
     }
-  }, [book.text, wordSearchResult, allBookSentences, translationCache, sentencesPerPage])
+  }, [book.text, wordSearchResult, allBookSentences, translationCache, sentencesPerPage, sourceLanguage, targetLanguage])
 
   return (
     <div className="min-h-screen flex flex-col bg-background">

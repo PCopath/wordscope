@@ -5,20 +5,21 @@ import UploadSection from '@/components/upload/UploadSection';
 import { WordDetailCard } from '@/components/word-detail';
 import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook';
 import { BookSelector } from '@/components/books';
-import { Header, Footer, CacheManagement } from './components';
+import { Header, Footer, CacheManagement } from '../components';
 import { BookData, SearchResult, WordDefinition, SavedWord, ReaderState } from '@/types';
 import { Book } from '@/types/supabase';
 import { findSentencesWithWord } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
 import { getWordDefinitions, translateWithGoogle, generateExamples } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import { useLearningContext } from '@/context/LearningContext';
 import { getNotebookWords } from '@/lib/supabase/saved-words';
 import { getBookWithSignedUrl } from '@/lib/supabase/books';
-import PDFViewer from '@/app/reader/[bookId]/components/PDFViewer';
-import TextViewer from '@/app/reader/[bookId]/components/TextViewer';
-import ReaderToolbar from '@/app/reader/[bookId]/components/ReaderToolbar';
-import SearchOverlay from '@/app/reader/[bookId]/components/SearchOverlay';
-import PageNavigation from '@/app/reader/[bookId]/components/PageNavigation';
+import PDFViewer from './reader/[bookId]/components/PDFViewer';
+import TextViewer from './reader/[bookId]/components/TextViewer';
+import ReaderToolbar from './reader/[bookId]/components/ReaderToolbar';
+import SearchOverlay from './reader/[bookId]/components/SearchOverlay';
+import PageNavigation from './reader/[bookId]/components/PageNavigation';
 
 // Helper: BookData → Book dönüşümü
 function convertBookDataToBook(bookData: BookData, signedUrl?: string): Book | null {
@@ -39,6 +40,7 @@ function convertBookDataToBook(bookData: BookData, signedUrl?: string): Book | n
 }
 
 export default function Home() {
+  const { sourceLanguage, targetLanguage } = useLearningContext();
   const [bookData, setBookData] = useState<BookData | null>(null);
   const [book, setBook] = useState<Book | null>(null);
   
@@ -381,7 +383,7 @@ export default function Home() {
               });
             } else {
               try {
-                const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
+                const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage);
                 const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
                 
                 setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
@@ -422,7 +424,6 @@ export default function Home() {
       
       // ÖNCE veritabanından kontrol et - eğer kelime varsa tanımları ve AI cümlelerini oradan al
       const { getWordByWordAndLang } = await import('@/lib/supabase/words');
-      const { DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE } = await import('@/lib/constants/languages');
       
       let translation: string;
       let wordDefinitions: WordDefinition[] = [];
@@ -430,8 +431,8 @@ export default function Home() {
       
       const existingWord = await getWordByWordAndLang(
         word,
-        DEFAULT_SOURCE_LANGUAGE,
-        DEFAULT_TARGET_LANGUAGE
+        sourceLanguage,
+        targetLanguage
       );
       
       if (existingWord) {
@@ -450,7 +451,7 @@ export default function Home() {
           translation = mockData.translation;
         } else {
           try {
-            const result = await translateWithGoogle(word, 'tr', 'en');
+            const result = await translateWithGoogle(word, targetLanguage, sourceLanguage);
             translation = result.translatedText;
             } catch {
               translation = `${word}: çeviri bulunamadı`;
@@ -459,7 +460,7 @@ export default function Home() {
         
         // Get word definitions
         try {
-          const wordDetails = await getWordDefinitions(word);
+          const wordDetails = await getWordDefinitions(word, sourceLanguage, targetLanguage);
           wordDefinitions = wordDetails.definitions.map((def, index) => ({
             ...def,
             translation: wordDetails.translations[index]
@@ -473,7 +474,7 @@ export default function Home() {
           exampleSentences = mockExamples[wordLower];
         } else {
           try {
-            const result = await generateExamples(word, 3);
+            const result = await generateExamples(word, 3, undefined, sourceLanguage, targetLanguage);
             exampleSentences = result.examples;
           } catch {
             exampleSentences = [];
@@ -499,7 +500,7 @@ export default function Home() {
           });
         } else {
           try {
-            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
+            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage);
             const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
             
             setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
@@ -545,7 +546,7 @@ export default function Home() {
       setIsWordSearching(false);
       setIsSearching(false);
     }
-  }, [book, translationCache]);
+  }, [book, translationCache, sourceLanguage, targetLanguage]);
 
   const handleClearAllCache = () => {
     if (confirm('Tüm cache\'i temizlemek istediğinizden emin misiniz? Bu işlem geri alınamaz.')) {
@@ -608,7 +609,7 @@ export default function Home() {
           });
         } else {
           try {
-            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
+            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage);
             const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
             
             setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
@@ -637,7 +638,7 @@ export default function Home() {
       setSearchResult(updatedResult);
     } catch {
     }
-  }, [book, wordSearchResult, allBookSentences, translationCache, sentencesPerPage]);
+  }, [book, wordSearchResult, allBookSentences, translationCache, sentencesPerPage, sourceLanguage, targetLanguage]);
 
   // WordDetailCard scroll logic
   useEffect(() => {

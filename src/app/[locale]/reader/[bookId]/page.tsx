@@ -1,13 +1,13 @@
 import ReaderPageClient from './components/ReaderPageClient'
 
 interface ReaderPageProps {
-  params: {
+  params: Promise<{
     bookId: string
-  }
-  searchParams: {
+  }>
+  searchParams: Promise<{
     page?: string
     highlight?: string
-  }
+  }>
 }
 
 export default async function ReaderPage({ params, searchParams }: ReaderPageProps) {
@@ -39,7 +39,7 @@ export default async function ReaderPage({ params, searchParams }: ReaderPagePro
   )
 }
 
-export async function generateMetadata({ params }: { params: { bookId: string } }) {
+export async function generateMetadata({ params }: { params: Promise<{ bookId: string }> }) {
   // Params'ı await ile al
   await params
   

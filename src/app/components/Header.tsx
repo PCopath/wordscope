@@ -1,18 +1,21 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Menu, LogOut, User, X, Moon, Sun } from 'lucide-react';
+import { BookOpen, Menu, LogOut, User, X, Moon, Sun, Settings } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { fadeInDown } from '@/lib/animations';
 import ModelSelector from '@/components/search/ModelSelector';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import LearningPairSelector from '@/components/LearningPairSelector';
 
 export default function Header() {
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   
 
   const goToNotebook = () => {
@@ -77,6 +80,41 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-1.5 md:gap-3 flex-shrink-0">
+            {/* Language Switcher - Desktop */}
+            <div className="hidden md:block">
+              <LanguageSwitcher />
+            </div>
+
+            {/* Settings Toggle - Desktop */}
+            <div className="hidden md:block relative">
+              <motion.button
+                onClick={() => setShowSettings(!showSettings)}
+                className="p-2.5 rounded-lg bg-muted hover:bg-muted/80 text-foreground border border-border transition-all shadow-sm hover:shadow-md min-w-[44px] min-h-[44px] flex items-center justify-center"
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                title="Öğrenme Ayarları"
+              >
+                <Settings className="w-5 h-5" />
+              </motion.button>
+              <AnimatePresence>
+                {showSettings && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    className="absolute top-full right-0 mt-2 z-50 w-72"
+                  >
+                    <LearningPairSelector />
+                    {/* Backdrop */}
+                    <div 
+                       className="fixed inset-0 z-[-1]" 
+                       onClick={() => setShowSettings(false)}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             {/* Dark Mode Toggle - Hidden on mobile, shown in menu */}
             <motion.button
               onClick={toggleTheme}
@@ -184,6 +222,18 @@ export default function Header() {
               }}
             >
               <div className="px-3 py-3 space-y-2">
+                {/* Language & Settings Mobile */}
+                <div className="p-2 bg-muted/30 rounded-lg space-y-2">
+                  <div className="flex items-center justify-between">
+                     <span className="text-sm font-medium">Dil:</span>
+                     <LanguageSwitcher />
+                  </div>
+                  <div className="pt-1">
+                     <LearningPairSelector />
+                  </div>
+                </div>
+                <div className="h-px bg-border my-2" />
+
                 {user ? (
                   <>
                     {/* User Info */}

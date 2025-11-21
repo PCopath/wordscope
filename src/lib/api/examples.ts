@@ -1,6 +1,7 @@
 import { InferenceClient } from "@huggingface/inference";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { translateWithGoogle } from './translation';
+import { LANGUAGE_DETAILS } from '@/lib/constants/languages';
 
 export interface ExampleResponse {
   examples: string[];
@@ -9,7 +10,9 @@ export interface ExampleResponse {
 // OpenAI API ile örnek cümleler oluşturma
 export async function generateExamplesWithOpenAI(
   word: string,
-  count: number = 3
+  count: number = 3,
+  sourceLang: string = 'en',
+  targetLang: string = 'tr'
 ): Promise<ExampleResponse> {
   const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY;
   
@@ -29,7 +32,7 @@ export async function generateExamplesWithOpenAI(
         messages: [
           {
             role: 'system',
-            content: `Sen bir İngilizce öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun.`
+            content: `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang} dilinde yaz.`
           },
           {
             role: 'user',
@@ -46,13 +49,24 @@ export async function generateExamplesWithOpenAI(
     }
 
     const data = await response.json();
-    const examples = data.choices[0].message.content
+    const rawExamples = data.choices[0].message.content
       .split('\n')
       .filter((line: string) => line.trim().length > 0)
       .map((line: string) => line.replace(/^\d+\.\s*/, '').trim())
       .slice(0, count);
+    
+    // Çevir ve birleştir
+    const examplesWithTranslation: string[] = [];
+    for (const example of rawExamples) {
+      try {
+        const translation = await translateWithGoogle(example, targetLang, sourceLang);
+        examplesWithTranslation.push(`${example}\n${translation.translatedText}`);
+      } catch {
+        examplesWithTranslation.push(example);
+      }
+    }
 
-    return { examples };
+    return { examples: examplesWithTranslation };
   } catch (error) {
     throw error;
   }
@@ -61,7 +75,9 @@ export async function generateExamplesWithOpenAI(
 // Google Gemini API ile örnek cümleler oluşturma - Hızlı ve optimize edilmiş
 export async function generateExamplesWithGemini(
   word: string,
-  count: number = 3
+  count: number = 3,
+  sourceLang: string = 'en',
+  targetLang: string = 'tr'
 ): Promise<ExampleResponse> {
   
   const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
@@ -75,7 +91,8 @@ export async function generateExamplesWithGemini(
     // Gemini 2.5 Flash model - hızlı ve optimize edilmiş
     const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
     
-    const prompt = `Sen bir İngilizce öğretmenisin. "${word}" kelimesi için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Sadece cümleleri numaralandırarak ver (1. 2. 3. gibi), başka açıklama yapma.`;
+    const langName = LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang;
+    const prompt = `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. "${word}" kelimesi için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${langName} dilinde yaz. Sadece cümleleri numaralandırarak ver (1. 2. 3. gibi), başka açıklama yapma.`;
     
     const result = await model.generateContent(prompt);
     const response = await result.response;
@@ -83,7 +100,7 @@ export async function generateExamplesWithGemini(
     
     
     if (generatedText) {
-      const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
+      const examples = await processGeneratedTextWithTranslation(generatedText, word, count, sourceLang, targetLang);
       
       if (examples.length > 0) {
         return { examples };
@@ -100,7 +117,9 @@ export async function generateExamplesWithGemini(
 // Hugging Face DeepSeek ile örnek cümleler - Öncelikli model
 export async function generateExamplesWithDeepSeek(
   word: string,
-  count: number = 3
+  count: number = 3,
+  sourceLang: string = 'en',
+  targetLang: string = 'tr'
 ): Promise<ExampleResponse> {
   
   const apiKey = process.env.NEXT_PUBLIC_HUGGINGFACE_API_KEY;
@@ -119,7 +138,7 @@ export async function generateExamplesWithDeepSeek(
       messages: [
         {
           role: "system",
-          content: `Sen bir İngilizce öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Sadece cümleleri ver, başka açıklama yapma.`
+          content: `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang} dilinde yaz. Sadece cümleleri ver, başka açıklama yapma.`
         },
         {
           role: "user",
@@ -133,7 +152,7 @@ export async function generateExamplesWithDeepSeek(
     const generatedText = chatCompletion.choices[0]?.message?.content;
     
     if (generatedText) {
-      const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
+      const examples = await processGeneratedTextWithTranslation(generatedText, word, count, sourceLang, targetLang);
       
       if (examples.length > 0) {
         return { examples };
@@ -150,7 +169,9 @@ export async function generateExamplesWithDeepSeek(
 // Diğer Hugging Face modelleri ile örnek cümleler (DeepSeek hariç)
 export async function generateExamplesWithOtherHFModels(
   word: string,
-  count: number = 3
+  count: number = 3,
+  sourceLang: string = 'en',
+  targetLang: string = 'tr'
 ): Promise<ExampleResponse> {
   
   const apiKey = process.env.NEXT_PUBLIC_HUGGINGFACE_API_KEY;
@@ -177,7 +198,7 @@ export async function generateExamplesWithOtherHFModels(
           messages: [
             {
               role: "system",
-              content: `Sen bir İngilizce öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Sadece cümleleri ver, başka açıklama yapma.`
+              content: `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang} dilinde yaz. Sadece cümleleri ver, başka açıklama yapma.`
             },
             {
               role: "user",
@@ -191,7 +212,7 @@ export async function generateExamplesWithOtherHFModels(
         const generatedText = chatCompletion.choices[0]?.message?.content;
         
         if (generatedText) {
-          const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
+          const examples = await processGeneratedTextWithTranslation(generatedText, word, count, sourceLang, targetLang);
           
           if (examples.length > 0) {
             return { examples };
@@ -213,7 +234,9 @@ export async function generateExamplesWithOtherHFModels(
 export async function generateExamples(
   word: string,
   count: number = 3,
-  preferredModel?: string // 'deepseek' | 'gemini' | 'auto'
+  preferredModel?: string, // 'deepseek' | 'gemini' | 'auto'
+  sourceLang: string = 'en',
+  targetLang: string = 'tr'
 ): Promise<ExampleResponse> {
   // localStorage'dan kullanıcı tercihini oku (eğer parametre verilmemişse)
   if (!preferredModel && typeof window !== 'undefined') {
@@ -228,12 +251,12 @@ export async function generateExamples(
   if (preferredModel && preferredModel !== 'auto') {
     if (preferredModel === 'deepseek') {
       try {
-        return await generateExamplesWithDeepSeek(word, count);
+        return await generateExamplesWithDeepSeek(word, count, sourceLang, targetLang);
       } catch {
       }
     } else if (preferredModel === 'gemini') {
       try {
-        return await generateExamplesWithGemini(word, count);
+        return await generateExamplesWithGemini(word, count, sourceLang, targetLang);
       } catch {
       }
     }
@@ -241,22 +264,22 @@ export async function generateExamples(
   
   // Varsayılan öncelik sırası: DeepSeek -> Gemini -> Diğer HF modelleri
   try {
-    return await generateExamplesWithDeepSeek(word, count);
+    return await generateExamplesWithDeepSeek(word, count, sourceLang, targetLang);
   } catch {
   }
   
   try {
     const geminiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
     if (geminiKey) {
-      return await generateExamplesWithGemini(word, count);
+      return await generateExamplesWithGemini(word, count, sourceLang, targetLang);
     }
   } catch {
   }
   
   try {
-    return await generateExamplesWithOtherHFModels(word, count);
+    return await generateExamplesWithOtherHFModels(word, count, sourceLang, targetLang);
   } catch {
-    const fallbackExamples = await getFallbackExamplesWithTranslation(word);
+    const fallbackExamples = await getFallbackExamplesWithTranslation(word, sourceLang, targetLang);
     return { examples: fallbackExamples };
   }
 }
@@ -264,13 +287,15 @@ export async function generateExamples(
 // Hugging Face API ile örnek cümleler - SDK ile geliştirilmiş versiyon
 export async function generateExamplesWithHuggingFace(
   word: string,
-  count: number = 3
+  count: number = 3,
+  sourceLang: string = 'en',
+  targetLang: string = 'tr'
 ): Promise<ExampleResponse> {
   
   const apiKey = process.env.NEXT_PUBLIC_HUGGINGFACE_API_KEY;
   
   if (!apiKey) {
-    const fallbackExamples = await getFallbackExamplesWithTranslation(word);
+    const fallbackExamples = await getFallbackExamplesWithTranslation(word, sourceLang, targetLang);
     return { examples: fallbackExamples };
   }
 
@@ -295,7 +320,7 @@ export async function generateExamplesWithHuggingFace(
           messages: [
             {
               role: "system",
-              content: `Sen bir İngilizce öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Sadece cümleleri ver, başka açıklama yapma.`
+              content: `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang} dilinde yaz. Sadece cümleleri ver, başka açıklama yapma.`
             },
             {
               role: "user",
@@ -310,7 +335,7 @@ export async function generateExamplesWithHuggingFace(
         const generatedText = chatCompletion.choices[0]?.message?.content;
         
         if (generatedText) {
-          const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
+          const examples = await processGeneratedTextWithTranslation(generatedText, word, count, sourceLang, targetLang);
           
           if (examples.length > 0) {
             return { examples };
@@ -322,10 +347,9 @@ export async function generateExamplesWithHuggingFace(
         
         // Eğer chat completion desteklenmiyorsa, text generation dene
         try {
-          
           const textGeneration = await client.textGeneration({
             model: model,
-            inputs: `Here are example sentences with the word "${word}":`,
+            inputs: `${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} dilinde "${word}" kelimesi ile örnek cümleler:`,
             parameters: {
               max_new_tokens: 150,
               temperature: 0.7,
@@ -338,7 +362,7 @@ export async function generateExamplesWithHuggingFace(
           const generatedText = textGeneration.generated_text;
           
           if (generatedText) {
-            const examples = await processGeneratedTextWithTranslation(generatedText, word, count);
+            const examples = await processGeneratedTextWithTranslation(generatedText, word, count, sourceLang, targetLang);
             
             if (examples.length > 0) {
               return { examples };
@@ -352,17 +376,23 @@ export async function generateExamplesWithHuggingFace(
     }
 
     // Tüm modeller başarısız oldu
-    const fallbackExamples = await getFallbackExamplesWithTranslation(word);
+    const fallbackExamples = await getFallbackExamplesWithTranslation(word, sourceLang, targetLang);
     return { examples: fallbackExamples };
     
   } catch {
-    const fallbackExamples = await getFallbackExamplesWithTranslation(word);
+    const fallbackExamples = await getFallbackExamplesWithTranslation(word, sourceLang, targetLang);
     return { examples: fallbackExamples };
   }
 }
 
 // Üretilen metni örnek cümlelere dönüştür ve çevir - SDK için optimize edilmiş
-async function processGeneratedTextWithTranslation(text: string, word: string, count: number): Promise<string[]> {
+async function processGeneratedTextWithTranslation(
+  text: string, 
+  word: string, 
+  count: number,
+  sourceLang: string = 'en',
+  targetLang: string = 'tr'
+): Promise<string[]> {
   
   let sentences: string[] = [];
   
@@ -429,11 +459,11 @@ async function processGeneratedTextWithTranslation(text: string, word: string, c
   
   for (const sentence of sentences) {
     try {
-      const translation = await translateWithGoogle(sentence, 'tr', 'en');
+      const translation = await translateWithGoogle(sentence, targetLang, sourceLang);
       const combinedExample = `${sentence}\n${translation.translatedText}`;
       examplesWithTranslation.push(combinedExample);
     } catch {
-      // Çeviri başarısız olursa sadece İngilizce cümleyi ekle
+      // Çeviri başarısız olursa sadece kaynak dildeki cümleyi ekle
       examplesWithTranslation.push(sentence);
     }
   }
@@ -442,28 +472,58 @@ async function processGeneratedTextWithTranslation(text: string, word: string, c
 }
 
 // Geliştirilmiş fallback örnekler
-function getFallbackExamples(word: string): string[] {
-  const fallbackExamples = [
-    `The word "${word}" is commonly used in everyday conversation.`,
-    `Many people find "${word}" to be an interesting concept.`,
-    `Learning to use "${word}" properly takes practice and understanding.`
-  ];
-  
-  return fallbackExamples;
+function getFallbackExamples(word: string, sourceLang: string = 'en'): string[] {
+  // Dil bazlı fallback örnekler
+  if (sourceLang === 'pt') {
+    return [
+      `A palavra "${word}" é comumente usada em conversas do dia a dia.`,
+      `Muitas pessoas acham "${word}" um conceito interessante.`,
+      `Aprender a usar "${word}" corretamente requer prática e compreensão.`
+    ];
+  } else if (sourceLang === 'es') {
+    return [
+      `La palabra "${word}" se usa comúnmente en conversaciones cotidianas.`,
+      `Muchas personas encuentran "${word}" un concepto interesante.`,
+      `Aprender a usar "${word}" correctamente requiere práctica y comprensión.`
+    ];
+  } else if (sourceLang === 'fr') {
+    return [
+      `Le mot "${word}" est couramment utilisé dans les conversations quotidiennes.`,
+      `Beaucoup de gens trouvent "${word}" un concept intéressant.`,
+      `Apprendre à utiliser "${word}" correctement nécessite de la pratique et de la compréhension.`
+    ];
+  } else if (sourceLang === 'de') {
+    return [
+      `Das Wort "${word}" wird häufig in alltäglichen Gesprächen verwendet.`,
+      `Viele Menschen finden "${word}" ein interessantes Konzept.`,
+      `Das Erlernen der korrekten Verwendung von "${word}" erfordert Übung und Verständnis.`
+    ];
+  } else {
+    // Default: English
+    return [
+      `The word "${word}" is commonly used in everyday conversation.`,
+      `Many people find "${word}" to be an interesting concept.`,
+      `Learning to use "${word}" properly takes practice and understanding.`
+    ];
+  }
 }
 
 // Fallback örnekler için çevirili versiyon
-async function getFallbackExamplesWithTranslation(word: string): Promise<string[]> {
-  const fallbackExamples = getFallbackExamples(word);
+async function getFallbackExamplesWithTranslation(
+  word: string,
+  sourceLang: string = 'en',
+  targetLang: string = 'tr'
+): Promise<string[]> {
+  const fallbackExamples = getFallbackExamples(word, sourceLang);
   const examplesWithTranslation: string[] = [];
   
   for (const example of fallbackExamples) {
     try {
-      const translation = await translateWithGoogle(example, 'tr', 'en');
+      const translation = await translateWithGoogle(example, targetLang, sourceLang);
       const combinedExample = `${example}\n${translation.translatedText}`;
       examplesWithTranslation.push(combinedExample);
     } catch {
-      // Çeviri başarısız olursa sadece İngilizce cümleyi ekle
+      // Çeviri başarısız olursa sadece kaynak dildeki cümleyi ekle
       examplesWithTranslation.push(example);
     }
   }
