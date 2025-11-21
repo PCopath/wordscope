@@ -20,11 +20,8 @@ if (typeof window !== 'undefined') {
   Page = reactPdf.Page
   pdfjs = reactPdf.pdfjs
   
-  // PDF.js worker'ı yapılandır - CDN'den yükle (en güvenilir yöntem)
-  // Alternatif olarak pdfjs-dist paketinden de yüklenebilir
-  if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-    pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`
-  }
+  // PDF.js worker'ı yapılandır
+  pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
 }
 
 interface PDFViewerProps {
