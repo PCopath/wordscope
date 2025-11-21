@@ -56,8 +56,8 @@ export function LearningContextProvider({ children }: { children: React.ReactNod
         }
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     // Remove dependencies sourceLanguage/targetLanguage to avoid loops, only react to appUser updates
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appUser]);
 
   const setSourceLanguage = async (lang: SourceLanguageCode) => {
