@@ -78,10 +78,11 @@ export async function createBookWithPDF(
 export async function getBooksByUser(userId: string): Promise<Book[]> {
   const supabase = createClient()
   
+  // Hem kullanıcının kitaplarını hem de default kitapları (user_id NULL) getir
   const { data, error } = await supabase
     .from('books')
     .select('*')
-    .eq('user_id', userId)
+    .or(`user_id.eq.${userId},user_id.is.null`)
     .order('uploaded_at', { ascending: false })
 
   if (error) {
@@ -94,11 +95,11 @@ export async function getBooksByUser(userId: string): Promise<Book[]> {
 export async function getBookById(id: string, userId: string): Promise<Book | null> {
   const supabase = createClient()
   
-  // getBooksByUser gibi çalışacak şekilde değiştir (RLS sorunu için)
+  // Hem kullanıcının kitaplarını hem de default kitapları (user_id NULL) kontrol et
   const { data, error } = await supabase
     .from('books')
     .select('*')
-    .eq('user_id', userId)
+    .or(`user_id.eq.${userId},user_id.is.null`)
     .order('uploaded_at', { ascending: false })
 
   if (error) {
@@ -140,6 +141,16 @@ export async function deleteBook(id: string, userId: string): Promise<void> {
   
   if (!book) {
     throw new Error('Kitap bulunamadı')
+  }
+
+  // Default kitapları (user_id NULL) silmeye izin verme
+  if (!book.user_id) {
+    throw new Error('Default kitaplar silinemez')
+  }
+
+  // Sadece kullanıcının kendi kitabını silebilir
+  if (book.user_id !== userId) {
+    throw new Error('Bu kitabı silme yetkiniz yok')
   }
 
   // PDF varsa storage'dan sil
