@@ -129,7 +129,7 @@ export default function NotebookPage() {
   };
 
   const handleClearAll = () => {
-    if (confirm('Tüm kelimeleri silmek istediğinizden emin misiniz?')) {
+    if (confirm('Are you sure you want to delete all words?')) {
       clientStorage.clearNotebook();
       setSavedWords([]);
       setFilteredWords([]);
@@ -143,14 +143,14 @@ export default function NotebookPage() {
 
     if (format === 'csv') {
       // CSV format - Excel/Google Sheets uyumlu
-      const headers = ['Kelime', 'Çeviri', 'Tanım', 'Kitap', 'Geçiş Sayısı', 'Kayıt Tarihi', 'Örnek Cümle'];
+      const headers = ['Word', 'Translation', 'Definition', 'Book', 'Occurrence Count', 'Saved Date', 'Example Sentence'];
       const rows = savedWords.map(word => {
         const wordText = word.word?.word || word.wordString || '';
         const translation = word.word?.translation || word.translation || '';
         const definition = word.word?.allDefinitions?.[0]?.definition || word.firstDefinition || '';
         const bookTitle = word.bookTitle || '';
         const occurrenceCount = word.occurrenceCount || 0;
-        const savedAt = word.savedAt ? new Date(word.savedAt).toLocaleDateString('tr-TR') : '';
+        const savedAt = word.savedAt ? new Date(word.savedAt).toLocaleDateString('en-US') : '';
         // Önce kitap cümlesi, sonra AI cümleleri (ilk 2 tanesini al)
         const bookSentence = word.selectedBookSentence || word.quizBookSentence || '';
         const aiSentences = word.word?.aiExampleSentences || [];
@@ -186,9 +186,9 @@ export default function NotebookPage() {
       mimeType = 'text/csv;charset=utf-8;';
     } else if (format === 'txt') {
       // TXT format - Okunabilir format
-      content = `WordScope Kelime Defteri\n`;
-      content += `Dışa Aktarım Tarihi: ${new Date().toLocaleDateString('tr-TR')}\n`;
-      content += `Toplam Kelime: ${savedWords.length}\n`;
+      content = `WordScope Notebook\n`;
+      content += `Export Date: ${new Date().toLocaleDateString('en-US')}\n`;
+      content += `Total Words: ${savedWords.length}\n`;
       content += `\n${'='.repeat(80)}\n\n`;
       
       savedWords.forEach((word, index) => {
@@ -197,7 +197,7 @@ export default function NotebookPage() {
         const definition = word.word?.allDefinitions?.[0]?.definition || word.firstDefinition || '';
         const bookTitle = word.bookTitle || '';
         const occurrenceCount = word.occurrenceCount || 0;
-        const savedAt = word.savedAt ? new Date(word.savedAt).toLocaleDateString('tr-TR') : '';
+        const savedAt = word.savedAt ? new Date(word.savedAt).toLocaleDateString('en-US') : '';
         // Önce kitap cümlesi, sonra AI cümleleri (ilk 2 tanesini al)
         const bookSentence = word.selectedBookSentence || word.quizBookSentence || '';
         const aiSentences = word.word?.aiExampleSentences || [];
@@ -210,17 +210,17 @@ export default function NotebookPage() {
           : aiSentencesText;
         
         content += `${index + 1}. ${wordText.toUpperCase()}\n`;
-        content += `   Çeviri: ${translation}\n`;
+        content += `   Translation: ${translation}\n`;
         if (definition) {
-          content += `   Tanım: ${definition}\n`;
+          content += `   Definition: ${definition}\n`;
         }
-        content += `   Kitap: ${bookTitle}\n`;
-        content += `   Geçiş Sayısı: ${occurrenceCount}\n`;
+        content += `   Book: ${bookTitle}\n`;
+        content += `   Occurrence Count: ${occurrenceCount}\n`;
         if (savedAt) {
-          content += `   Kayıt Tarihi: ${savedAt}\n`;
+          content += `   Saved Date: ${savedAt}\n`;
         }
         if (exampleSentence) {
-          content += `   Örnek: ${exampleSentence}\n`;
+          content += `   Example: ${exampleSentence}\n`;
         }
         content += `\n${'-'.repeat(80)}\n\n`;
       });
@@ -287,7 +287,7 @@ export default function NotebookPage() {
                 className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 transition-colors group"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                title="Ana Sayfa"
+                title="Home"
               >
                 <Image
                   src="/Cat_logo.png"
@@ -301,7 +301,7 @@ export default function NotebookPage() {
                     WordScopeAI
                   </span>
                   <p className="text-muted-foreground text-xs md:text-sm hidden md:block">
-                    Kelime Defteri - Kaydettiğiniz kelimeleri yönetin ve çalışın
+                    Notebook - Manage and study your saved words
                   </p>
                 </div>
               </motion.button>
@@ -314,10 +314,10 @@ export default function NotebookPage() {
                   className="flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors border border-primary/20 shadow-sm hover:shadow-md"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  title="Dışa Aktar"
+                  title="Export"
                 >
                   <Download className="w-4 h-4" />
-                  <span className="hidden md:inline text-sm font-semibold">Dışa Aktar</span>
+                  <span className="hidden md:inline text-sm font-semibold">Export</span>
                   <ChevronDown className={`w-4 h-4 transition-transform ${showExportMenu ? 'rotate-180' : ''}`} />
                 </motion.button>
                 
@@ -354,7 +354,7 @@ export default function NotebookPage() {
                       <FileText className="w-4 h-4 text-primary" />
                       <div className="flex flex-col">
                         <span className="font-medium text-foreground">TXT (Metin)</span>
-                        <span className="text-xs text-muted-foreground">Okunabilir format</span>
+                        <span className="text-xs text-muted-foreground">Readable format</span>
                       </div>
                     </button>
                     
@@ -383,10 +383,10 @@ export default function NotebookPage() {
                 className="flex items-center gap-2 px-4 py-2.5 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 transition-colors border border-destructive/20 shadow-sm hover:shadow-md"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                title="Temizle"
+                title="Clear"
               >
                 <Trash2 className="w-4 h-4" />
-                <span className="hidden md:inline text-sm font-semibold">Temizle</span>
+                <span className="hidden md:inline text-sm font-semibold">Clear</span>
               </motion.button>
             </div>
           </div>
@@ -409,7 +409,7 @@ export default function NotebookPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{getTotalWords()}</p>
-                <p className="text-sm text-muted-foreground">Toplam Kelime</p>
+                <p className="text-sm text-muted-foreground">Total Words</p>
               </div>
             </div>
           </div>
@@ -421,7 +421,7 @@ export default function NotebookPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{getTotalOccurrences()}</p>
-                <p className="text-sm text-muted-foreground">Toplam Geçiş</p>
+                <p className="text-sm text-muted-foreground">Total Occurrences</p>
               </div>
             </div>
           </div>
@@ -433,7 +433,7 @@ export default function NotebookPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{getUniqueBooks().length}</p>
-                <p className="text-sm text-muted-foreground">Kitap Sayısı</p>
+                <p className="text-sm text-muted-foreground">Number of Books</p>
               </div>
             </div>
           </div>
@@ -453,7 +453,7 @@ export default function NotebookPage() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input
                   type="text"
-                  placeholder="Kelime ara..."
+                  placeholder="Search words..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-background text-foreground"
@@ -467,7 +467,7 @@ export default function NotebookPage() {
                 onChange={(e) => setSelectedBook(e.target.value)}
                 className="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-background text-foreground"
               >
-                <option value="all">Tüm Kitaplar</option>
+                <option value="all">All Books</option>
                 {getUniqueBooks().map(book => (
                   <option key={book} value={book}>{book}</option>
                 ))}
@@ -487,12 +487,12 @@ export default function NotebookPage() {
           >
             <div className="text-6xl mb-4">📚</div>
             <h3 className="text-xl font-semibold text-foreground mb-2">
-              {savedWords.length === 0 ? 'Henüz kelime kaydedilmedi' : 'Arama sonucu bulunamadı'}
+              {savedWords.length === 0 ? 'No words saved yet' : 'No search results found'}
             </h3>
             <p className="text-muted-foreground mb-6">
               {savedWords.length === 0 
-                ? 'Ana sayfada kelime arayıp kaydetmeye başlayın'
-                : 'Farklı bir arama terimi deneyin'
+                ? 'Start searching and saving words on the home page'
+                : 'Try a different search term'
               }
             </p>
             <motion.button
@@ -501,7 +501,7 @@ export default function NotebookPage() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              Ana Sayfaya Dön
+              Return to Home
             </motion.button>
           </motion.div>
         ) : (
@@ -538,16 +538,16 @@ export default function NotebookPage() {
                 <Play className="w-8 h-8 text-primary" />
               </div>
               <h3 className="text-xl font-semibold text-foreground mb-2">
-                🎯 Quiz ve Flashcard
+                🎯 Quiz and Flashcard
               </h3>
               <p className="text-muted-foreground mb-6">
-                Kaydettiğiniz kelimelerle quiz yapın ve öğrenmenizi pekiştirin
+                Take quizzes with your saved words and reinforce your learning
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <motion.button
                   onClick={() => {
                     if (savedWords.length < 4) {
-                      alert('Quiz başlatmak için en az 4 kelime gerekli. Şu anda ' + savedWords.length + ' kelime var.');
+                      alert('At least 4 words are required to start the quiz. Currently there are ' + savedWords.length + ' words.');
                       return;
                     }
                     window.location.href = '/quiz';
@@ -556,18 +556,18 @@ export default function NotebookPage() {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  Quiz Başlat
+                  Start Quiz
                 </motion.button>
                 <motion.button
                   className="px-6 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  Flashcard Modu
+                  Flashcard Mode
                 </motion.button>
               </div>
               <p className="text-xs text-muted-foreground mt-4">
-                Flashcard modu yakında eklenecek
+                Flashcard mode coming soon
               </p>
             </div>
           </motion.div>

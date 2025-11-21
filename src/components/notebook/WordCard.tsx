@@ -14,7 +14,7 @@ interface WordCardProps {
 export default function WordCard({ word, onRemove, onSearch }: WordCardProps) {
   // Get word text and translation (normalized or fallback)
   const wordText = word.word?.word || word.wordString || 'unknown';
-  const translation = word.word?.translation || word.translation || 'çeviri bulunamadı';
+  const translation = word.word?.translation || word.translation || 'translation not found';
   const definition = word.word?.allDefinitions?.[0]?.definition || word.firstDefinition;
 
   const handleRemove = () => {
@@ -62,7 +62,7 @@ export default function WordCard({ word, onRemove, onSearch }: WordCardProps) {
             </div>
             
             <div className="text-xs text-muted-foreground">
-              {new Date(word.savedAt).toLocaleDateString('tr-TR', {
+              {new Date(word.savedAt).toLocaleDateString('en-US', {
                 day: 'numeric',
                 month: 'short'
               })}
@@ -76,7 +76,7 @@ export default function WordCard({ word, onRemove, onSearch }: WordCardProps) {
             className="p-1.5 rounded-full hover:bg-red-100 dark:hover:bg-red-900/20 text-red-500 hover:text-red-600 transition-colors"
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
-            title="Notebook'dan kaldır"
+            title="Remove from notebook"
           >
             <X className="w-3 h-3" />
           </motion.button>

@@ -80,7 +80,7 @@ export default function WordHeader({
     }
 
     if (!bookId) {
-      alert('Kitap bilgisi bulunamadı. Lütfen kitabı tekrar yükleyin.');
+      alert('Book information not found. Please upload the book again.');
       return;
     }
 
@@ -91,7 +91,7 @@ export default function WordHeader({
         // Remove from notebook
         // Note: We need the saved word ID to remove it, but we don't have it here
         // This is a limitation of the current implementation
-        alert('Kelime silme özelliği henüz tamamlanmadı.');
+        alert('Word deletion feature is not yet completed.');
         setIsLoading(false);
         return;
       } else {
@@ -116,7 +116,7 @@ export default function WordHeader({
         onWordSaved?.(savedWord);
       }
     } catch {
-      alert('Kelime kaydedilirken bir hata oluştu.');
+      alert('An error occurred while saving the word.');
     } finally {
       setIsLoading(false);
     }
@@ -167,7 +167,7 @@ export default function WordHeader({
               className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              title="Kelimeyi telaffuz et"
+              title="Pronounce word"
             >
               <Volume2 className="w-5 h-5" />
             </motion.button>
@@ -190,7 +190,7 @@ export default function WordHeader({
           >
             <div className="flex items-center gap-2">
               <BookOpen className="w-4 h-4" />
-              <span>Kitapta {wordCount} kez geçiyor</span>
+              <span>Appears {wordCount} times in book</span>
             </div>
           </motion.div>
         </div>
@@ -228,7 +228,7 @@ export default function WordHeader({
                   className="flex items-center gap-2"
                 >
                   <LogIn className="w-4 h-4" />
-                  <span>Giriş Yap</span>
+                  <span>Sign In</span>
                 </motion.div>
               ) : isSaved ? (
                 <motion.div
@@ -239,7 +239,7 @@ export default function WordHeader({
                   className="flex items-center gap-2"
                 >
                   <Heart className="w-4 h-4 fill-current" />
-                  <span>Kaydedildi</span>
+                  <span>Saved</span>
                 </motion.div>
               ) : (
                 <motion.div
@@ -250,7 +250,7 @@ export default function WordHeader({
                   className="flex items-center gap-2"
                 >
                   <Heart className="w-4 h-4" />
-                  <span>{isLoading ? 'Kaydediliyor...' : 'Kaydet'}</span>
+                  <span>{isLoading ? 'Saving...' : 'Save'}</span>
                 </motion.div>
               )}
             </AnimatePresence>

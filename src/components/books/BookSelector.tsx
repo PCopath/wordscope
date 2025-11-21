@@ -81,7 +81,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
   }, [user, selectedBook, onBookSelect, hasLoaded]);
 
   const refreshBooks = useCallback(async () => {
-    if (!user || isLoading) return; // Zaten yükleniyorsa tekrar çağırma
+    if (!user || isLoading) return; // Don't call again if already loading
     
     setIsLoading(true);
     try {
@@ -149,17 +149,17 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
 
   return (
     <div className="bg-card rounded-lg shadow-md border border-border p-3 md:p-4 mb-4 md:mb-6">
-      <h3 className="text-base md:text-lg font-semibold text-foreground mb-3 md:mb-4">📚 Kitaplarım</h3>
+      <h3 className="text-base md:text-lg font-semibold text-foreground mb-3 md:mb-4">📚 My Books</h3>
       
       {isLoading ? (
         <div className="text-center py-4">
           <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto"></div>
-          <p className="text-muted-foreground mt-2">Kitaplar yükleniyor...</p>
+          <p className="text-muted-foreground mt-2">Loading books...</p>
         </div>
       ) : books.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-muted-foreground mb-4">Henüz kitap yüklenmemiş</p>
-          <p className="text-sm text-muted-foreground/70">Yukarıdaki &quot;Kitap Yükle&quot; bölümünden kitap yükleyebilirsiniz</p>
+          <p className="text-muted-foreground mb-4">No books uploaded yet</p>
+          <p className="text-sm text-muted-foreground/70">You can upload a book from the &quot;Upload Book&quot; section above</p>
         </div>
       ) : (
         <div className="space-y-2 md:space-y-3">
@@ -181,13 +181,13 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
                     {book.title.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                   </h4>
                   <p className="text-xs md:text-sm text-muted-foreground">
-                    Yüklenme: {new Date(book.uploadedAt).toLocaleDateString('tr-TR')}
+                    Uploaded: {new Date(book.uploadedAt).toLocaleDateString('en-US')}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 sm:ml-3">
                   {selectedBook?.id === book.id && (
                     <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/20 dark:bg-primary/30 text-primary dark:text-primary-foreground whitespace-nowrap">
-                      Seçili
+                      Selected
                     </span>
                   )}
                   {book.id && (
@@ -197,10 +197,10 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
                         handleReadBook(book);
                       }}
                       className="inline-flex items-center gap-1.5 md:gap-2 px-2.5 md:px-4 py-2 rounded-lg text-xs md:text-sm font-semibold bg-success/20 dark:bg-success/30 text-success dark:text-success-foreground hover:bg-success/30 dark:hover:bg-success/40 active:bg-success/40 dark:active:bg-success/50 transition-all min-h-[44px] shadow-sm hover:shadow-md whitespace-nowrap"
-                      title="Kitabı tam ekran oku"
+                      title="Read book in full screen"
                     >
                       <span>📖</span>
-                      <span>Tam Ekran Oku</span>
+                      <span>Read Full Screen</span>
                     </button>
                   )}
                 </div>

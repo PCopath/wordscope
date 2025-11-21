@@ -66,7 +66,7 @@ export default function TextViewer({
         <div className="text-center">
           <div className="text-3xl md:text-4xl mb-4">📄</div>
           <p className="text-sm md:text-base text-muted-foreground">
-            Kitap içeriği bulunamadı
+            Book content not found
           </p>
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function TextViewer({
           <div className="text-center py-8 md:py-12">
             <div className="text-3xl md:text-4xl mb-4">📄</div>
             <p className="text-sm md:text-base text-muted-foreground">
-              Bu sayfa boş
+              This page is empty
             </p>
           </div>
         )}

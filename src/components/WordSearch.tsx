@@ -15,7 +15,7 @@ export default function WordSearch({ onSearch, isLoading = false }: WordSearchPr
 
   return (
     <div className="bg-card rounded-lg shadow-md border border-border p-4 md:p-6 mb-4 md:mb-6">
-      <h2 className="text-lg md:text-xl font-semibold text-foreground mb-4">🔍 Kelime Ara</h2>
+      <h2 className="text-lg md:text-xl font-semibold text-foreground mb-4">🔍 Search Word</h2>
       
       <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-3 md:gap-4">
         <div className="flex-1">
@@ -23,7 +23,7 @@ export default function WordSearch({ onSearch, isLoading = false }: WordSearchPr
             type="text"
             value={word}
             onChange={(e) => setWord(e.target.value)}
-            placeholder="Aramak istediğiniz kelimeyi yazın..."
+            placeholder="Type the word you want to search..."
             className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-base"
             disabled={isLoading}
           />
@@ -36,16 +36,16 @@ export default function WordSearch({ onSearch, isLoading = false }: WordSearchPr
           {isLoading ? (
             <div className="flex items-center justify-center">
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-              Aranıyor...
+              Searching...
             </div>
           ) : (
-            'Ara'
+            'Search'
           )}
         </button>
       </form>
       
       <p className="text-sm text-muted-foreground mt-3">
-        Kitapta geçen cümleleri ve Türkçe çevirisini görmek için bir kelime arayın.
+        Search for a word to see sentences from the book and their translation.
       </p>
     </div>
   );

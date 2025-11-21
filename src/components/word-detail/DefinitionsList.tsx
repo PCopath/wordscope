@@ -26,10 +26,10 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
       >
         <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" />
-          📖 Tanımlar
+          📖 Definitions
         </h3>
         <p className="text-muted-foreground text-center py-8">
-          Bu kelime için tanım bulunamadı.
+          No definition found for this word.
         </p>
       </motion.div>
     );
@@ -90,14 +90,14 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
                 {definition.example && (
                   <div className="mt-2 p-2 bg-muted/50 dark:bg-muted/30 rounded border-l-2 border-primary/30">
                     <p className="text-xs text-foreground">
-                      <span className="font-medium">Örnek:</span> {definition.example}
+                      <span className="font-medium">Example:</span> {definition.example}
                     </p>
                   </div>
                 )}
                 
                 {(definition.synonyms && definition.synonyms.length > 0) && (
                   <div className="mt-1 flex flex-wrap gap-1">
-                    <span className="text-xs text-muted-foreground">Eş:</span>
+                    <span className="text-xs text-muted-foreground">Syn:</span>
                     {definition.synonyms.slice(0, 2).map((synonym, synIndex) => (
                       <span
                         key={synIndex}
@@ -116,7 +116,7 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
                 
                 {(definition.antonyms && definition.antonyms.length > 0) && (
                   <div className="mt-1 flex flex-wrap gap-1">
-                    <span className="text-xs text-muted-foreground">Zıt:</span>
+                    <span className="text-xs text-muted-foreground">Ant:</span>
                     {definition.antonyms.slice(0, 1).map((antonym, antIndex) => (
                       <span
                         key={antIndex}

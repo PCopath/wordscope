@@ -44,10 +44,10 @@ export default function BookSentences({
     <div className="mb-6">
       <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center justify-between">
         <span className="flex items-center">
-          📖 Kitapta Bulunan Cümleler
+          📖 Sentences from Book
         </span>
         <span className="text-sm text-muted-foreground font-normal">
-          (Sayfa {currentPage} / {totalPages})
+          (Page {currentPage} / {totalPages})
         </span>
       </h3>
       <div className="space-y-3">
@@ -65,15 +65,15 @@ export default function BookSentences({
               {/* Sayfa numarası badge'i */}
               <div className="absolute top-2 right-2 flex flex-col gap-2">
                 <span className="bg-primary text-primary-foreground text-xs font-medium px-2 py-1 rounded-full">
-                  📄 Sayfa {sentenceData.pageNumber}
+                  📄 Page {sentenceData.pageNumber}
                 </span>
                 {bookId && (
                   <button
                     onClick={() => handleShowInBook(sentenceData.pageNumber)}
                     className="bg-success hover:bg-success/90 text-success-foreground text-xs font-medium px-2 py-1 rounded-full transition-colors min-h-[32px] flex items-center justify-center"
-                    title="Kitapta göster"
+                    title="Show in book"
                   >
-                    📖 Kitapta Göster
+                    📖 Show in Book
                   </button>
                 )}
               </div>
@@ -116,7 +116,7 @@ export default function BookSentences({
             disabled={currentPage === 1}
             className="px-3 py-2 text-sm font-medium text-muted-foreground bg-card border border-border rounded-md hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            ← Önceki
+            ← Previous
           </button>
           
           <div className="flex space-x-1">
@@ -153,7 +153,7 @@ export default function BookSentences({
             disabled={currentPage === totalPages}
             className="px-3 py-2 text-sm font-medium text-muted-foreground bg-card border border-border rounded-md hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            Sonraki →
+            Next →
           </button>
         </div>
       )}

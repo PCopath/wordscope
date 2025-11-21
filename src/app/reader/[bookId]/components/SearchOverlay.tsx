@@ -36,7 +36,7 @@ export default function SearchOverlay({
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center space-x-2">
             <span className="text-sm font-medium text-foreground">
-              Arama Sonuçları
+              Search Results
             </span>
             <span className="text-xs text-muted-foreground">
               &ldquo;{searchTerm}&rdquo;
@@ -45,7 +45,7 @@ export default function SearchOverlay({
           <button
             onClick={onClose}
             className="flex items-center justify-center w-6 h-6 rounded hover:bg-muted transition-colors"
-            aria-label="Aramayı kapat"
+            aria-label="Close search"
           >
             <X className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -55,10 +55,10 @@ export default function SearchOverlay({
           <div className="text-sm text-muted-foreground">
             {totalMatches > 0 ? (
               <>
-                {currentMatchIndex + 1} / {totalMatches} sonuç
+                {currentMatchIndex + 1} / {totalMatches} results
               </>
             ) : (
-              'Sonuç bulunamadı'
+              'No results found'
             )}
           </div>
 
@@ -68,7 +68,7 @@ export default function SearchOverlay({
                 onClick={onPreviousMatch}
                 disabled={currentMatchIndex <= 0}
                 className="flex items-center justify-center w-8 h-8 rounded bg-muted hover:bg-muted/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                aria-label="Önceki sonuç"
+                aria-label="Previous result"
               >
                 <ChevronUp className="w-4 h-4 text-muted-foreground" />
               </button>
@@ -77,7 +77,7 @@ export default function SearchOverlay({
                 onClick={onNextMatch}
                 disabled={currentMatchIndex >= totalMatches - 1}
                 className="flex items-center justify-center w-8 h-8 rounded bg-muted hover:bg-muted/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                aria-label="Sonraki sonuç"
+                aria-label="Next result"
               >
                 <ChevronDown className="w-4 h-4 text-muted-foreground" />
               </button>

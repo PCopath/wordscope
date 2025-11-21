@@ -340,7 +340,7 @@ export default function Home() {
   // Word search handler (updated from ReaderClient)
   const handleWordSearch = useCallback(async (word: string) => {
     if (!book || !book.text) {
-      alert('Lütfen önce bir kitap yükleyin.');
+      alert('Please upload a book first.');
       return;
     }
 
@@ -454,7 +454,7 @@ export default function Home() {
             const result = await translateWithGoogle(word, targetLanguage, sourceLanguage);
             translation = result.translatedText;
             } catch {
-              translation = `${word}: çeviri bulunamadı`;
+              translation = `${word}: translation not found`;
             }
         }
         
@@ -541,7 +541,7 @@ export default function Home() {
       const info = clientStorage.getCacheInfo();
       setCacheInfo(info);
     } catch {
-      alert('Arama sırasında bir hata oluştu.');
+      alert('An error occurred during search.');
     } finally {
       setIsWordSearching(false);
       setIsSearching(false);
@@ -549,21 +549,21 @@ export default function Home() {
   }, [book, translationCache, sourceLanguage, targetLanguage]);
 
   const handleClearAllCache = () => {
-    if (confirm('Tüm cache\'i temizlemek istediğinizden emin misiniz? Bu işlem geri alınamaz.')) {
+    if (confirm('Are you sure you want to clear all cache? This action cannot be undone.')) {
       clientStorage.clearAllCache();
       setSearchResult(null);
       const info = clientStorage.getCacheInfo();
       setCacheInfo(info);
-      alert('Tüm cache temizlendi! Artık kelimeler tekrar API\'den çekilecek.');
+      alert('All cache cleared! Words will now be fetched from the API again.');
     }
   };
 
   const handleClearWordCache = (word: string) => {
-    if (confirm(`"${word}" kelimesinin cache\'ini temizlemek istediğinizden emin misiniz?`)) {
+    if (confirm(`Are you sure you want to clear the cache for "${word}"?`)) {
       clientStorage.clearWordCache(word);
       const info = clientStorage.getCacheInfo();
       setCacheInfo(info);
-      alert(`"${word}" kelimesinin cache'i temizlendi!`);
+      alert(`Cache for "${word}" has been cleared!`);
     }
   };
 

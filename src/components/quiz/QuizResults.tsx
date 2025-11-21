@@ -45,12 +45,12 @@ export default function QuizResults({
   };
 
   const getScoreMessage = (score: number) => {
-    if (score >= 90) return 'Mükemmel! 🎉';
-    if (score >= 80) return 'Harika! 👏';
-    if (score >= 70) return 'İyi iş! 👍';
-    if (score >= 60) return 'Fena değil! 😊';
-    if (score >= 50) return 'Daha iyisini yapabilirsin! 💪';
-    return 'Tekrar çalışman gerekiyor! 📚';
+    if (score >= 90) return 'Excellent! 🎉';
+    if (score >= 80) return 'Great! 👏';
+    if (score >= 70) return 'Good job! 👍';
+    if (score >= 60) return 'Not bad! 😊';
+    if (score >= 50) return 'You can do better! 💪';
+    return 'You need to study more! 📚';
   };
 
   const getScoreIcon = (score: number) => {
@@ -90,7 +90,7 @@ export default function QuizResults({
               transition={{ delay: 0.3 }}
               className="text-3xl font-bold text-foreground mb-2"
             >
-              Quiz Tamamlandı!
+              Quiz Completed!
             </motion.h2>
             
             <motion.p
@@ -115,7 +115,7 @@ export default function QuizResults({
                 {score}%
               </div>
               <p className="text-lg text-muted-foreground">
-                {stats.correct} / {stats.total} doğru
+                {stats.correct} / {stats.total} correct
               </p>
             </motion.div>
 
@@ -134,7 +134,7 @@ export default function QuizResults({
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                   {stats.correct}
                 </p>
-                <p className="text-sm text-green-600 dark:text-green-400">Doğru</p>
+                <p className="text-sm text-green-600 dark:text-green-400">Correct</p>
               </motion.div>
 
               <motion.div
@@ -145,7 +145,7 @@ export default function QuizResults({
                 <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                   {stats.wrong}
                 </p>
-                <p className="text-sm text-red-600 dark:text-red-400">Yanlış</p>
+                <p className="text-sm text-red-600 dark:text-red-400">Wrong</p>
               </motion.div>
 
               <motion.div
@@ -156,7 +156,7 @@ export default function QuizResults({
                 <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                   {durationMinutes}m
                 </p>
-                <p className="text-sm text-blue-600 dark:text-blue-400">Süre</p>
+                <p className="text-sm text-blue-600 dark:text-blue-400">Duration</p>
               </motion.div>
 
               <motion.div
@@ -167,7 +167,7 @@ export default function QuizResults({
                 <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
                   {stats.total}
                 </p>
-                <p className="text-sm text-purple-600 dark:text-purple-400">Toplam</p>
+                <p className="text-sm text-purple-600 dark:text-purple-400">Total</p>
               </motion.div>
             </motion.div>
 
@@ -185,7 +185,7 @@ export default function QuizResults({
                 whileTap={{ scale: 0.95 }}
               >
                 <RotateCcw className="w-4 h-4" />
-                <span>Yeniden Başlat</span>
+                <span>Restart</span>
               </motion.button>
 
               {stats.wrongQuestions.length > 0 && (
@@ -196,7 +196,7 @@ export default function QuizResults({
                   whileTap={{ scale: 0.95 }}
                 >
                   <BookOpen className="w-4 h-4" />
-                  <span>Yanlışları Tekrarla</span>
+                  <span>Review Wrong Answers</span>
                 </motion.button>
               )}
 
@@ -207,7 +207,7 @@ export default function QuizResults({
                 whileTap={{ scale: 0.95 }}
               >
                 <Home className="w-4 h-4" />
-                <span>Ana Sayfa</span>
+                <span>Home</span>
               </motion.button>
             </motion.div>
           </div>
@@ -227,7 +227,7 @@ export default function QuizResults({
               className="flex items-center justify-between w-full text-left"
             >
               <h3 className="text-lg font-semibold text-foreground">
-                Detaylı Sonuçlar
+                Detailed Results
               </h3>
               <motion.div
                 animate={{ rotate: showDetails ? 180 : 0 }}
@@ -279,17 +279,17 @@ export default function QuizResults({
                           
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs text-muted-foreground">Senin cevabın:</span>
+                              <span className="text-xs text-muted-foreground">Your answer:</span>
                               <span className={`text-sm font-medium ${
                                 isCorrect ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                               }`}>
-                                {userAnswer || 'Cevap verilmedi'}
+                                {userAnswer || 'No answer'}
                               </span>
                             </div>
                             
                             {!isCorrect && (
                               <div className="flex items-center gap-2">
-                                <span className="text-xs text-muted-foreground">Doğru cevap:</span>
+                                <span className="text-xs text-muted-foreground">Correct answer:</span>
                                 <span className="text-sm font-medium text-green-600 dark:text-green-400">
                                   {question.correctAnswer}
                                 </span>

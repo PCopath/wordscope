@@ -71,17 +71,17 @@ export default function QuizQuestion({
   const getQuestionTypeLabel = () => {
     switch (question.type) {
       case 'translation':
-        return 'Çeviri Sorusu';
+        return 'Translation Question';
       case 'definition':
-        return 'Tanım Sorusu';
+        return 'Definition Question';
       case 'usage':
         // AI cümlelerinden oluşturulan sorular için özel etiket
         if (question.usageSource === 'ai') {
-          return 'AI Kullanım Sorusu';
+          return 'AI Usage Question';
         }
-        return 'Kullanım Sorusu';
+        return 'Usage Question';
       default:
-        return 'Quiz Sorusu';
+        return 'Quiz Question';
     }
   };
 
@@ -107,7 +107,7 @@ export default function QuizQuestion({
                   {getQuestionTypeLabel()}
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  Soru {questionNumber} / {totalQuestions}
+                  Question {questionNumber} / {totalQuestions}
                 </p>
               </div>
             </div>
@@ -249,11 +249,11 @@ export default function QuizQuestion({
                   <p className={`font-semibold ${
                     isCorrect ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'
                   }`}>
-                    {isCorrect ? 'Doğru!' : 'Yanlış!'}
+                    {isCorrect ? 'Correct!' : 'Wrong!'}
                   </p>
                   {!isCorrect && (
                     <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                      Doğru cevap: <strong>{question.correctAnswer}</strong>
+                      Correct answer: <strong>{question.correctAnswer}</strong>
                     </p>
                   )}
                 </div>

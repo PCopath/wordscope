@@ -243,7 +243,7 @@ export default function ReaderClient({
   // Word search handler (same as main page)
   const handleWordSearch = useCallback(async (word: string) => {
     if (!book.text) {
-      alert('Kitap metni bulunamadı.')
+      alert('Book text not found.')
       return
     }
 
@@ -299,7 +299,7 @@ export default function ReaderClient({
             const result = await translateWithGoogle(word, targetLanguage, sourceLanguage)
             translation = result.translatedText
           } catch {
-            translation = `${word}: çeviri bulunamadı`
+            translation = `${word}: translation not found`
           }
         }
         
@@ -381,7 +381,7 @@ export default function ReaderClient({
       clientStorage.saveSearchResult(word, result)
       setWordSearchResult(result)
     } catch {
-      alert('Arama sırasında bir hata oluştu.')
+      alert('An error occurred during search.')
     } finally {
       setIsWordSearching(false)
     }

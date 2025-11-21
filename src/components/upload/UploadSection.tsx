@@ -27,18 +27,18 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
   // Tarih formatlamasını client-side'da yap
   useEffect(() => {
     if (uploadedBook && isClient) {
-      setFormattedDate(new Date(uploadedBook.uploadedAt).toLocaleDateString('tr-TR'));
+      setFormattedDate(new Date(uploadedBook.uploadedAt).toLocaleDateString('en-US'));
     }
   }, [uploadedBook, isClient]);
 
   const handleFileUpload = async (file: File) => {
     if (file.type !== 'application/pdf') {
-      setUploadError('Lütfen sadece PDF dosyası yükleyin.');
+      setUploadError('Please upload only PDF files.');
       return;
     }
 
     if (!user) {
-      setUploadError('Kitap yüklemek için giriş yapmanız gerekiyor.');
+      setUploadError('You need to sign in to upload a book.');
       return;
     }
 
@@ -80,7 +80,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
         onBookUploaded(bookData);
       }
     } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Dosya yüklenirken hata oluştu.');
+      setUploadError(error instanceof Error ? error.message : 'An error occurred while uploading the file.');
     } finally {
       setIsUploading(false);
     }
@@ -125,7 +125,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
         variants={fadeInUp}
       >
         <FileText className="w-4 h-4 md:w-5 md:h-5 lg:w-6 lg:h-6 text-primary" />
-        📚 Kitap Yükle
+        📚 Upload Book
       </motion.h2>
       
       {!user && (
@@ -138,7 +138,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             <p className="text-blue-800 dark:text-blue-200 text-sm">
-              Kitap yüklemek için giriş yapmanız gerekiyor.
+              You need to sign in to upload a book.
             </p>
           </div>
         </motion.div>
@@ -168,7 +168,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
                   {uploadedBook.title}
                 </h3>
                 <p className="text-green-600 dark:text-green-400 text-xs md:text-sm">
-                  Yüklendi: {isClient ? formattedDate : 'Yükleniyor...'}
+                  Uploaded: {isClient ? formattedDate : 'Loading...'}
                 </p>
               </div>
             </div>
@@ -223,10 +223,10 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
                 
                 <div className="space-y-1 md:space-y-1.5">
                   <p className="text-sm md:text-base lg:text-lg font-medium text-foreground">
-                    {isUploading ? 'PDF işleniyor...' : 'PDF dosyası seçin veya sürükleyin'}
+                    {isUploading ? 'Processing PDF...' : 'Select or drag PDF file'}
                   </p>
                   <p className="text-xs md:text-sm text-muted-foreground">
-                    İngilizce kitabınızı yükleyin ve kelime aramaya başlayın
+                    Upload your book and start searching for words
                   </p>
                 </div>
 
@@ -237,7 +237,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
                     className="flex items-center gap-2 text-primary"
                   >
                     <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                    <span className="text-sm">İşleniyor...</span>
+                    <span className="text-sm">Processing...</span>
                   </motion.div>
                 )}
               </label>

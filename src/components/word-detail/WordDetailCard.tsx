@@ -66,9 +66,9 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
       >
         <div className="text-center text-muted-foreground py-8 md:py-12">
           <div className="text-4xl md:text-6xl mb-4 md:mb-6">🔍</div>
-          <h3 className="text-lg md:text-xl font-semibold mb-2">Kelime Arayın</h3>
+          <h3 className="text-lg md:text-xl font-semibold mb-2">Search for a Word</h3>
           <p className="text-xs md:text-sm">
-            Bir kelime arayarak detaylı sonuçları burada görebilirsiniz.
+            Search for a word to see detailed results here.
           </p>
         </div>
       </motion.div>
@@ -133,7 +133,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
             >
               <div className="text-center text-muted-foreground py-6 md:py-8">
                 <div className="text-3xl md:text-4xl mb-3 md:mb-4">😔</div>
-                <p className="text-sm md:text-base">Bu kelime için cümle bulunamadı.</p>
+                <p className="text-sm md:text-base">No sentences found for this word.</p>
               </div>
             </motion.div>
           )}
