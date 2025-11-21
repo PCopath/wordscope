@@ -53,18 +53,18 @@ export default function ReaderToolbar({
     }
   }, [])
 
-  // onSearchChange callback'ini güncel tut
+  // Keep onSearchChange callback up to date
   useEffect(() => {
     onSearchChangeRef.current = onSearchChange
   }, [onSearchChange])
 
-  // İlk mount'ta searchTerm'i set et
+  // Set searchTerm on first mount
   useEffect(() => {
     setLocalSearchTerm(searchTerm || '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []) // Sadece mount'ta çalış
+  }, []) // Only run on mount
 
-  // Search term değiştiğinde sadece PDF/text highlight için parent'a bildir (debounce ile)
+  // Notify parent when search term changes for PDF/text highlighting only (with debounce)
   useEffect(() => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current)
@@ -181,7 +181,7 @@ export default function ReaderToolbar({
     }
   }
 
-  // Kelime araması yap
+  // Perform word search
   const handleWordSearch = (word?: string) => {
     const term = word || localSearchTerm.trim()
     if (term && onWordSearch && hasBookText && !isWordSearching) {
@@ -220,7 +220,7 @@ export default function ReaderToolbar({
     <div className="bg-card border-b border-border shadow-sm">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
         <div className="flex items-center justify-between min-h-[64px] md:h-16">
-          {/* Sol taraf - Geri butonu ve kitap adı */}
+          {/* Left side - Back button and book title */}
           <div className="flex items-center space-x-4">
             <button
               onClick={handleBackClick}
@@ -237,7 +237,7 @@ export default function ReaderToolbar({
             </div>
           </div>
 
-          {/* Orta - Sayfa navigasyonu (mobilde gizle) */}
+          {/* Center - Page navigation (hidden on mobile) */}
           <div className="hidden md:flex items-center space-x-2">
             <button
               onClick={onPreviousPage}
@@ -273,7 +273,7 @@ export default function ReaderToolbar({
             </button>
           </div>
 
-          {/* Sağ taraf - Geliştirilmiş Arama */}
+          {/* Right side - Enhanced Search */}
           <div className="flex items-center gap-1.5 md:gap-2 flex-1 md:flex-initial md:min-w-[400px] lg:min-w-[500px] max-w-[600px] ml-1 md:ml-2">
             <form 
               onSubmit={(e) => { e.preventDefault(); handleWordSearch(); }} 
@@ -378,7 +378,7 @@ export default function ReaderToolbar({
           </div>
         </div>
 
-        {/* Mobil sayfa navigasyonu */}
+        {/* Mobile page navigation */}
         <div className="md:hidden pb-2.5 md:pb-3 flex items-center justify-center px-3">
           <div className="flex items-center gap-2">
             <button

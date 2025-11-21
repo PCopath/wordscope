@@ -45,7 +45,7 @@ export default function DefinitionsList({ definitions }: DefinitionsListProps) {
     >
       <h3 className="text-lg font-semibold text-foreground mb-6 flex items-center gap-2">
         <BookOpen className="w-5 h-5 text-primary" />
-        📖 Tanımlar
+        📖 Definitions
       </h3>
 
       <motion.div

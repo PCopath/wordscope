@@ -16,7 +16,7 @@ interface WordDetailCardProps {
   bookTitle?: string;
   bookId?: string;
   onWordSaved?: (newWord: SavedWord) => void;
-  onShowInBook?: (pageNumber: number, word: string) => void; // Ana sayfadaki PDF viewer'da göstermek için callback
+  onShowInBook?: (pageNumber: number, word: string) => void; // Callback to show in main page PDF viewer
 }
 
 export default function WordDetailCard({ result, isLoading = false, onPageChange, bookTitle, bookId, onWordSaved, onShowInBook }: WordDetailCardProps) {

@@ -14,7 +14,7 @@ export default function LearningPairSelector() {
       
       <div className="space-y-2">
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-muted-foreground">Source Language</label>
+          <label className="text-xs text-muted-foreground">From</label>
           <select 
             value={sourceLanguage} 
             onChange={(e) => setSourceLanguage(e.target.value as SourceLanguageCode)}
@@ -29,7 +29,7 @@ export default function LearningPairSelector() {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-muted-foreground">Target Language</label>
+          <label className="text-xs text-muted-foreground">To</label>
           <select 
             value={targetLanguage} 
             onChange={(e) => setTargetLanguage(e.target.value as TargetLanguageCode)}
