@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, XCircle, Clock, BookOpen } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, BookOpen, RotateCw, Pencil, HelpCircle } from 'lucide-react';
 import { QuizQuestion as QuizQuestionType } from '@/types';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
 
@@ -58,13 +58,13 @@ export default function QuizQuestion({
   const getQuestionIcon = () => {
     switch (question.type) {
       case 'translation':
-        return '🔄';
+        return <RotateCw className="w-6 h-6" />;
       case 'definition':
-        return '📖';
+        return <BookOpen className="w-6 h-6" />;
       case 'usage':
-        return '✏️';
+        return <Pencil className="w-6 h-6" />;
       default:
-        return '❓';
+        return <HelpCircle className="w-6 h-6" />;
     }
   };
 
@@ -101,7 +101,7 @@ export default function QuizQuestion({
         <div className="bg-gradient-to-r from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 p-6 border-b border-border">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <span className="text-2xl">{getQuestionIcon()}</span>
+              <div className="text-primary">{getQuestionIcon()}</div>
               <div>
                 <h3 className="text-lg font-semibold text-foreground">
                   {getQuestionTypeLabel()}

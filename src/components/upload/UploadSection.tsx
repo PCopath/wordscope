@@ -125,7 +125,7 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
         variants={fadeInUp}
       >
         <FileText className="w-4 h-4 md:w-5 md:h-5 lg:w-6 lg:h-6 text-primary" />
-        📚 Upload Book
+        Upload Book
       </motion.h2>
       
       {!user && (

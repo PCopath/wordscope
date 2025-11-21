@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { BookOpen, FileText } from 'lucide-react';
 
 interface BookSentencesProps {
   bookSentences: { sentence: string; pageNumber: number }[];
@@ -43,8 +44,9 @@ export default function BookSentences({
   return (
     <div className="mb-6">
       <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center justify-between">
-        <span className="flex items-center">
-          📖 Sentences from Book
+        <span className="flex items-center gap-2">
+          <BookOpen className="w-5 h-5 text-primary" />
+          Sentences from Book
         </span>
         <span className="text-sm text-muted-foreground font-normal">
           (Page {currentPage} / {totalPages})
@@ -64,8 +66,9 @@ export default function BookSentences({
             >
               {/* Page number badge */}
               <div className="absolute top-2 right-2 flex flex-col gap-2">
-                <span className="bg-primary text-primary-foreground text-xs font-medium px-2 py-1 rounded-full">
-                  📄 Page {sentenceData.pageNumber}
+                <span className="bg-primary text-primary-foreground text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1">
+                  <FileText className="w-3 h-3" />
+                  Page {sentenceData.pageNumber}
                 </span>
                 {bookId && (
                   <button
@@ -73,7 +76,8 @@ export default function BookSentences({
                     className="bg-success hover:bg-success/90 text-success-foreground text-xs font-medium px-2 py-1 rounded-full transition-colors min-h-[32px] flex items-center justify-center"
                     title="Show in book"
                   >
-                    📖 Show in Book
+                    <BookOpen className="w-3 h-3" />
+                    <span>Show in Book</span>
                   </button>
                 )}
               </div>

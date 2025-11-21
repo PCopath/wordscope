@@ -10,7 +10,14 @@ import {
   BookOpen, 
   Clock,
   Target,
-  TrendingUp
+  TrendingUp,
+  Trophy,
+  Medal,
+  PartyPopper,
+  Hand,
+  ThumbsUp,
+  Smile,
+  Dumbbell
 } from 'lucide-react';
 import { QuizQuestion, QuizSession } from '@/types';
 import { getQuizStats } from '@/lib/quiz-generator';
@@ -45,18 +52,27 @@ export default function QuizResults({
   };
 
   const getScoreMessage = (score: number) => {
-    if (score >= 90) return 'Excellent! 🎉';
-    if (score >= 80) return 'Great! 👏';
-    if (score >= 70) return 'Good job! 👍';
-    if (score >= 60) return 'Not bad! 😊';
-    if (score >= 50) return 'You can do better! 💪';
-    return 'You need to study more! 📚';
+    if (score >= 90) return 'Excellent!';
+    if (score >= 80) return 'Great!';
+    if (score >= 70) return 'Good job!';
+    if (score >= 60) return 'Not bad!';
+    if (score >= 50) return 'You can do better!';
+    return 'You need to study more!';
   };
 
   const getScoreIcon = (score: number) => {
-    if (score >= 80) return '🏆';
-    if (score >= 60) return '🥈';
-    return '🥉';
+    if (score >= 80) return <Trophy className="w-16 h-16 text-yellow-500" />;
+    if (score >= 60) return <Medal className="w-16 h-16 text-gray-400" />;
+    return <Medal className="w-16 h-16 text-amber-600" />;
+  };
+
+  const getScoreMessageIcon = (score: number) => {
+    if (score >= 90) return <PartyPopper className="w-5 h-5 inline-block ml-1" />;
+    if (score >= 80) return <Hand className="w-5 h-5 inline-block ml-1" />;
+    if (score >= 70) return <ThumbsUp className="w-5 h-5 inline-block ml-1" />;
+    if (score >= 60) return <Smile className="w-5 h-5 inline-block ml-1" />;
+    if (score >= 50) return <Dumbbell className="w-5 h-5 inline-block ml-1" />;
+    return <BookOpen className="w-5 h-5 inline-block ml-1" />;
   };
 
   return (
@@ -79,7 +95,7 @@ export default function QuizResults({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-              className="text-6xl mb-4"
+              className="flex justify-center mb-4"
             >
               {getScoreIcon(score)}
             </motion.div>
@@ -97,9 +113,10 @@ export default function QuizResults({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="text-muted-foreground"
+              className="text-muted-foreground flex items-center justify-center gap-1"
             >
               {getScoreMessage(score)}
+              {getScoreMessageIcon(score)}
             </motion.p>
           </div>
 

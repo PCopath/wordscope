@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Search, Trash2, Download, Play, BookMarked, ChevronDown, FileText, FileJson } from 'lucide-react';
+import { BookOpen, Search, Trash2, Download, Play, BookMarked, ChevronDown, FileText, FileJson, Target } from 'lucide-react';
 import Image from 'next/image';
 import { SavedWord } from '@/types';
 import { clientStorage } from '@/lib/db';
@@ -485,7 +485,9 @@ export default function NotebookPage() {
             transition={{ delay: 0.3 }}
             className="bg-card rounded-2xl p-12 border border-border text-center"
           >
-            <div className="text-6xl mb-4">📚</div>
+            <div className="mb-4">
+              <BookOpen className="w-16 h-16 text-muted-foreground mx-auto" />
+            </div>
             <h3 className="text-xl font-semibold text-foreground mb-2">
               {savedWords.length === 0 ? 'No words saved yet' : 'No search results found'}
             </h3>
@@ -537,8 +539,9 @@ export default function NotebookPage() {
               <div className="w-16 h-16 bg-primary/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <Play className="w-8 h-8 text-primary" />
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">
-                🎯 Quiz and Flashcard
+              <h3 className="text-xl font-semibold text-foreground mb-2 flex items-center gap-2 justify-center">
+                <Target className="w-5 h-5 text-primary" />
+                Quiz and Flashcard
               </h3>
               <p className="text-muted-foreground mb-6">
                 Take quizzes with your saved words and reinforce your learning

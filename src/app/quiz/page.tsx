@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, BookOpen } from 'lucide-react';
+import { ArrowLeft, BookOpen, Target } from 'lucide-react';
 import { SavedWord, QuizSettings, QuizSession } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { generateQuiz } from '@/lib/quiz-generator';
@@ -197,7 +197,9 @@ export default function QuizPage() {
             transition={smoothTransition}
             className="bg-card rounded-2xl shadow-lg border border-border p-8 text-center"
           >
-            <div className="text-6xl mb-6">📚</div>
+            <div className="mb-6">
+              <BookOpen className="w-24 h-24 text-muted-foreground mx-auto" />
+            </div>
             <h2 className="text-2xl font-bold text-foreground mb-4">
               {savedWords.length === 0 ? 'No Words' : 'Insufficient Word Count'}
             </h2>
@@ -270,8 +272,9 @@ export default function QuizPage() {
               </motion.button>
               <div className="flex items-center gap-2">
                 <BookOpen className="w-6 h-6 text-primary" />
-                <h1 className="text-xl font-bold text-foreground">
-                  🎯 Word Quiz
+                <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
+                  <Target className="w-6 h-6 text-primary" />
+                  Word Quiz
                 </h1>
               </div>
             </div>

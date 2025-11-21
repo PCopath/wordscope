@@ -42,7 +42,7 @@ export default function CacheManagement({
             </div>
             <div>
               <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                🗄️ Cache Management
+                Cache Management
               </h3>
               <p className="text-muted-foreground text-sm">
                 <strong>{totalCachedWords}</strong> words cached

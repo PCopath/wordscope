@@ -51,7 +51,7 @@ export default function BookSentencesList({
       >
         <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" />
-          📚 Sentences from Book
+          Sentences from Book
         </h3>
         <p className="text-muted-foreground text-center py-8">
           No sentences found in book for this word.
@@ -93,7 +93,7 @@ export default function BookSentencesList({
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" />
-          📚 Sentences from Book
+          Sentences from Book
         </h3>
         
         {totalPages > 1 && (
@@ -144,7 +144,8 @@ export default function BookSentencesList({
                           whileTap={{ scale: 0.95 }}
                           title="Show in book"
                         >
-                          📖 Show in Book
+                          <BookOpen className="w-3 h-3" />
+                          <span>Show in Book</span>
                         </motion.button>
                       )}
                     </div>

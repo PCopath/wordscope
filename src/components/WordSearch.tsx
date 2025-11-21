@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Search } from 'lucide-react';
 import { WordSearchProps } from '@/types';
 
 export default function WordSearch({ onSearch, isLoading = false }: WordSearchProps) {
@@ -15,7 +16,10 @@ export default function WordSearch({ onSearch, isLoading = false }: WordSearchPr
 
   return (
     <div className="bg-card rounded-lg shadow-md border border-border p-4 md:p-6 mb-4 md:mb-6">
-      <h2 className="text-lg md:text-xl font-semibold text-foreground mb-4">🔍 Search Word</h2>
+      <h2 className="text-lg md:text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Search className="w-5 h-5 text-primary" />
+        Search Word
+      </h2>
       
       <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-3 md:gap-4">
         <div className="flex-1">

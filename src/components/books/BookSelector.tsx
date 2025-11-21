@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { BookOpen } from 'lucide-react';
 import { BookData } from '@/types';
 import { getBooksByUser } from '@/lib/supabase/books';
 import { useAuth } from '@/context/AuthContext';
@@ -149,7 +150,10 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
 
   return (
     <div className="bg-card rounded-lg shadow-md border border-border p-3 md:p-4 mb-4 md:mb-6">
-      <h3 className="text-base md:text-lg font-semibold text-foreground mb-3 md:mb-4">📚 My Books</h3>
+      <h3 className="text-base md:text-lg font-semibold text-foreground mb-3 md:mb-4 flex items-center gap-2">
+        <BookOpen className="w-5 h-5 text-primary" />
+        My Books
+      </h3>
       
       {isLoading ? (
         <div className="text-center py-4">
@@ -199,7 +203,7 @@ export default function BookSelector({ selectedBook, onBookSelect, onBookUploade
                       className="inline-flex items-center gap-1.5 md:gap-2 px-2.5 md:px-4 py-2 rounded-lg text-xs md:text-sm font-semibold bg-success/20 dark:bg-success/30 text-success dark:text-success-foreground hover:bg-success/30 dark:hover:bg-success/40 active:bg-success/40 dark:active:bg-success/50 transition-all min-h-[44px] shadow-sm hover:shadow-md whitespace-nowrap"
                       title="Read book in full screen"
                     >
-                      <span>📖</span>
+                      <BookOpen className="w-4 h-4" />
                       <span>Read Full Screen</span>
                     </button>
                   )}
