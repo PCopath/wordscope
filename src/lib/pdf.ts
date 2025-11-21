@@ -4,9 +4,12 @@ let pdfjsLib: unknown = null;
 async function getPdfJs() {
   if (!pdfjsLib && typeof window !== 'undefined') {
     pdfjsLib = await import('pdfjs-dist');
-    // Configure PDF.js worker
+    // Configure PDF.js worker - CDN'den yükle
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (pdfjsLib as any).GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+    const pdfjs = pdfjsLib as any;
+    if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+      pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+    }
   }
   return pdfjsLib;
 }
