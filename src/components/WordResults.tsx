@@ -1,5 +1,6 @@
 'use client';
 
+import { Search, Frown } from 'lucide-react';
 import { WordResultsProps } from '@/types';
 import { WordHeader, WordDefinitions, BookSentences, ExampleSentences } from './WordResults/index';
 
@@ -28,8 +29,10 @@ export default function WordResults({ result, isLoading = false, onPageChange, b
     return (
       <div className="bg-card rounded-lg shadow-md border border-border p-6">
           <div className="text-center text-muted-foreground">
-          <div className="text-4xl mb-4">🔍</div>
-          <p>Bir kelime arayarak sonuçları burada görebilirsiniz.</p>
+          <div className="flex justify-center mb-4">
+            <Search className="w-16 h-16 text-muted-foreground" />
+          </div>
+          <p>Search for a word to see results here.</p>
         </div>
       </div>
     );
@@ -66,8 +69,10 @@ export default function WordResults({ result, isLoading = false, onPageChange, b
 
       {result.bookSentences.length === 0 && result.exampleSentences.length === 0 && (
         <div className="text-center text-muted-foreground py-8">
-          <div className="text-4xl mb-4">😔</div>
-          <p>Bu kelime için cümle bulunamadı.</p>
+          <div className="flex justify-center mb-4">
+            <Frown className="w-16 h-16 text-muted-foreground" />
+          </div>
+          <p>No sentences found for this word.</p>
         </div>
       )}
     </div>

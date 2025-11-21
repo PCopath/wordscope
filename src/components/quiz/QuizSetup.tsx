@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Play, BookOpen, AlertCircle } from 'lucide-react';
+import { Play, BookOpen, AlertCircle, Target } from 'lucide-react';
 import { SavedWord, QuizSettings } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
@@ -44,7 +44,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
 
   const handleStartQuiz = () => {
     if (savedWords.length < 4) {
-      alert('Quiz başlatmak için en az 4 kelime gerekli!');
+      alert('At least 4 words are required to start the quiz!');
       return;
     }
     
@@ -55,7 +55,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
     
     
     if (availableWords.length < 4) {
-      alert('Seçilen kitaplarda yeterli kelime yok! En az 4 kelime gerekli.');
+      alert('Insufficient words in selected books! At least 4 words are required.');
       return;
     }
     
@@ -116,11 +116,12 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
           <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Play className="w-8 h-8 text-primary" />
           </div>
-          <h2 className="text-2xl font-bold text-foreground mb-2">
-            🎯 Quiz Ayarları
+          <h2 className="text-2xl font-bold text-foreground mb-2 flex items-center gap-2 justify-center">
+            <Target className="w-6 h-6 text-primary" />
+            Quiz Settings
           </h2>
           <p className="text-muted-foreground">
-            Kelime bilginizi test etmek için quiz ayarlarını yapın
+            Configure quiz settings to test your vocabulary knowledge
           </p>
         </div>
 
@@ -135,10 +136,10 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
               <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
               <div>
                 <p className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
-                  Yetersiz Kelime Sayısı
+                  Insufficient Word Count
                 </p>
                 <p className="text-sm text-yellow-700 dark:text-yellow-300">
-                  Quiz başlatmak için en az 4 kelime gerekli. Şu anda {savedWords.length} kelime var.
+                  At least 4 words are required to start the quiz. Currently there are {savedWords.length} words.
                 </p>
               </div>
             </div>
@@ -150,7 +151,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
           {/* Question Count */}
           <div>
             <label className="block text-sm font-medium text-foreground mb-3">
-              Soru Sayısı
+              Question Count
             </label>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {[5, 10, 15, 20].map(count => (
@@ -171,20 +172,20 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
               ))}
             </div>
             <p className="text-xs text-muted-foreground mt-2">
-              Maksimum: {Math.min(20, savedWords.length)} soru
+              Maximum: {Math.min(20, savedWords.length)} questions
             </p>
           </div>
 
           {/* Question Types */}
           <div>
             <label className="block text-sm font-medium text-foreground mb-3">
-              Soru Tipleri
+              Question Types
             </label>
             <div className="space-y-2">
               {[
-                { key: 'translation', label: 'Çeviri Soruları', desc: 'İngilizce → Türkçe' },
-                { key: 'definition', label: 'Tanım Soruları', desc: 'Kelime tanımları' },
-                { key: 'usage', label: 'Kullanım Soruları', desc: 'Cümle tamamlama' }
+                { key: 'translation', label: 'Translation Questions', desc: 'Source → Target' },
+                { key: 'definition', label: 'Definition Questions', desc: 'Word definitions' },
+                { key: 'usage', label: 'Usage Questions', desc: 'Sentence completion' }
               ].map(({ key, label, desc }) => (
                 <motion.label
                   key={key}
@@ -210,7 +211,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
           {getUniqueBooks().length > 1 && (
             <div>
               <label className="block text-sm font-medium text-foreground mb-3">
-                Kitap Seçimi
+                Book Selection
               </label>
               <div className="space-y-2">
                 <motion.label
@@ -228,8 +229,8 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
                   />
                   <BookOpen className="w-4 h-4 text-primary" />
                   <div>
-                    <p className="text-sm font-medium text-foreground">Tüm Kitaplar</p>
-                    <p className="text-xs text-muted-foreground">{savedWords.length} kelime</p>
+                    <p className="text-sm font-medium text-foreground">All Books</p>
+                    <p className="text-xs text-muted-foreground">{savedWords.length} words</p>
                   </div>
                 </motion.label>
                 
@@ -250,7 +251,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
                       <BookOpen className="w-4 h-4 text-muted-foreground" />
                       <div>
                         <p className="text-sm font-medium text-foreground truncate">{book}</p>
-                        <p className="text-xs text-muted-foreground">{bookWords.length} kelime</p>
+                        <p className="text-xs text-muted-foreground">{bookWords.length} words</p>
                       </div>
                     </motion.label>
                   );
@@ -262,13 +263,13 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
           {/* Difficulty */}
           <div>
             <label className="block text-sm font-medium text-foreground mb-3">
-              Zorluk Seviyesi
+              Difficulty Level
             </label>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { key: 'easy', label: 'Kolay', desc: '4 seçenek' },
-                { key: 'medium', label: 'Orta', desc: '4 seçenek' },
-                { key: 'hard', label: 'Zor', desc: '6 seçenek' }
+                { key: 'easy', label: 'Easy', desc: '4 options' },
+                { key: 'medium', label: 'Medium', desc: '4 options' },
+                { key: 'hard', label: 'Hard', desc: '6 options' }
               ].map(({ key, label, desc }) => (
                 <motion.button
                   key={key}
@@ -300,10 +301,10 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
           <Play className="w-5 h-5" />
           <span>
             {savedWords.length < 4 
-              ? `Quiz Başlat (${savedWords.length}/4 kelime)` 
+              ? `Start Quiz (${savedWords.length}/4 words)` 
               : settings.questionTypes.length === 0 
-                ? 'Quiz Başlat (Soru tipi seçin)'
-                : 'Quiz Başlat'
+                ? 'Start Quiz (Select question type)'
+                : 'Start Quiz'
             }
           </span>
         </motion.button>
@@ -311,11 +312,11 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
         {/* Stats */}
         <div className="mt-6 p-4 bg-muted/30 rounded-lg">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Kullanılabilir Kelime:</span>
+            <span className="text-muted-foreground">Available Words:</span>
             <span className="font-medium text-foreground">{availableWords.length}</span>
           </div>
           <div className="flex items-center justify-between text-sm mt-1">
-            <span className="text-muted-foreground">Seçilen Soru Sayısı:</span>
+            <span className="text-muted-foreground">Selected Question Count:</span>
             <span className="font-medium text-foreground">{settings.questionCount}</span>
           </div>
         </div>

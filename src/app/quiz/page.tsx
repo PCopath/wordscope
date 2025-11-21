@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, BookOpen } from 'lucide-react';
+import { ArrowLeft, BookOpen, Target } from 'lucide-react';
 import { SavedWord, QuizSettings, QuizSession } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { generateQuiz } from '@/lib/quiz-generator';
@@ -87,7 +87,7 @@ export default function QuizPage() {
       setQuizSession(session);
       setCurrentState('question');
     } catch {
-      alert('Quiz oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
+      alert('An error occurred while creating the quiz. Please try again.');
     }
   };
 
@@ -197,14 +197,16 @@ export default function QuizPage() {
             transition={smoothTransition}
             className="bg-card rounded-2xl shadow-lg border border-border p-8 text-center"
           >
-            <div className="text-6xl mb-6">📚</div>
+            <div className="mb-6">
+              <BookOpen className="w-24 h-24 text-muted-foreground mx-auto" />
+            </div>
             <h2 className="text-2xl font-bold text-foreground mb-4">
-              {savedWords.length === 0 ? 'Hiç Kelime Yok' : 'Yetersiz Kelime Sayısı'}
+              {savedWords.length === 0 ? 'No Words' : 'Insufficient Word Count'}
             </h2>
             <p className="text-muted-foreground mb-6">
               {savedWords.length === 0 
-                ? 'Quiz başlatmak için önce kelime eklemeniz gerekiyor. Ana sayfaya gidip kitap yükleyerek kelime ekleyebilirsiniz.'
-                : `Quiz başlatmak için en az 4 kelime gerekli. Şu anda ${savedWords.length} kelime var.`
+                ? 'You need to add words first to start a quiz. You can add words by going to the home page and uploading a book.'
+                : `At least 4 words are required to start the quiz. Currently there are ${savedWords.length} words.`
               }
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -215,7 +217,7 @@ export default function QuizPage() {
                 whileTap={{ scale: 0.95 }}
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Ana Sayfaya Dön</span>
+                <span>Return to Home</span>
               </motion.button>
               
               {savedWords.length === 0 && (
@@ -237,7 +239,7 @@ export default function QuizPage() {
                   whileTap={{ scale: 0.95 }}
                 >
                   <BookOpen className="w-4 h-4" />
-                  <span>Test Kelimeleri Ekle</span>
+                  <span>Add Test Words</span>
                 </motion.button>
               )}
             </div>
@@ -270,15 +272,16 @@ export default function QuizPage() {
               </motion.button>
               <div className="flex items-center gap-2">
                 <BookOpen className="w-6 h-6 text-primary" />
-                <h1 className="text-xl font-bold text-foreground">
-                  🎯 Kelime Quiz&apos;i
+                <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
+                  <Target className="w-6 h-6 text-primary" />
+                  Word Quiz
                 </h1>
               </div>
             </div>
             
             {quizSession && currentState === 'question' && (
               <div className="text-sm text-muted-foreground">
-                Soru {quizSession.currentQuestionIndex + 1} / {quizSession.questions.length}
+                Question {quizSession.currentQuestionIndex + 1} / {quizSession.questions.length}
               </div>
             )}
           </div>

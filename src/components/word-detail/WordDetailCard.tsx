@@ -1,12 +1,14 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
+import { Search } from 'lucide-react';
 import { SearchResult, SavedWord } from '@/types';
 import WordHeader from './WordHeader';
 import DefinitionsList from './DefinitionsList';
 import BookSentencesList from './BookSentencesList';
 import ExampleSentencesList from './ExampleSentencesList';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
+import { useLearningContext } from '@/context/LearningContext';
 
 interface WordDetailCardProps {
   result: SearchResult | null;
@@ -15,10 +17,12 @@ interface WordDetailCardProps {
   bookTitle?: string;
   bookId?: string;
   onWordSaved?: (newWord: SavedWord) => void;
-  onShowInBook?: (pageNumber: number, word: string) => void; // Ana sayfadaki PDF viewer'da göstermek için callback
+  onShowInBook?: (pageNumber: number, word: string) => void; // Callback to show in main page PDF viewer
 }
 
 export default function WordDetailCard({ result, isLoading = false, onPageChange, bookTitle, bookId, onWordSaved, onShowInBook }: WordDetailCardProps) {
+  const { sourceLanguage, targetLanguage } = useLearningContext();
+  
   if (isLoading) {
     return (
       <motion.div
@@ -62,10 +66,12 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
         className="bg-card rounded-xl md:rounded-2xl shadow-lg border border-border p-4 md:p-6"
       >
         <div className="text-center text-muted-foreground py-8 md:py-12">
-          <div className="text-4xl md:text-6xl mb-4 md:mb-6">🔍</div>
-          <h3 className="text-lg md:text-xl font-semibold mb-2">Kelime Arayın</h3>
+          <div className="flex justify-center mb-4 md:mb-6">
+            <Search className="w-16 h-16 md:w-24 md:h-24 text-muted-foreground" />
+          </div>
+          <h3 className="text-lg md:text-xl font-semibold mb-2">Search for a Word</h3>
           <p className="text-xs md:text-sm">
-            Bir kelime arayarak detaylı sonuçları burada görebilirsiniz.
+            Search for a word to see detailed results here.
           </p>
         </div>
       </motion.div>
@@ -100,8 +106,8 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
             definitions={result.definitions}
             bookSentences={result.bookSentences}
             exampleSentences={result.exampleSentences}
-            sourceLanguageCode="en"
-            targetLanguageCode="tr"
+            sourceLanguageCode={sourceLanguage}
+            targetLanguageCode={targetLanguage}
           />
 
           <DefinitionsList definitions={result.definitions} />
@@ -129,8 +135,10 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
               className="bg-card rounded-xl md:rounded-2xl shadow-lg border border-border p-4 md:p-6"
             >
               <div className="text-center text-muted-foreground py-6 md:py-8">
-                <div className="text-3xl md:text-4xl mb-3 md:mb-4">😔</div>
-                <p className="text-sm md:text-base">Bu kelime için cümle bulunamadı.</p>
+                <div className="flex justify-center mb-3 md:mb-4">
+                  <Search className="w-12 h-12 md:w-16 md:h-16 text-muted-foreground" />
+                </div>
+                <p className="text-sm md:text-base">No sentences found for this word.</p>
               </div>
             </motion.div>
           )}

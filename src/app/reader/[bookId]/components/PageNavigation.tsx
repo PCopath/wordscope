@@ -43,7 +43,7 @@ export default function PageNavigation({
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
         <div className="flex items-center justify-between min-h-[64px] md:h-16 py-2 md:py-0">
-          {/* Sol taraf - Önceki sayfa */}
+          {/* Left side - Previous page */}
           <button
             onClick={onPreviousPage}
             disabled={currentPage <= 1}
@@ -51,11 +51,11 @@ export default function PageNavigation({
           >
             <ChevronLeft className="w-4 h-4 text-foreground" />
             <span className="text-xs md:text-sm font-medium text-foreground">
-              Önceki
+              Previous
             </span>
           </button>
 
-          {/* Orta - Sayfa bilgisi ve progress */}
+          {/* Center - Page information and progress */}
           <div className="flex-1 max-w-md mx-2 md:mx-4">
             {/* Progress bar */}
             <div className="mb-1.5 md:mb-2">
@@ -67,7 +67,7 @@ export default function PageNavigation({
               </div>
             </div>
 
-            {/* Sayfa bilgisi */}
+            {/* Page information */}
             <div className="flex items-center justify-center gap-1.5 md:gap-2">
               {isPageInputVisible ? (
                 <form onSubmit={handlePageInputSubmit} className="flex items-center gap-1.5 md:gap-2">
@@ -84,14 +84,14 @@ export default function PageNavigation({
                     type="submit"
                     className="px-2 py-1.5 text-xs bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors min-h-[44px]"
                   >
-                    Git
+                    Go
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsPageInputVisible(false)}
                     className="px-2 py-1.5 text-xs bg-muted text-foreground rounded hover:bg-muted/80 transition-colors min-h-[44px]"
                   >
-                    İptal
+                    Cancel
                   </button>
                 </form>
               ) : (
@@ -101,21 +101,21 @@ export default function PageNavigation({
                 >
                   <BookOpen className="w-3.5 h-3.5 md:w-4 md:h-4 text-foreground" />
                   <span className="text-xs md:text-sm font-medium text-foreground">
-                    Sayfa {currentPage} / {totalPages}
+                    Page {currentPage} / {totalPages}
                   </span>
                 </button>
               )}
             </div>
           </div>
 
-          {/* Sağ taraf - Sonraki sayfa */}
+          {/* Right side - Next page */}
           <button
             onClick={onNextPage}
             disabled={currentPage >= totalPages}
             className="flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-2 rounded-lg bg-muted hover:bg-muted/80 dark:hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px]"
           >
             <span className="text-xs md:text-sm font-medium text-foreground">
-              Sonraki
+              Next
             </span>
             <ChevronRight className="w-4 h-4 text-foreground" />
           </button>

@@ -1,31 +1,56 @@
-import { type NextRequest, NextResponse } from 'next/server'
-import { updateSession } from '@/lib/supabase/middleware'
+import { type NextRequest, NextResponse } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
 
 export async function middleware(request: NextRequest) {
-  // Protected routes that require authentication
-  const protectedRoutes = ['/notebook', '/quiz']
-  const isProtectedRoute = protectedRoutes.some(route => 
-    request.nextUrl.pathname.startsWith(route)
-  )
-
-  // If it's a protected route, check authentication
-  if (isProtectedRoute) {
-    return await updateSession(request)
+  // Exclude auth callback from middleware
+  if (request.nextUrl.pathname.startsWith('/auth/callback')) {
+    return NextResponse.next();
   }
 
-  // For other routes, just continue without redirecting
-  return NextResponse.next()
+  // Handle Supabase Auth
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll()
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+        },
+      },
+    }
+  );
+
+  // Refresh session
+  const { data: { user } } = await supabase.auth.getUser();
+
+  // Protect routes
+  const pathname = request.nextUrl.pathname;
+  const protectedRoutes = ['/notebook', '/quiz'];
+  
+  const isProtectedRoute = protectedRoutes.some(route => 
+    pathname === route || pathname.startsWith(`${route}/`)
+  );
+
+  if (isProtectedRoute && !user) {
+    // Redirect to login
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    return NextResponse.redirect(url);
+  }
+
+  // Redirect logged in users away from login page
+  if ((pathname === '/login' || pathname === '/auth/login') && user) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/notebook';
+    return NextResponse.redirect(url);
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * Feel free to modify this pattern to include more paths.
-     */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
-}
+  matcher: ['/((?!api|_next|.*\\..*).*)']
+};

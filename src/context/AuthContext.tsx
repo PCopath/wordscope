@@ -40,6 +40,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email: user.email,
         full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
         avatar_url: user.user_metadata?.avatar_url || null,
+        interface_language: 'en',
+        default_source_language: 'en',
+        default_target_language: 'tr',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       }

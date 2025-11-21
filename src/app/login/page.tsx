@@ -20,7 +20,7 @@ export default function LoginPage() {
       await signInWithGoogle()
       // Redirect will be handled by the auth callback
     } catch {
-      setError('Giriş yapılırken bir hata oluştu. Lütfen tekrar deneyin.')
+      setError('An error occurred while signing in. Please try again.')
     } finally {
       setIsLoading(false)
     }
@@ -42,10 +42,10 @@ export default function LoginPage() {
             <BookOpen className="w-8 h-8 text-primary" />
           </motion.div>
           <h1 className="text-2xl font-bold text-foreground mb-2">
-            WordScopeAI&apos;a Hoş Geldiniz
+            Welcome to WordScopeAI
           </h1>
           <p className="text-muted-foreground">
-            İngilizce kitaplarınızı yükleyin, kelimeleri öğrenin ve quiz yapın
+            Upload your books, learn words and take quizzes
           </p>
         </div>
 
@@ -61,7 +61,7 @@ export default function LoginPage() {
             ) : (
               <LogIn className="w-5 h-5" />
             )}
-            {isLoading ? 'Giriş yapılıyor...' : 'Google ile Giriş Yap'}
+            {isLoading ? 'Signing in...' : 'Sign in with Google'}
           </motion.button>
 
           {error && (
@@ -79,14 +79,14 @@ export default function LoginPage() {
               onClick={() => router.push('/')}
               className="text-primary hover:text-primary/80 text-sm font-medium"
             >
-              Ana sayfaya dön
+              Return to home
             </button>
           </div>
         </div>
 
         <div className="mt-8 pt-6 border-t border-border">
           <p className="text-xs text-muted-foreground text-center">
-            Giriş yaparak kitaplarınızı kaydedebilir, kelimeleri not defterinize ekleyebilir ve quiz yapabilirsiniz.
+            By signing in, you can save your books, add words to your notebook and take quizzes.
           </p>
         </div>
       </motion.div>

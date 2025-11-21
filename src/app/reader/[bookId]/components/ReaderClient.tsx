@@ -8,6 +8,7 @@ import { updateReaderUrl, findSentencesWithWord } from '@/lib/reader-utils'
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db'
 import { getWordDefinitions, translateWithGoogle, generateExamples, WordDefinition } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
+import { useLearningContext } from '@/context/LearningContext'
 import { getNotebookWords } from '@/lib/supabase/saved-words'
 import ReaderToolbar from './ReaderToolbar'
 import PDFViewer from './PDFViewer'
@@ -31,6 +32,7 @@ export default function ReaderClient({
   const router = useRouter()
   const searchParams = useSearchParams()
   const { user } = useAuth()
+  const { sourceLanguage, targetLanguage } = useLearningContext()
   
   // Reader state
   const [readerState, setReaderState] = useState<ReaderState>({
@@ -54,13 +56,13 @@ export default function ReaderClient({
   const sentencesPerPage = 10
   const wordDetailCardRef = useRef<HTMLDivElement>(null)
 
-  // URL güncelleme
+  // URL update
   const updateUrl = useCallback((page?: number, highlight?: string) => {
     const newUrl = updateReaderUrl(window.location.pathname, page, highlight)
     router.replace(newUrl, { scroll: false })
   }, [router])
 
-  // Sayfa değiştirme
+  // Page change
   const handlePageChange = useCallback((page: number) => {
     setReaderState(prev => ({
       ...prev,
@@ -81,7 +83,7 @@ export default function ReaderClient({
     }
   }, [readerState.currentPage, readerState.totalPages, handlePageChange])
 
-  // Arama
+  // Search
   const handleSearchChange = useCallback((searchTerm: string) => {
     setReaderState(prev => ({
       ...prev,
@@ -91,7 +93,7 @@ export default function ReaderClient({
     }))
     updateUrl(readerState.currentPage, searchTerm)
     
-    // Eğer arama temizlendiyse, kelime arama sonuçlarını da temizle
+    // If search is cleared, also clear word search results
     if (!searchTerm.trim()) {
       setWordSearchResult(null)
     }
@@ -122,7 +124,7 @@ export default function ReaderClient({
 
   // Error handling
   const handleError = useCallback(() => {
-    // PDF yüklenemezse text viewer'a geç
+    // If PDF cannot be loaded, switch to text viewer
     if (readerState.viewMode === 'pdf') {
       setReaderState(prev => ({
         ...prev,
@@ -141,13 +143,13 @@ export default function ReaderClient({
         return
       }
 
-      // Escape ile aramayı kapat
+      // Close search with Escape
       if (e.key === 'Escape') {
         handleSearchChange('')
         return
       }
 
-      // Ok tuşları ile sayfa navigasyonu
+      // Page navigation with arrow keys
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
         handlePreviousPage()
@@ -192,7 +194,7 @@ export default function ReaderClient({
     }
   }, [searchParams, readerState.currentPage, readerState.searchTerm])
 
-  // Client-side rendering kontrolü
+  // Client-side rendering check
   useEffect(() => {
     setIsClient(true)
   }, [])
@@ -218,16 +220,16 @@ export default function ReaderClient({
     loadWords()
   }, [isClient, user, book.title])
 
-  // Kelime arama sonuçları geldiğinde otomatik scroll - WordDetailCard'ın başına
+  // Auto scroll when word search results arrive - to the top of WordDetailCard
   useEffect(() => {
     if (wordSearchResult && wordDetailCardRef.current && !isWordSearching) {
-      // Kısa bir gecikme ile scroll yap (DOM güncellemesi için)
+      // Scroll with a short delay (for DOM update)
       setTimeout(() => {
         const element = wordDetailCardRef.current
         if (element) {
-          // Element'in pozisyonunu al ve toolbar yüksekliğini hesaba kat
+          // Get element position and account for toolbar height
           const elementPosition = element.getBoundingClientRect().top + window.pageYOffset
-          const offset = 120 // Toolbar yüksekliği ve biraz boşluk için
+          const offset = 120 // For toolbar height and some spacing
           
           window.scrollTo({
             top: elementPosition - offset,
@@ -241,7 +243,7 @@ export default function ReaderClient({
   // Word search handler (same as main page)
   const handleWordSearch = useCallback(async (word: string) => {
     if (!book.text) {
-      alert('Kitap metni bulunamadı.')
+      alert('Book text not found.')
       return
     }
 
@@ -265,9 +267,8 @@ export default function ReaderClient({
       // Count word occurrences
       const wordCount = (book.text.toLowerCase().match(new RegExp(`\\b${word.toLowerCase()}\\b`, 'g')) || []).length
       
-      // ÖNCE veritabanından kontrol et - eğer kelime varsa tanımları ve AI cümlelerini oradan al
+      // FIRST check database - if word exists, get definitions and AI sentences from there
       const { getWordByWordAndLang } = await import('@/lib/supabase/words')
-      const { DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE } = await import('@/lib/constants/languages')
       
       let translation: string
       let wordDefinitions: WordDefinition[] = []
@@ -275,17 +276,17 @@ export default function ReaderClient({
       
       const existingWord = await getWordByWordAndLang(
         word,
-        DEFAULT_SOURCE_LANGUAGE,
-        DEFAULT_TARGET_LANGUAGE
+        sourceLanguage,
+        targetLanguage
       )
       
       if (existingWord) {
-        // Kelime veritabanında var - tanımları ve AI cümlelerini oradan al
+        // Word exists in database - get definitions and AI sentences from there
         translation = existingWord.translation
         wordDefinitions = existingWord.allDefinitions || []
         exampleSentences = existingWord.aiExampleSentences || []
       } else {
-        // Kelime veritabanında yok - API'den çek
+        // Word not in database - fetch from API
         
         // Get translation
         const wordLower = word.toLowerCase()
@@ -295,16 +296,16 @@ export default function ReaderClient({
           translation = mockData.translation
         } else {
           try {
-            const result = await translateWithGoogle(word, 'tr', 'en')
+            const result = await translateWithGoogle(word, targetLanguage, sourceLanguage)
             translation = result.translatedText
           } catch {
-            translation = `${word}: çeviri bulunamadı`
+            translation = `${word}: translation not found`
           }
         }
         
         // Get word definitions
         try {
-          const wordDetails = await getWordDefinitions(word)
+          const wordDetails = await getWordDefinitions(word, sourceLanguage, targetLanguage)
           wordDefinitions = wordDetails.definitions.map((def, index) => ({
             ...def,
             translation: wordDetails.translations[index]
@@ -313,12 +314,12 @@ export default function ReaderClient({
           wordDefinitions = []
         }
         
-        // AI cümleleri yoksa oluştur (sadece veritabanında yoksa)
+        // Generate AI sentences if not available (only if not in database)
         if (mockExamples[wordLower]) {
           exampleSentences = mockExamples[wordLower]
         } else {
           try {
-            const result = await generateExamples(word, 3)
+            const result = await generateExamples(word, 3, undefined, sourceLanguage, targetLanguage)
             exampleSentences = result.examples
           } catch {
             exampleSentences = []
@@ -344,7 +345,7 @@ export default function ReaderClient({
           })
         } else {
           try {
-            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en')
+            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage)
             const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`
             
             setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText))
@@ -380,11 +381,11 @@ export default function ReaderClient({
       clientStorage.saveSearchResult(word, result)
       setWordSearchResult(result)
     } catch {
-      alert('Arama sırasında bir hata oluştu.')
+      alert('An error occurred during search.')
     } finally {
       setIsWordSearching(false)
     }
-  }, [book.text, translationCache])
+  }, [book.text, translationCache, sourceLanguage, targetLanguage])
 
   // Word search page change handler
   const handleWordPageChange = useCallback(async (newPage: number) => {
@@ -412,7 +413,7 @@ export default function ReaderClient({
           })
         } else {
           try {
-            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en')
+            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage)
             const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`
             
             setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText))
@@ -439,7 +440,7 @@ export default function ReaderClient({
       setWordSearchResult(updatedResult)
     } catch {
     }
-  }, [book.text, wordSearchResult, allBookSentences, translationCache, sentencesPerPage])
+  }, [book.text, wordSearchResult, allBookSentences, translationCache, sentencesPerPage, sourceLanguage, targetLanguage])
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -462,7 +463,7 @@ export default function ReaderClient({
       {/* Main content */}
       <main className="flex-1 p-4 pt-4 pb-4 md:pb-24 lg:pb-20">
         <div className="max-w-6xl mx-auto space-y-6">
-          {/* Kitap Okuyucu */}
+          {/* Book Reader */}
           <div className="order-1 md:order-1">
             {readerState.viewMode === 'pdf' ? (
               <PDFViewer
@@ -486,7 +487,7 @@ export default function ReaderClient({
             )}
           </div>
 
-          {/* Kelime Sonuçları - Kitabın Altında */}
+          {/* Word Results - Below the Book */}
           {wordSearchResult && (
             <div ref={wordDetailCardRef} className="order-2 md:order-2">
               <WordDetailCard 

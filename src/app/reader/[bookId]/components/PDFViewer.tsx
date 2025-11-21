@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { XCircle, FileText } from 'lucide-react'
 import { Book } from '@/types/supabase'
 import { highlightTextInPDF, clearAllHighlights, waitForTextLayer } from '@/lib/pdf-highlight'
 
@@ -88,7 +89,7 @@ export default function PDFViewer({
       setError(null)
       onDocumentLoad(numPages)
     } catch (error) {
-      setError('PDF yüklenirken bir hata oluştu')
+      setError('An error occurred while loading the PDF')
       setIsLoading(false)
       onError(error as Error)
     }
@@ -106,13 +107,13 @@ export default function PDFViewer({
       const isReady = await waitForTextLayer(3000)
       
       if (isReady && searchTerm) {
-        // Arama terimi varsa highlight yap
+        // If search term exists, highlight it
         setTimeout(() => {
           highlightTextInPDF(searchTerm, true)
         }, 100)
       }
     } catch {
-      // Hata olsa bile devam et
+      // Continue even if there's an error
     }
   }, [searchTerm])
 
@@ -130,7 +131,7 @@ export default function PDFViewer({
     }
   }, [searchTerm])
 
-  // Sayfa değiştiğinde highlight'ı temizle ve yeniden uygula
+  // Clear highlight when page changes and reapply it
   useEffect(() => {
     if (searchTerm) {
       // Kısa bir gecikme ile highlight'ı uygula
@@ -152,7 +153,7 @@ export default function PDFViewer({
       <div className="flex items-center justify-center h-64 md:h-96 bg-muted rounded-lg">
         <div className="text-center">
           <div className="animate-spin rounded-full h-10 w-10 md:h-12 md:w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-sm md:text-base text-muted-foreground">PDF yükleniyor...</p>
+          <p className="text-sm md:text-base text-muted-foreground">Loading PDF...</p>
         </div>
       </div>
     )
@@ -163,9 +164,11 @@ export default function PDFViewer({
     return (
       <div className="flex items-center justify-center h-64 md:h-96 bg-muted rounded-lg">
         <div className="text-center">
-          <div className="text-3xl md:text-4xl mb-4">📄</div>
+          <div className="flex justify-center mb-4">
+            <FileText className="w-12 h-12 md:w-16 md:h-16 text-muted-foreground" />
+          </div>
           <p className="text-sm md:text-base text-muted-foreground">
-            PDF dosyası bulunamadı
+            PDF file not found
           </p>
         </div>
       </div>
@@ -176,9 +179,11 @@ export default function PDFViewer({
     return (
       <div className="flex items-center justify-center h-64 md:h-96 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
         <div className="text-center px-4">
-          <div className="text-3xl md:text-4xl mb-4">❌</div>
+          <div className="flex justify-center mb-4">
+            <XCircle className="w-12 h-12 md:w-16 md:h-16 text-red-600 dark:text-red-400" />
+          </div>
           <p className="text-sm md:text-base text-red-600 dark:text-red-400 mb-2">
-            PDF yüklenirken hata oluştu
+            An error occurred while loading the PDF
           </p>
           <p className="text-xs md:text-sm text-red-500 dark:text-red-500">
             {error}
@@ -196,7 +201,7 @@ export default function PDFViewer({
             <div className="text-center">
               <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
               <p className="text-muted-foreground">
-                PDF yükleniyor...
+                Loading PDF...
               </p>
             </div>
           </div>
@@ -226,10 +231,10 @@ export default function PDFViewer({
         </div>
       </div>
       
-      {/* Sayfa bilgisi */}
+      {/* Page information */}
       {numPages > 0 && (
         <div className="mt-3 md:mt-4 text-center text-xs md:text-sm text-muted-foreground">
-          Sayfa {currentPage} / {numPages}
+          Page {currentPage} / {numPages}
         </div>
       )}
     </div>

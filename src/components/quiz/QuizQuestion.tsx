@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, XCircle, Clock, BookOpen } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, BookOpen, RotateCw, Pencil, HelpCircle } from 'lucide-react';
 import { QuizQuestion as QuizQuestionType } from '@/types';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
 
@@ -58,30 +58,30 @@ export default function QuizQuestion({
   const getQuestionIcon = () => {
     switch (question.type) {
       case 'translation':
-        return '🔄';
+        return <RotateCw className="w-6 h-6" />;
       case 'definition':
-        return '📖';
+        return <BookOpen className="w-6 h-6" />;
       case 'usage':
-        return '✏️';
+        return <Pencil className="w-6 h-6" />;
       default:
-        return '❓';
+        return <HelpCircle className="w-6 h-6" />;
     }
   };
 
   const getQuestionTypeLabel = () => {
     switch (question.type) {
       case 'translation':
-        return 'Çeviri Sorusu';
+        return 'Translation Question';
       case 'definition':
-        return 'Tanım Sorusu';
+        return 'Definition Question';
       case 'usage':
         // AI cümlelerinden oluşturulan sorular için özel etiket
         if (question.usageSource === 'ai') {
-          return 'AI Kullanım Sorusu';
+          return 'AI Usage Question';
         }
-        return 'Kullanım Sorusu';
+        return 'Usage Question';
       default:
-        return 'Quiz Sorusu';
+        return 'Quiz Question';
     }
   };
 
@@ -101,13 +101,13 @@ export default function QuizQuestion({
         <div className="bg-gradient-to-r from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 p-6 border-b border-border">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <span className="text-2xl">{getQuestionIcon()}</span>
+              <div className="text-primary">{getQuestionIcon()}</div>
               <div>
                 <h3 className="text-lg font-semibold text-foreground">
                   {getQuestionTypeLabel()}
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  Soru {questionNumber} / {totalQuestions}
+                  Question {questionNumber} / {totalQuestions}
                 </p>
               </div>
             </div>
@@ -249,11 +249,11 @@ export default function QuizQuestion({
                   <p className={`font-semibold ${
                     isCorrect ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'
                   }`}>
-                    {isCorrect ? 'Doğru!' : 'Yanlış!'}
+                    {isCorrect ? 'Correct!' : 'Wrong!'}
                   </p>
                   {!isCorrect && (
                     <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                      Doğru cevap: <strong>{question.correctAnswer}</strong>
+                      Correct answer: <strong>{question.correctAnswer}</strong>
                     </p>
                   )}
                 </div>
