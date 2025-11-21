@@ -4,8 +4,6 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { LearningContextProvider } from "@/context/LearningContext";
-import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
 
 const poppins = Poppins({
   variable: "--font-heading",
@@ -85,13 +83,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const messages = await getMessages();
-
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -102,15 +98,13 @@ export default async function RootLayout({
           paddingRight: 'env(safe-area-inset-right)',
         }}
       >
-        <NextIntlClientProvider messages={messages}>
-          <ThemeProvider>
-            <AuthProvider>
-              <LearningContextProvider>
-                {children}
-              </LearningContextProvider>
-            </AuthProvider>
-          </ThemeProvider>
-        </NextIntlClientProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <LearningContextProvider>
+              {children}
+            </LearningContextProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
