@@ -89,7 +89,7 @@ export default function CacheManagement({
           >
             <div className="p-4 bg-card/50 dark:bg-muted/30">
               <p className="text-muted-foreground text-sm mb-4">
-                These words won't make API requests when searched again and you'll get faster results.
+                These words won&apos;t make API requests when searched again and you&apos;ll get faster results.
               </p>
               
               <div className="flex flex-wrap gap-2">
