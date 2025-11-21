@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { FileText } from 'lucide-react'
 import { Book } from '@/types/supabase'
 import { 
   splitTextIntoPages, 
@@ -64,7 +65,9 @@ export default function TextViewer({
     return (
       <div className="flex items-center justify-center h-64 md:h-96 bg-muted dark:bg-card rounded-lg border border-border">
         <div className="text-center">
-          <div className="text-3xl md:text-4xl mb-4">📄</div>
+          <div className="flex justify-center mb-4">
+            <FileText className="w-12 h-12 md:w-16 md:h-16 text-muted-foreground" />
+          </div>
           <p className="text-sm md:text-base text-muted-foreground">
             Book content not found
           </p>
@@ -108,7 +111,9 @@ export default function TextViewer({
         {/* If page is empty */}
         {!currentPageText.trim() && (
           <div className="text-center py-8 md:py-12">
-            <div className="text-3xl md:text-4xl mb-4">📄</div>
+            <div className="flex justify-center mb-4">
+              <FileText className="w-12 h-12 md:w-16 md:h-16 text-muted-foreground" />
+            </div>
             <p className="text-sm md:text-base text-muted-foreground">
               This page is empty
             </p>

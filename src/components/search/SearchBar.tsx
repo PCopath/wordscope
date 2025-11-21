@@ -41,7 +41,7 @@ export default function SearchBar({ onSearch, isLoading = false, disabled = fals
         variants={fadeInUp}
       >
         <Search className="w-6 h-6 text-primary" />
-        🔍 Search Word
+        Search Word
         {selectedBookTitle && (
           <span className="text-sm font-normal text-muted-foreground ml-2">
             ({selectedBookTitle.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())})

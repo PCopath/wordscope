@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Play, BookOpen, AlertCircle } from 'lucide-react';
+import { Play, BookOpen, AlertCircle, Target } from 'lucide-react';
 import { SavedWord, QuizSettings } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
@@ -116,8 +116,9 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
           <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Play className="w-8 h-8 text-primary" />
           </div>
-          <h2 className="text-2xl font-bold text-foreground mb-2">
-            🎯 Quiz Settings
+          <h2 className="text-2xl font-bold text-foreground mb-2 flex items-center gap-2 justify-center">
+            <Target className="w-6 h-6 text-primary" />
+            Quiz Settings
           </h2>
           <p className="text-muted-foreground">
             Configure quiz settings to test your vocabulary knowledge

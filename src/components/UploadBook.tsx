@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { BookOpen, CheckCircle, XCircle, FileText } from 'lucide-react';
 import { UploadBookProps, BookData } from '@/types';
 import { extractTextFromPDF } from '@/lib/pdf';
 import { clientStorage } from '@/lib/db';
@@ -58,12 +59,15 @@ export default function UploadBook({ onBookUploaded }: UploadBookProps) {
 
   return (
     <div className="bg-card rounded-lg shadow-md border border-border p-4 md:p-6 mb-4 md:mb-6">
-      <h2 className="text-lg md:text-xl font-semibold text-foreground mb-4">📚 Upload Book</h2>
+      <h2 className="text-lg md:text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <BookOpen className="w-5 h-5 text-primary" />
+        Upload Book
+      </h2>
       
       {uploadedBook ? (
         <div className="bg-success/10 dark:bg-success/20 border border-success/20 dark:border-success/30 rounded-lg p-4">
           <div className="flex items-center">
-            <div className="text-success mr-3">✅</div>
+            <CheckCircle className="w-6 h-6 text-success mr-3" />
             <div>
               <p className="text-success dark:text-success-foreground font-medium text-sm md:text-base">{uploadedBook.title}</p>
               <p className="text-success dark:text-success-foreground text-xs md:text-sm">
@@ -86,7 +90,9 @@ export default function UploadBook({ onBookUploaded }: UploadBookProps) {
             htmlFor="pdf-upload"
             className="cursor-pointer flex flex-col items-center min-h-[44px]"
           >
-            <div className="text-3xl md:text-4xl mb-4">📄</div>
+            <div className="mb-4">
+              <FileText className="w-12 h-12 md:w-16 md:h-16 text-muted-foreground mx-auto" />
+            </div>
             <p className="text-base md:text-lg font-medium text-foreground mb-2">
               {isUploading ? 'Processing PDF...' : 'Select PDF file'}
             </p>
@@ -100,7 +106,7 @@ export default function UploadBook({ onBookUploaded }: UploadBookProps) {
       {uploadError && (
         <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
           <div className="flex items-center">
-            <div className="text-red-600 mr-3">❌</div>
+            <XCircle className="w-5 h-5 text-red-600 mr-3" />
             <p className="text-red-800 text-sm md:text-base">{uploadError}</p>
           </div>
         </div>

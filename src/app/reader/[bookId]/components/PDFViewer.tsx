@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { XCircle, FileText } from 'lucide-react'
 import { Book } from '@/types/supabase'
 import { highlightTextInPDF, clearAllHighlights, waitForTextLayer } from '@/lib/pdf-highlight'
 
@@ -163,7 +164,9 @@ export default function PDFViewer({
     return (
       <div className="flex items-center justify-center h-64 md:h-96 bg-muted rounded-lg">
         <div className="text-center">
-          <div className="text-3xl md:text-4xl mb-4">📄</div>
+          <div className="flex justify-center mb-4">
+            <FileText className="w-12 h-12 md:w-16 md:h-16 text-muted-foreground" />
+          </div>
           <p className="text-sm md:text-base text-muted-foreground">
             PDF file not found
           </p>
@@ -176,7 +179,9 @@ export default function PDFViewer({
     return (
       <div className="flex items-center justify-center h-64 md:h-96 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
         <div className="text-center px-4">
-          <div className="text-3xl md:text-4xl mb-4">❌</div>
+          <div className="flex justify-center mb-4">
+            <XCircle className="w-12 h-12 md:w-16 md:h-16 text-red-600 dark:text-red-400" />
+          </div>
           <p className="text-sm md:text-base text-red-600 dark:text-red-400 mb-2">
             An error occurred while loading the PDF
           </p>

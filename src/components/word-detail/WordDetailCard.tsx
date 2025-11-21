@@ -1,6 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
+import { Search } from 'lucide-react';
 import { SearchResult, SavedWord } from '@/types';
 import WordHeader from './WordHeader';
 import DefinitionsList from './DefinitionsList';
@@ -65,7 +66,9 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
         className="bg-card rounded-xl md:rounded-2xl shadow-lg border border-border p-4 md:p-6"
       >
         <div className="text-center text-muted-foreground py-8 md:py-12">
-          <div className="text-4xl md:text-6xl mb-4 md:mb-6">🔍</div>
+          <div className="flex justify-center mb-4 md:mb-6">
+            <Search className="w-16 h-16 md:w-24 md:h-24 text-muted-foreground" />
+          </div>
           <h3 className="text-lg md:text-xl font-semibold mb-2">Search for a Word</h3>
           <p className="text-xs md:text-sm">
             Search for a word to see detailed results here.
@@ -132,7 +135,9 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
               className="bg-card rounded-xl md:rounded-2xl shadow-lg border border-border p-4 md:p-6"
             >
               <div className="text-center text-muted-foreground py-6 md:py-8">
-                <div className="text-3xl md:text-4xl mb-3 md:mb-4">😔</div>
+                <div className="flex justify-center mb-3 md:mb-4">
+                  <Search className="w-12 h-12 md:w-16 md:h-16 text-muted-foreground" />
+                </div>
                 <p className="text-sm md:text-base">No sentences found for this word.</p>
               </div>
             </motion.div>
