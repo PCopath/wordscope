@@ -3,7 +3,8 @@
 import { useLocale } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { LANGUAGE_DETAILS } from '@/lib/constants/languages';
-import { locales } from '@/i18n';
+
+const locales = Object.keys(LANGUAGE_DETAILS);
 
 export default function LanguageSwitcher() {
   const locale = useLocale();
