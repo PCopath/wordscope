@@ -12,15 +12,16 @@ import { findSentencesWithWord } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
 import { getWordDefinitions, translateWithGoogle, generateExamples } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import { useLearningContext } from '@/context/LearningContext';
 import { getNotebookWords } from '@/lib/supabase/saved-words';
 import { getBookWithSignedUrl } from '@/lib/supabase/books';
-import PDFViewer from '@/app/reader/[bookId]/components/PDFViewer';
-import TextViewer from '@/app/reader/[bookId]/components/TextViewer';
-import ReaderToolbar from '@/app/reader/[bookId]/components/ReaderToolbar';
-import SearchOverlay from '@/app/reader/[bookId]/components/SearchOverlay';
-import PageNavigation from '@/app/reader/[bookId]/components/PageNavigation';
+import PDFViewer from './reader/[bookId]/components/PDFViewer';
+import TextViewer from './reader/[bookId]/components/TextViewer';
+import ReaderToolbar from './reader/[bookId]/components/ReaderToolbar';
+import SearchOverlay from './reader/[bookId]/components/SearchOverlay';
+import PageNavigation from './reader/[bookId]/components/PageNavigation';
 
-// Helper: BookData → Book dönüşümü
+// Helper: BookData → Book conversion
 function convertBookDataToBook(bookData: BookData, signedUrl?: string): Book | null {
   if (!bookData.id || !bookData.userId) {
     return null;
@@ -39,6 +40,7 @@ function convertBookDataToBook(bookData: BookData, signedUrl?: string): Book | n
 }
 
 export default function Home() {
+  const { sourceLanguage, targetLanguage } = useLearningContext();
   const [bookData, setBookData] = useState<BookData | null>(null);
   const [book, setBook] = useState<Book | null>(null);
   
@@ -98,7 +100,7 @@ export default function Home() {
         }
       }
       
-      // Cache bilgilerini yükle
+      // Load cache information
       const info = clientStorage.getCacheInfo();
       setCacheInfo(info);
     };
@@ -107,7 +109,7 @@ export default function Home() {
   }, [isClient, user, savedWords.length]);
 
   const handleBookUploaded = async (book: BookData) => {
-    // UploadSection zaten Supabase'e kaydediyor, sadece state'i güncelle
+    // UploadSection already saves to Supabase, just update state
     setBookData(book);
     
     // Get signed URL if PDF exists
@@ -258,24 +260,24 @@ export default function Home() {
     }));
   }, []);
 
-  // "Kitapta göster" butonu için handler - ana sayfadaki PDF viewer'da sayfa ve highlight ayarlar
+  // Handler for "Show in Book" button - sets page and highlight in main page PDF viewer
   const handleShowInBook = useCallback((pageNumber: number, word: string) => {
     if (!book) return;
     
-    // Sayfayı güncelle
+    // Update page
     setReaderState(prev => ({
       ...prev,
       currentPage: pageNumber,
-      searchTerm: word // Kelimeyi searchTerm'e ayarla (highlight için)
+      searchTerm: word // Set word to searchTerm (for highlighting)
     }));
     
-    // PDF viewer'a scroll yap (kısa bir gecikme ile sayfa yüklensin diye)
+    // Scroll to PDF viewer (with a short delay for page to load)
     setTimeout(() => {
       const pdfViewerElement = document.querySelector('[data-pdf-viewer]');
       if (pdfViewerElement) {
         pdfViewerElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        // Fallback: ReaderToolbar'ı bul ve scroll yap
+        // Fallback: Find ReaderToolbar and scroll
         const toolbarElement = document.querySelector('[data-reader-toolbar]');
         if (toolbarElement) {
           toolbarElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -338,7 +340,7 @@ export default function Home() {
   // Word search handler (updated from ReaderClient)
   const handleWordSearch = useCallback(async (word: string) => {
     if (!book || !book.text) {
-      alert('Lütfen önce bir kitap yükleyin.');
+      alert('Please upload a book first.');
       return;
     }
 
@@ -346,24 +348,24 @@ export default function Home() {
     setIsSearching(true);
     
     try {
-      // Find sentences in the book first (her zaman gerekli - pagination için)
+      // Find sentences in the book first (always required - for pagination)
       const allSentences = findSentencesWithWord(book.text, word);
       setAllBookSentences(allSentences);
       
       // Check cache first
       const cachedResult = clientStorage.getSearchResult(word);
       if (cachedResult) {
-        // Cache'den gelen sonuç varsa, allBookSentences zaten set edildi
-        // Cache'deki totalPages'i güncelle (çünkü allSentences gerçek sayıyı içeriyor)
+        // If result comes from cache, allBookSentences is already set
+        // Update totalPages from cache (because allSentences contains the real count)
         const totalPages = Math.ceil(allSentences.length / sentencesPerPage);
         const initialPage = cachedResult.currentPage || 1;
         
-        // Cache'deki bookSentences sadece bir sayfaya ait olabilir
-        // Eğer mevcut sayfa cache'deki sayfaya eşitse, cache'deki cümleleri kullan
-        // Değilse, mevcut sayfaya ait cümleleri çevir
+        // Cache bookSentences may only belong to one page
+        // If current page equals cached page, use cached sentences
+        // Otherwise, translate sentences for current page
         let bookSentencesToUse = cachedResult.bookSentences;
         if (initialPage !== 1 || bookSentencesToUse.length === 0) {
-          // Cache'deki cümleler farklı bir sayfaya ait veya boş, mevcut sayfayı çevir
+          // Cached sentences belong to a different page or are empty, translate current page
           const startIndex = (initialPage - 1) * sentencesPerPage;
           const endIndex = startIndex + sentencesPerPage;
           const currentPageSentences = allSentences.slice(startIndex, endIndex);
@@ -381,7 +383,7 @@ export default function Home() {
               });
             } else {
               try {
-                const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
+                const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage);
                 const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
                 
                 setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
@@ -420,9 +422,8 @@ export default function Home() {
       // Count word occurrences
       const wordCount = (book.text.toLowerCase().match(new RegExp(`\\b${word.toLowerCase()}\\b`, 'g')) || []).length;
       
-      // ÖNCE veritabanından kontrol et - eğer kelime varsa tanımları ve AI cümlelerini oradan al
+      // FIRST check database - if word exists, get definitions and AI sentences from there
       const { getWordByWordAndLang } = await import('@/lib/supabase/words');
-      const { DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE } = await import('@/lib/constants/languages');
       
       let translation: string;
       let wordDefinitions: WordDefinition[] = [];
@@ -430,17 +431,17 @@ export default function Home() {
       
       const existingWord = await getWordByWordAndLang(
         word,
-        DEFAULT_SOURCE_LANGUAGE,
-        DEFAULT_TARGET_LANGUAGE
+        sourceLanguage,
+        targetLanguage
       );
       
       if (existingWord) {
-        // Kelime veritabanında var - tanımları ve AI cümlelerini oradan al
+        // Word exists in database - get definitions and AI sentences from there
         translation = existingWord.translation;
         wordDefinitions = existingWord.allDefinitions || [];
         exampleSentences = existingWord.aiExampleSentences || [];
       } else {
-        // Kelime veritabanında yok - API'den çek
+        // Word not in database - fetch from API
         
         // Get translation
         const wordLower = word.toLowerCase();
@@ -450,16 +451,16 @@ export default function Home() {
           translation = mockData.translation;
         } else {
           try {
-            const result = await translateWithGoogle(word, 'tr', 'en');
+            const result = await translateWithGoogle(word, targetLanguage, sourceLanguage);
             translation = result.translatedText;
             } catch {
-              translation = `${word}: çeviri bulunamadı`;
+              translation = `${word}: translation not found`;
             }
         }
         
         // Get word definitions
         try {
-          const wordDetails = await getWordDefinitions(word);
+          const wordDetails = await getWordDefinitions(word, sourceLanguage, targetLanguage);
           wordDefinitions = wordDetails.definitions.map((def, index) => ({
             ...def,
             translation: wordDetails.translations[index]
@@ -468,12 +469,12 @@ export default function Home() {
           wordDefinitions = [];
         }
         
-        // AI cümleleri yoksa oluştur (sadece veritabanında yoksa)
+        // Generate AI sentences if not available (only if not in database)
         if (mockExamples[wordLower]) {
           exampleSentences = mockExamples[wordLower];
         } else {
           try {
-            const result = await generateExamples(word, 3);
+            const result = await generateExamples(word, 3, undefined, sourceLanguage, targetLanguage);
             exampleSentences = result.examples;
           } catch {
             exampleSentences = [];
@@ -499,7 +500,7 @@ export default function Home() {
           });
         } else {
           try {
-            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
+            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage);
             const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
             
             setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
@@ -536,33 +537,33 @@ export default function Home() {
       setWordSearchResult(result);
       setSearchResult(result);
       
-      // Cache bilgilerini güncelle
+      // Update cache information
       const info = clientStorage.getCacheInfo();
       setCacheInfo(info);
     } catch {
-      alert('Arama sırasında bir hata oluştu.');
+      alert('An error occurred during search.');
     } finally {
       setIsWordSearching(false);
       setIsSearching(false);
     }
-  }, [book, translationCache]);
+  }, [book, translationCache, sourceLanguage, targetLanguage]);
 
   const handleClearAllCache = () => {
-    if (confirm('Tüm cache\'i temizlemek istediğinizden emin misiniz? Bu işlem geri alınamaz.')) {
+    if (confirm('Are you sure you want to clear all cache? This action cannot be undone.')) {
       clientStorage.clearAllCache();
       setSearchResult(null);
       const info = clientStorage.getCacheInfo();
       setCacheInfo(info);
-      alert('Tüm cache temizlendi! Artık kelimeler tekrar API\'den çekilecek.');
+      alert('All cache cleared! Words will now be fetched from the API again.');
     }
   };
 
   const handleClearWordCache = (word: string) => {
-    if (confirm(`"${word}" kelimesinin cache\'ini temizlemek istediğinizden emin misiniz?`)) {
+    if (confirm(`Are you sure you want to clear the cache for "${word}"?`)) {
       clientStorage.clearWordCache(word);
       const info = clientStorage.getCacheInfo();
       setCacheInfo(info);
-      alert(`"${word}" kelimesinin cache'i temizlendi!`);
+      alert(`Cache for "${word}" has been cleared!`);
     }
   };
 
@@ -572,7 +573,7 @@ export default function Home() {
       return;
     }
 
-    // Eğer allBookSentences boşsa, yeniden bul (cache'den gelmiş olabilir)
+    // If allBookSentences is empty, find again (may have come from cache)
     let sentencesToUse = allBookSentences;
     if (sentencesToUse.length === 0 && wordSearchResult.word) {
       sentencesToUse = findSentencesWithWord(book.text, wordSearchResult.word);
@@ -590,7 +591,7 @@ export default function Home() {
       const endIndex = startIndex + sentencesPerPage;
       const currentPageSentences = sentencesToUse.slice(startIndex, endIndex);
       
-      // Eğer slice boşsa, hata logla
+      // If slice is empty, log error
       if (currentPageSentences.length === 0) {
         // Empty slice, skip
       }
@@ -608,7 +609,7 @@ export default function Home() {
           });
         } else {
           try {
-            const result = await translateWithGoogle(sentenceData.sentence, 'tr', 'en');
+            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage);
             const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
             
             setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
@@ -637,7 +638,7 @@ export default function Home() {
       setSearchResult(updatedResult);
     } catch {
     }
-  }, [book, wordSearchResult, allBookSentences, translationCache, sentencesPerPage]);
+  }, [book, wordSearchResult, allBookSentences, translationCache, sentencesPerPage, sourceLanguage, targetLanguage]);
 
   // WordDetailCard scroll logic
   useEffect(() => {

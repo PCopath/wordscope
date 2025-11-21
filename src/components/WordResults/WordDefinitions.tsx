@@ -1,10 +1,16 @@
+'use client';
+
 import { WordDefinition } from '@/types';
+import { useLearningContext } from '@/context/LearningContext';
+import { LANGUAGE_DETAILS } from '@/lib/constants/languages';
 
 interface WordDefinitionsProps {
   definitions: WordDefinition[];
 }
 
 export default function WordDefinitions({ definitions }: WordDefinitionsProps) {
+  const { targetLanguage } = useLearningContext();
+  const targetLangName = LANGUAGE_DETAILS[targetLanguage]?.nativeName || targetLanguage.toUpperCase();
   if (!definitions || definitions.length === 0) return null;
 
   return (
@@ -17,7 +23,7 @@ export default function WordDefinitions({ definitions }: WordDefinitionsProps) {
           >
             <div className="flex items-center gap-2 mb-1">
               <span className="bg-primary/20 dark:bg-primary/30 text-primary dark:text-primary-foreground px-1.5 py-0.5 rounded text-xs font-medium">
-                {def.partOfSpeech || 'Tanım'}
+                {def.partOfSpeech || 'Definition'}
               </span>
               <span className="text-xs text-muted-foreground">#{index + 1}</span>
             </div>
@@ -28,19 +34,19 @@ export default function WordDefinitions({ definitions }: WordDefinitionsProps) {
             
             {def.translation && (
               <p className="text-muted-foreground text-xs italic">
-                <strong>Türkçe:</strong> {def.translation}
+                <strong>{targetLangName}:</strong> {def.translation}
               </p>
             )}
             
             {def.example && (
               <p className="text-muted-foreground text-xs mt-1 italic">
-                <strong>Örnek:</strong> {def.example}
+                <strong>Example:</strong> {def.example}
               </p>
             )}
             
             {(def.synonyms && def.synonyms.length > 0) && (
               <div className="mt-1 flex flex-wrap gap-1">
-                <span className="text-xs text-muted-foreground">Eş:</span>
+                <span className="text-xs text-muted-foreground">Syn:</span>
                 {def.synonyms.slice(0, 2).map((synonym, synIndex) => (
                   <span
                     key={synIndex}
@@ -57,7 +63,7 @@ export default function WordDefinitions({ definitions }: WordDefinitionsProps) {
             
             {(def.antonyms && def.antonyms.length > 0) && (
               <div className="mt-1 flex flex-wrap gap-1">
-                <span className="text-xs text-muted-foreground">Zıt:</span>
+                <span className="text-xs text-muted-foreground">Ant:</span>
                 {def.antonyms.slice(0, 1).map((antonym, antIndex) => (
                   <span
                     key={antIndex}

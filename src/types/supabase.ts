@@ -1,6 +1,11 @@
 export interface User {
   id: string
   email: string
+  full_name?: string
+  avatar_url?: string
+  interface_language?: string
+  default_source_language?: string
+  default_target_language?: string
   created_at: string
   updated_at: string
 }

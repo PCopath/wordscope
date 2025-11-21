@@ -3,6 +3,7 @@ import { Poppins, Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { LearningContextProvider } from "@/context/LearningContext";
 
 const poppins = Poppins({
   variable: "--font-heading",
@@ -20,19 +21,19 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://wordscopeai.com'),
-  title: "WordScopeAI - İngilizce Okuma Yardımcısı",
-  description: "İngilizce kitaplarınız için akıllı okuma yardımcısı. Kelime arayın, çevirileri görün ve örnek cümleler bulun.",
-  keywords: ["İngilizce öğrenme", "kitap okuma", "kelime çevirisi", "İngilizce kelime", "PDF okuma", "akıllı okuma"],
+  title: "WordScopeAI - Smart Reading Assistant",
+  description: "Smart reading assistant for your books. Search words, view translations and find example sentences.",
+  keywords: ["language learning", "book reading", "word translation", "vocabulary", "PDF reading", "smart reading"],
   authors: [{ name: "WordScopeAI" }],
   creator: "WordScopeAI",
   publisher: "WordScopeAI",
   openGraph: {
     type: "website",
-    locale: "tr_TR",
+    // locale: "tr_TR", // Removed to be handled dynamically if needed, or just default
     url: "https://wordscopeai.com",
     siteName: "WordScopeAI",
-    title: "WordScopeAI - İngilizce Okuma Yardımcısı",
-    description: "İngilizce kitaplarınız için akıllı okuma yardımcısı. Kelime arayın, çevirileri görün ve örnek cümleler bulun.",
+    title: "WordScopeAI - Smart Reading Assistant",
+    description: "Smart reading assistant for your books. Search words, view translations and find example sentences.",
     images: [
       {
         url: "/Cat_logo.png",
@@ -44,8 +45,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "WordScopeAI - İngilizce Okuma Yardımcısı",
-    description: "İngilizce kitaplarınız için akıllı okuma yardımcısı. Kelime arayın, çevirileri görün ve örnek cümleler bulun.",
+    title: "WordScopeAI - Smart Reading Assistant",
+    description: "Smart reading assistant for your books. Search words, view translations and find example sentences.",
     images: ["/Cat_logo.png"],
   },
   robots: {
@@ -84,11 +85,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="tr" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${poppins.variable} ${inter.variable} antialiased text-base`}
         suppressHydrationWarning={true}
@@ -99,7 +100,9 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <AuthProvider>
-            {children}
+            <LearningContextProvider>
+              {children}
+            </LearningContextProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

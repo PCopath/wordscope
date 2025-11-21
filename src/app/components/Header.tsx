@@ -1,18 +1,20 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Menu, LogOut, User, X, Moon, Sun } from 'lucide-react';
+import { BookOpen, Menu, LogOut, User, X, Moon, Sun, Settings } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { fadeInDown } from '@/lib/animations';
 import ModelSelector from '@/components/search/ModelSelector';
+import LearningPairSelector from '@/components/LearningPairSelector';
 
 export default function Header() {
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   
 
   const goToNotebook = () => {
@@ -56,7 +58,7 @@ export default function Header() {
             <motion.button
               onClick={() => window.location.href = '/'}
               className="flex items-center gap-1.5 md:gap-0 px-1 md:px-3 py-1.5 md:py-2 rounded-lg -ml-1 md:ml-0"
-              title="Ana Sayfa"
+              title="Home"
             >
               <Image
                 src="/Cat_logo.png"
@@ -70,21 +72,51 @@ export default function Header() {
                   WordScopeAI
                 </span>
                 <p className="text-muted-foreground text-[10px] md:text-xs lg:text-sm hidden md:block">
-                  İngilizce kitaplarınız için akıllı okuma yardımcısı
+                  Smart reading assistant for your books
                 </p>
               </div>
             </motion.button>
           </div>
 
           <div className="flex items-center gap-1.5 md:gap-3 flex-shrink-0">
+            {/* Settings Toggle - Desktop */}
+            <div className="hidden md:block relative">
+              <motion.button
+                onClick={() => setShowSettings(!showSettings)}
+                className="p-2.5 rounded-lg bg-muted hover:bg-muted/80 text-foreground border border-border transition-all shadow-sm hover:shadow-md min-w-[44px] min-h-[44px] flex items-center justify-center"
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                title="Learning Settings"
+              >
+                <Settings className="w-5 h-5" />
+              </motion.button>
+              <AnimatePresence>
+                {showSettings && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    className="absolute top-full right-0 mt-2 z-50 w-72"
+                  >
+                    <LearningPairSelector />
+                    {/* Backdrop */}
+                    <div 
+                       className="fixed inset-0 z-[-1]" 
+                       onClick={() => setShowSettings(false)}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             {/* Dark Mode Toggle - Hidden on mobile, shown in menu */}
             <motion.button
               onClick={toggleTheme}
               className="hidden md:flex p-2.5 rounded-lg bg-muted hover:bg-muted/80 text-foreground border border-border transition-all shadow-sm hover:shadow-md min-w-[44px] min-h-[44px] items-center justify-center"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              title={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
-              aria-label={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
+              title={theme === 'dark' ? 'Light Theme' : 'Dark Theme'}
+              aria-label={theme === 'dark' ? 'Light Theme' : 'Dark Theme'}
             >
               {theme === 'dark' ? (
                 <Sun className="w-5 h-5" />
@@ -107,17 +139,17 @@ export default function Header() {
                   className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg border border-primary/20 hover:border-primary/30 transition-all shadow-sm hover:shadow-md"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  title="Kelime Defteri"
+                  title="Notebook"
                 >
                   <BookOpen className="w-4 h-4" />
-                  <span className="text-sm font-semibold">Defter</span>
+                  <span className="text-sm font-semibold">Notebook</span>
                 </motion.button>
 
                 {/* User Info - Button style */}
                 <motion.button
                   className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-muted hover:bg-muted/80 rounded-lg border border-border transition-all shadow-sm hover:shadow-md cursor-default"
                   whileHover={{ scale: 1.02 }}
-                  title="Kullanıcı Bilgileri"
+                  title="User Info"
                   disabled
                 >
                   <User className="w-4 h-4 text-muted-foreground" />
@@ -132,10 +164,10 @@ export default function Header() {
                   className="hidden md:flex items-center gap-2 px-4 py-2.5 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800/30 hover:border-red-300 dark:hover:border-red-700/50 transition-all shadow-sm hover:shadow-md"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  title="Çıkış Yap"
+                  title="Sign Out"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span className="text-sm font-semibold">Çıkış</span>
+                  <span className="text-sm font-semibold">Sign Out</span>
                 </motion.button>
               </>
             ) : (
@@ -144,10 +176,10 @@ export default function Header() {
                 className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg border border-primary/20 transition-all shadow-sm hover:shadow-md"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                title="Giriş Yap"
+                title="Sign In"
               >
                 <User className="w-4 h-4" />
-                <span className="text-sm font-semibold">Giriş Yap</span>
+                <span className="text-sm font-semibold">Sign In</span>
               </motion.button>
             )}
 
@@ -157,8 +189,8 @@ export default function Header() {
               className="md:hidden p-2 rounded-lg bg-muted hover:bg-muted/80 text-foreground border border-border transition-all shadow-sm hover:shadow-md min-w-[44px] min-h-[44px] flex items-center justify-center"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              title="Menü"
-              aria-label="Menü"
+              title="Menu"
+              aria-label="Menu"
             >
               {isMobileMenuOpen ? (
                 <X className="w-5 h-5" />
@@ -184,6 +216,14 @@ export default function Header() {
               }}
             >
               <div className="px-3 py-3 space-y-2">
+                {/* Settings Mobile */}
+                <div className="p-2 bg-muted/30 rounded-lg space-y-2">
+                  <div className="pt-1">
+                     <LearningPairSelector />
+                  </div>
+                </div>
+                <div className="h-px bg-border my-2" />
+
                 {user ? (
                   <>
                     {/* User Info */}
@@ -205,7 +245,7 @@ export default function Header() {
                       whileTap={{ scale: 0.99 }}
                     >
                       <BookOpen className="w-4 h-4 flex-shrink-0" />
-                      <span className="text-sm font-semibold">Kelime Defteri</span>
+                      <span className="text-sm font-semibold">Notebook</span>
                     </motion.button>
                   </>
                 ) : (
@@ -219,7 +259,7 @@ export default function Header() {
                     whileTap={{ scale: 0.99 }}
                   >
                     <User className="w-4 h-4 flex-shrink-0" />
-                    <span className="text-sm font-semibold">Giriş Yap</span>
+                    <span className="text-sm font-semibold">Sign In</span>
                   </motion.button>
                 )}
 
@@ -236,12 +276,12 @@ export default function Header() {
                   {theme === 'dark' ? (
                     <>
                       <Sun className="w-4 h-4 flex-shrink-0" />
-                      <span className="text-sm font-semibold">Açık Tema</span>
+                      <span className="text-sm font-semibold">Light Theme</span>
                     </>
                   ) : (
                     <>
                       <Moon className="w-4 h-4 flex-shrink-0" />
-                      <span className="text-sm font-semibold">Koyu Tema</span>
+                      <span className="text-sm font-semibold">Dark Theme</span>
                     </>
                   )}
                 </motion.button>
@@ -267,7 +307,7 @@ export default function Header() {
                       whileTap={{ scale: 0.99 }}
                     >
                       <LogOut className="w-4 h-4 flex-shrink-0" />
-                      <span className="text-sm font-semibold">Çıkış Yap</span>
+                      <span className="text-sm font-semibold">Sign Out</span>
                     </motion.button>
                   </>
                 )}

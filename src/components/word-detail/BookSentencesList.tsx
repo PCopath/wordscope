@@ -13,7 +13,7 @@ interface BookSentencesListProps {
   totalPages: number;
   onPageChange?: (page: number) => void;
   bookId?: string; // Kitap ID'si reader'a yönlendirme için
-  onShowInBook?: (pageNumber: number, word: string) => void; // Ana sayfadaki PDF viewer'da göstermek için callback
+  onShowInBook?: (pageNumber: number, word: string) => void; // Callback to show in main page PDF viewer
 }
 
 export default function BookSentencesList({ 
@@ -28,13 +28,13 @@ export default function BookSentencesList({
   const router = useRouter();
 
   const handleShowInBook = (pageNumber: number) => {
-    // Eğer ana sayfadan callback geliyorsa, onu kullan
+    // If callback comes from main page, use it
     if (onShowInBook) {
       onShowInBook(pageNumber, word);
       return;
     }
     
-    // Yoksa reader sayfasına yönlendir
+    // Otherwise, redirect to reader page
     if (bookId) {
       router.push(`/reader/${bookId}?page=${pageNumber}&highlight=${encodeURIComponent(word)}`);
     }
@@ -51,10 +51,10 @@ export default function BookSentencesList({
       >
         <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" />
-          📚 Kitaptan Cümleler
+          Sentences from Book
         </h3>
         <p className="text-muted-foreground text-center py-8">
-          Bu kelime için kitapta cümle bulunamadı.
+          No sentences found in book for this word.
         </p>
       </motion.div>
     );
@@ -93,12 +93,12 @@ export default function BookSentencesList({
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" />
-          📚 Kitaptan Cümleler
+          Sentences from Book
         </h3>
         
         {totalPages > 1 && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span>Sayfa {currentPage} / {totalPages}</span>
+            <span>Page {currentPage} / {totalPages}</span>
           </div>
         )}
       </div>
@@ -134,7 +134,7 @@ export default function BookSentencesList({
                   <div className="flex-1">
                     <div className="mb-2 flex items-center justify-between">
                       <span className="inline-block px-2 py-1 bg-primary/10 text-primary text-xs font-medium rounded-md">
-                        Sayfa {sentenceData.pageNumber}
+                        Page {sentenceData.pageNumber}
                       </span>
                       {bookId && (
                         <motion.button
@@ -142,16 +142,17 @@ export default function BookSentencesList({
                           className="inline-flex items-center px-2 py-1 bg-success/20 dark:bg-success/30 text-success dark:text-success-foreground text-xs font-medium rounded-md hover:bg-success/30 dark:hover:bg-success/40 transition-colors min-h-[28px]"
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
-                          title="Kitapta göster"
+                          title="Show in book"
                         >
-                          📖 Kitapta Göster
+                          <BookOpen className="w-3 h-3" />
+                          <span>Show in Book</span>
                         </motion.button>
                       )}
                     </div>
                     
                     <div className="space-y-2">
                       {sentenceData.sentence.includes('\n') ? (
-                        // Çeviri ile birlikte gelen cümle
+                        // Sentence with translation
                         sentenceData.sentence.split('\n').map((line, lineIndex) => (
                           <p 
                             key={lineIndex}
@@ -165,7 +166,7 @@ export default function BookSentencesList({
                           </p>
                         ))
                       ) : (
-                        // Sadece İngilizce cümle
+                        // English sentence only
                         <p className="text-foreground leading-relaxed">
                           {highlightWord(sentenceData.sentence, word)}
                         </p>
@@ -194,7 +195,7 @@ export default function BookSentencesList({
             whileTap={{ scale: 0.95 }}
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>Önceki</span>
+            <span>Previous</span>
           </motion.button>
 
           <div className="flex items-center gap-1">
@@ -227,7 +228,7 @@ export default function BookSentencesList({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            <span>Sonraki</span>
+            <span>Next</span>
             <ChevronRight className="w-4 h-4" />
           </motion.button>
         </motion.div>

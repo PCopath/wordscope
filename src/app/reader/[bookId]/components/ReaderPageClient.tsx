@@ -36,13 +36,13 @@ export default function ReaderPageClient({ bookId, initialPage, initialHighlight
         const bookData = await getBookWithSignedUrl(bookId, user.id)
         
         if (!bookData) {
-          setError('Kitap bulunamadı')
+          setError('Book not found')
           return
         }
 
         setBook(bookData)
       } catch {
-        setError('Kitap yüklenirken hata oluştu')
+        setError('An error occurred while loading the book')
       } finally {
         setLoading(false)
       }
@@ -56,7 +56,7 @@ export default function ReaderPageClient({ bookId, initialPage, initialHighlight
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Kitap yükleniyor...</p>
+          <p className="text-muted-foreground">Loading book...</p>
         </div>
       </div>
     )
@@ -71,7 +71,7 @@ export default function ReaderPageClient({ bookId, initialPage, initialHighlight
             onClick={() => router.push('/')}
             className="bg-primary text-primary-foreground px-4 py-2 rounded hover:bg-primary/90"
           >
-            Ana Sayfaya Dön
+            Return to Home
           </button>
         </div>
       </div>
@@ -82,12 +82,12 @@ export default function ReaderPageClient({ bookId, initialPage, initialHighlight
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <p className="text-muted-foreground mb-4">Kitap bulunamadı</p>
+          <p className="text-muted-foreground mb-4">Book not found</p>
           <button 
             onClick={() => router.push('/')}
             className="bg-primary text-primary-foreground px-4 py-2 rounded hover:bg-primary/90"
           >
-            Ana Sayfaya Dön
+            Return to Home
           </button>
         </div>
       </div>

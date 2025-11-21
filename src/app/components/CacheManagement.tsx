@@ -42,10 +42,10 @@ export default function CacheManagement({
             </div>
             <div>
               <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                🗄️ Cache Yönetimi
+                Cache Management
               </h3>
               <p className="text-muted-foreground text-sm">
-                <strong>{totalCachedWords}</strong> kelime cache&apos;de saklanıyor
+                <strong>{totalCachedWords}</strong> words cached
               </p>
             </div>
           </div>
@@ -61,7 +61,7 @@ export default function CacheManagement({
               whileTap={{ scale: 0.95 }}
             >
               <Trash2 className="w-3 h-3" />
-              <span>Temizle</span>
+              <span>Clear</span>
             </motion.button>
             
             <motion.div
@@ -89,7 +89,7 @@ export default function CacheManagement({
           >
             <div className="p-4 bg-card/50 dark:bg-muted/30">
               <p className="text-muted-foreground text-sm mb-4">
-                Bu kelimeler tekrar arandığında API&apos;ye istek atılmayacak ve daha hızlı sonuç alacaksınız.
+                These words won&apos;t make API requests when searched again and you&apos;ll get faster results.
               </p>
               
               <div className="flex flex-wrap gap-2">
@@ -107,7 +107,7 @@ export default function CacheManagement({
                       className="text-red-500 hover:text-red-600 dark:hover:text-red-400 text-xs p-1 rounded-full hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.9 }}
-                      title={`${word} cache'ini temizle`}
+                      title={`Clear ${word} cache`}
                     >
                       <X className="w-3 h-3" />
                     </motion.button>

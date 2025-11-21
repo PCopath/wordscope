@@ -16,14 +16,50 @@ export interface WordDetails {
 }
 
 // Free Dictionary API - Detaylı kelime bilgileri
-export async function getWordDefinitions(word: string): Promise<WordDetails> {
+export async function getWordDefinitions(
+  word: string,
+  sourceLang: string = 'en',
+  targetLang: string = 'tr'
+): Promise<WordDetails> {
   try {
+    let lookupWord = word;
     
-    const response = await fetch(`https://freedictionaryapi.com/api/v1/entries/en/${word}?translations=true&pretty=true`);
+    // If source is not English, translate to English first (Pivot strategy)
+    if (sourceLang !== 'en') {
+       try {
+         const pivotTranslation = await translateWithGoogle(word, 'en', sourceLang);
+         lookupWord = pivotTranslation.translatedText;
+       } catch (e) {
+         console.warn('Pivot translation failed, trying original word', e);
+       }
+    }
+
+    const response = await fetch(`https://freedictionaryapi.com/api/v1/entries/en/${encodeURIComponent(lookupWord)}?translations=true&pretty=true`);
     
     if (!response.ok) {
       if (response.status === 404) {
-        throw new Error('Kelime bulunamadı');
+        // Dictionary'de bulunamadı - sadece çeviri yap
+        // Eğer kaynak dil İngilizce değilse, pivot translation zaten yapıldı
+        // Bu durumda orijinal kelimeyi hedef dile çevir
+        try {
+          const simpleTranslation = await translateWithGoogle(word, targetLang, sourceLang);
+          // Çeviriyi basit bir tanım olarak göster
+          return {
+             word: word,
+             definitions: [{
+               definition: simpleTranslation.translatedText,
+               translation: simpleTranslation.translatedText
+             }],
+             translations: [simpleTranslation.translatedText]
+          };
+        } catch {
+          // Çeviri de başarısız
+          return {
+             word: word,
+             definitions: [],
+             translations: []
+          };
+        }
       }
       throw new Error(`Free Dictionary API hatası: ${response.status}`);
     }
@@ -33,29 +69,47 @@ export async function getWordDefinitions(word: string): Promise<WordDetails> {
     const definitions: WordDefinition[] = [];
     const translations: string[] = [];
     
-    // Her entry için (farklı dil varyantları olabilir)
-    data.entries?.forEach((entry: Record<string, unknown>) => {
-      // Her anlam türü için (noun, verb, adjective, etc.)
-      (entry.senses as Record<string, unknown>[])?.forEach((sense: Record<string, unknown>) => {
-        if (sense.definition) {
+    // Support for API returning array (common) or object with entries
+    const entries = Array.isArray(data) ? data : (data.entries || [data]);
+
+    // Her entry için
+    entries.forEach((entry: Record<string, unknown>) => {
+      // Support different API structures (meanings vs senses)
+      const senses = (entry.senses || entry.meanings || []) as Array<Record<string, unknown>>;
+      
+      senses.forEach((sense: Record<string, unknown>) => {
+        // If structure is meanings -> definitions array
+        if (sense.definitions && Array.isArray(sense.definitions)) {
+            (sense.definitions as Array<Record<string, unknown>>).forEach((d: Record<string, unknown>) => {
+                definitions.push({
+                    definition: (d.definition as string) || '',
+                    example: (d.example as string) || undefined,
+                    partOfSpeech: ((sense.partOfSpeech || entry.partOfSpeech) as string) || undefined,
+                    synonyms: (d.synonyms as string[]) || [],
+                    antonyms: (d.antonyms as string[]) || []
+                });
+            });
+        }
+        // If structure is direct definition (senses)
+        else if (sense.definition) {
           definitions.push({
-            definition: sense.definition as string,
-            example: (sense.examples as string[])?.[0], // İlk örneği al
-            partOfSpeech: entry.partOfSpeech as string,
-            synonyms: sense.synonyms as string[],
-            antonyms: sense.antonyms as string[]
+            definition: (sense.definition as string) || '',
+            example: ((sense.examples as string[]) || [])[0],
+            partOfSpeech: (entry.partOfSpeech as string) || undefined,
+            synonyms: (sense.synonyms as string[]) || [],
+            antonyms: (sense.antonyms as string[]) || []
           });
         }
         
-        // Alt anlamlar varsa onları da ekle
-        (sense.subsenses as Record<string, unknown>[])?.forEach((subsense: Record<string, unknown>) => {
+        // Alt anlamlar (subsenses)
+        ((sense.subsenses as Record<string, unknown>[]) || [])?.forEach((subsense: Record<string, unknown>) => {
           if (subsense.definition) {
             definitions.push({
-              definition: subsense.definition as string,
-              example: (subsense.examples as string[])?.[0],
-              partOfSpeech: entry.partOfSpeech as string,
-              synonyms: subsense.synonyms as string[],
-              antonyms: subsense.antonyms as string[]
+              definition: (subsense.definition as string) || '',
+              example: ((subsense.examples as string[]) || [])[0],
+              partOfSpeech: (entry.partOfSpeech as string) || undefined,
+              synonyms: (subsense.synonyms as string[]) || [],
+              antonyms: (subsense.antonyms as string[]) || []
             });
           }
         });
@@ -67,22 +121,63 @@ export async function getWordDefinitions(word: string): Promise<WordDetails> {
     const MAX_DEFINITIONS = 10;
     const limitedDefinitions = definitions.slice(0, MAX_DEFINITIONS);
     
-    // Her tanımı Türkçe'ye çevir
+    // Tanımları çevir - Mantık:
+    // 1. Eğer kaynak dil İngilizce değilse: EN tanımı -> Kaynak dil (PT) -> Hedef dil (TR)
+    // 2. Eğer kaynak dil İngilizce ise: EN tanımı -> Hedef dil (TR)
     for (const def of limitedDefinitions) {
       try {
-        const translation = await translateWithGoogle(def.definition, 'tr', 'en');
-        translations.push(translation.translatedText);
+        let sourceDefinition = def.definition; // İngilizce tanım
+        
+        // Eğer kaynak dil İngilizce değilse, tanımı önce kaynak dile çevir
+        if (sourceLang !== 'en') {
+          const sourceTranslation = await translateWithGoogle(def.definition, sourceLang, 'en');
+          sourceDefinition = sourceTranslation.translatedText;
+          def.definition = sourceDefinition; // Tanımı kaynak dilde göster
+        }
+        
+        // Şimdi hedef dile çevir (kaynak dilden veya İngilizce'den)
+        const targetTranslation = await translateWithGoogle(
+          sourceDefinition, 
+          targetLang, 
+          sourceLang !== 'en' ? sourceLang : 'en'
+        );
+        translations.push(targetTranslation.translatedText);
+        def.translation = targetTranslation.translatedText;
       } catch {
-        translations.push(def.definition); // Çeviri başarısız olursa orijinal metni kullan
+        // Çeviri başarısız olursa, orijinal tanımı kullan
+        translations.push(def.definition); 
+        if (sourceLang !== 'en') {
+          // Kaynak dil İngilizce değilse ama çeviri başarısız, İngilizce tanımı göster
+          def.definition = def.definition; // Zaten İngilizce
+        }
       }
     }
     
     return {
-      word: data.word || word,
-      definitions: limitedDefinitions, // Sınırlandırılmış tanımlar
-      translations: translations.slice(0, MAX_DEFINITIONS) // Sınırlandırılmış çeviriler
+      word: word,
+      definitions: limitedDefinitions, 
+      translations: translations.slice(0, MAX_DEFINITIONS) 
     };
-  } catch (error) {
-    throw error;
+  } catch {
+     // Final fallback - sadece çeviri yap
+     try {
+        const simpleTranslation = await translateWithGoogle(word, targetLang, sourceLang);
+        // Çeviriyi basit bir tanım olarak göster
+        return {
+          word: word,
+          definitions: [{
+            definition: simpleTranslation.translatedText,
+            translation: simpleTranslation.translatedText
+          }],
+          translations: [simpleTranslation.translatedText]
+        };
+     } catch {
+        // Her şey başarısız - boş sonuç döndür
+        return {
+          word: word,
+          definitions: [],
+          translations: []
+        };
+     }
   }
 }
