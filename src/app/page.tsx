@@ -23,13 +23,13 @@ import PageNavigation from './reader/[bookId]/components/PageNavigation';
 
 // Helper: BookData → Book conversion
 function convertBookDataToBook(bookData: BookData, signedUrl?: string): Book | null {
-  if (!bookData.id || !bookData.userId) {
+  if (!bookData.id) {
     return null;
   }
   
   return {
     id: bookData.id,
-    user_id: bookData.userId,
+    user_id: bookData.userId || null, // Default kitaplar için userId NULL olabilir
     title: bookData.title,
     text: bookData.text,
     pdf_url: signedUrl || bookData.pdf_url || null,
@@ -164,9 +164,10 @@ export default function Home() {
     
     // If pdf_url already exists, use it directly (but it might be expired)
     // If pdf_storage_path exists, get fresh signed URL
-    if (user && book.id) {
-      if (book.pdf_storage_path) {
-        // Get fresh signed URL from storage path
+    // Default kitaplar için de signed URL oluştur (user.id gerekli)
+    if (book.id) {
+      if (book.pdf_storage_path && user) {
+        // Get fresh signed URL from storage path (user.id gerekli)
         try {
           const bookWithSignedUrl = await getBookWithSignedUrl(book.id, user.id);
           if (bookWithSignedUrl && bookWithSignedUrl.pdf_url) {
