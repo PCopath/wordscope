@@ -78,6 +78,22 @@ export async function createBookWithPDF(
 export async function getBooksByUser(userId: string): Promise<Book[]> {
   const supabase = createClient()
   
+  // Güvenlik: userId kontrolü
+  if (!userId || userId.trim() === '') {
+    // Eğer userId geçersizse, sadece default kitapları döndür
+    const { data, error } = await supabase
+      .from('books')
+      .select('*')
+      .is('user_id', null)
+      .order('uploaded_at', { ascending: false })
+    
+    if (error) {
+      throw error
+    }
+    
+    return data || []
+  }
+  
   // Hem kullanıcının kitaplarını hem de default kitapları (user_id NULL) getir
   const { data, error } = await supabase
     .from('books')
@@ -94,6 +110,23 @@ export async function getBooksByUser(userId: string): Promise<Book[]> {
 
 export async function getBookById(id: string, userId: string): Promise<Book | null> {
   const supabase = createClient()
+  
+  // Güvenlik: userId kontrolü
+  if (!userId || userId.trim() === '') {
+    // Eğer userId geçersizse, sadece default kitapları kontrol et
+    const { data, error } = await supabase
+      .from('books')
+      .select('*')
+      .eq('id', id)
+      .is('user_id', null)
+      .single()
+    
+    if (error) {
+      return null
+    }
+    
+    return data
+  }
   
   // Hem kullanıcının kitaplarını hem de default kitapları (user_id NULL) kontrol et
   const { data, error } = await supabase
@@ -113,6 +146,12 @@ export async function getBookById(id: string, userId: string): Promise<Book | nu
 }
 
 export async function getBookWithSignedUrl(id: string, userId: string): Promise<Book | null> {
+  // Güvenlik: userId kontrolü
+  if (!userId || userId.trim() === '') {
+    // userId geçersizse, sadece kitap bilgisini döndür (signed URL oluşturma)
+    return await getBookById(id, userId)
+  }
+  
   const book = await getBookById(id, userId)
   
   if (!book || !book.pdf_storage_path) {

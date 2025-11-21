@@ -12,7 +12,7 @@ export interface User {
 
 export interface Book {
   id: string
-  user_id: string
+  user_id: string | null // Default kitaplar için NULL olabilir
   title: string
   text: string
   pdf_url?: string | null

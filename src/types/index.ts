@@ -33,7 +33,7 @@ export interface SearchResult {
 
 export interface BookData {
   id?: string;
-  userId?: string;
+  userId?: string | null; // Default kitaplar için NULL olabilir
   title: string;
   text: string;
   pdf_url?: string | null;
