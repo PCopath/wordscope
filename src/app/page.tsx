@@ -5,7 +5,7 @@ import UploadSection from '@/components/upload/UploadSection';
 import { WordDetailCard } from '@/components/word-detail';
 import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook';
 import { BookSelector } from '@/components/books';
-import { Header, Footer, CacheManagement } from '../components';
+import { Header, Footer, CacheManagement } from './components';
 import { BookData, SearchResult, WordDefinition, SavedWord, ReaderState } from '@/types';
 import { Book } from '@/types/supabase';
 import { findSentencesWithWord } from '@/lib/pdf';
