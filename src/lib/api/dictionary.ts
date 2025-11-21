@@ -122,8 +122,8 @@ export async function getWordDefinitions(
     const limitedDefinitions = definitions.slice(0, MAX_DEFINITIONS);
     
     // Tanımları çevir - Mantık:
-    // 1. Eğer kaynak dil İngilizce değilse: EN tanımı -> Kaynak dil (PT) -> Hedef dil (TR)
-    // 2. Eğer kaynak dil İngilizce ise: EN tanımı -> Hedef dil (TR)
+    // 1. Eğer kaynak dil İngilizce değilse: EN tanımı -> Kaynak dil -> Hedef dil
+    // 2. Eğer kaynak dil İngilizce ise: EN tanımı -> Hedef dil
     for (const def of limitedDefinitions) {
       try {
         let sourceDefinition = def.definition; // İngilizce tanım
@@ -143,6 +143,65 @@ export async function getWordDefinitions(
         );
         translations.push(targetTranslation.translatedText);
         def.translation = targetTranslation.translatedText;
+        
+        // Örnek cümleyi çevir (eğer varsa)
+        if (def.example) {
+          try {
+            if (sourceLang !== 'en') {
+              // Önce kaynak dile çevir (İngilizce'den kaynak dile)
+              const sourceExampleTranslation = await translateWithGoogle(def.example, sourceLang, 'en');
+              def.example = sourceExampleTranslation.translatedText;
+            }
+            // Not: Örnek cümleleri kaynak dilde gösteriyoruz, hedef dile çevirmiyoruz
+            // Çünkü kullanıcı kaynak dilde öğreniyor
+          } catch {
+            // Çeviri başarısız olursa, İngilizce örneği kullan
+          }
+        }
+        
+        // Eş anlamlıları çevir (eğer varsa)
+        if (def.synonyms && def.synonyms.length > 0) {
+          try {
+            if (sourceLang !== 'en') {
+              // Her eş anlamlıyı kaynak dile çevir
+              const translatedSynonyms = await Promise.all(
+                def.synonyms.slice(0, 5).map(async (synonym) => {
+                  try {
+                    const synonymTranslation = await translateWithGoogle(synonym, sourceLang, 'en');
+                    return synonymTranslation.translatedText;
+                  } catch {
+                    return synonym; // Çeviri başarısız olursa, İngilizce kelimeyi kullan
+                  }
+                })
+              );
+              def.synonyms = translatedSynonyms;
+            }
+            // Not: Eş anlamlıları kaynak dilde gösteriyoruz
+          } catch {
+            // Çeviri başarısız olursa, İngilizce eş anlamlıları kullan
+          }
+        }
+        
+        // Zıt anlamlıları çevir (eğer varsa)
+        if (def.antonyms && def.antonyms.length > 0) {
+          try {
+            if (sourceLang !== 'en') {
+              const translatedAntonyms = await Promise.all(
+                def.antonyms.slice(0, 3).map(async (antonym) => {
+                  try {
+                    const antonymTranslation = await translateWithGoogle(antonym, sourceLang, 'en');
+                    return antonymTranslation.translatedText;
+                  } catch {
+                    return antonym;
+                  }
+                })
+              );
+              def.antonyms = translatedAntonyms;
+            }
+          } catch {
+            // Çeviri başarısız olursa, İngilizce zıt anlamlıları kullan
+          }
+        }
       } catch {
         // Çeviri başarısız olursa, orijinal tanımı kullan
         translations.push(def.definition); 
