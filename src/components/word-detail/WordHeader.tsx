@@ -7,6 +7,7 @@ import { clientStorage } from '@/lib/db';
 import { SavedWord, WordDefinition, SentenceWithPage } from '@/types';
 import { scaleIn, smoothTransition } from '@/lib/animations';
 import { useAuth } from '@/context/AuthContext';
+import { useLearningContext } from '@/context/LearningContext';
 import { saveWordToNotebook, isWordSaved } from '@/lib/supabase/saved-words';
 import { DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE, SourceLanguageCode, TargetLanguageCode } from '@/lib/constants/languages';
 
@@ -44,6 +45,7 @@ export default function WordHeader({
   const [isClient, setIsClient] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { user } = useAuth();
+  const { sourceLanguage } = useLearningContext();
 
   useEffect(() => {
     setIsClient(true);
@@ -123,7 +125,18 @@ export default function WordHeader({
   const speakWord = () => {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = 'en-US';
+      // Kaynak dile göre dil kodu ayarla
+      const langMap: Record<string, string> = {
+        'en': 'en-US',
+        'pt': 'pt-BR',
+        'es': 'es-ES',
+        'fr': 'fr-FR',
+        'de': 'de-DE',
+        'it': 'it-IT',
+        'ru': 'ru-RU',
+        'tr': 'tr-TR'
+      };
+      utterance.lang = langMap[sourceLanguage] || 'en-US';
       utterance.rate = 0.8;
       speechSynthesis.speak(utterance);
     }

@@ -7,6 +7,7 @@ import DefinitionsList from './DefinitionsList';
 import BookSentencesList from './BookSentencesList';
 import ExampleSentencesList from './ExampleSentencesList';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
+import { useLearningContext } from '@/context/LearningContext';
 
 interface WordDetailCardProps {
   result: SearchResult | null;
@@ -19,6 +20,8 @@ interface WordDetailCardProps {
 }
 
 export default function WordDetailCard({ result, isLoading = false, onPageChange, bookTitle, bookId, onWordSaved, onShowInBook }: WordDetailCardProps) {
+  const { sourceLanguage, targetLanguage } = useLearningContext();
+  
   if (isLoading) {
     return (
       <motion.div
@@ -100,8 +103,8 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
             definitions={result.definitions}
             bookSentences={result.bookSentences}
             exampleSentences={result.exampleSentences}
-            sourceLanguageCode="en"
-            targetLanguageCode="tr"
+            sourceLanguageCode={sourceLanguage}
+            targetLanguageCode={targetLanguage}
           />
 
           <DefinitionsList definitions={result.definitions} />

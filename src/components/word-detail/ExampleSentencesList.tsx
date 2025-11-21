@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Lightbulb, Volume2 } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { useLearningContext } from '@/context/LearningContext';
 import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
 
 interface ExampleSentencesListProps {
@@ -12,6 +13,7 @@ interface ExampleSentencesListProps {
 
 export default function ExampleSentencesList({ exampleSentences, word }: ExampleSentencesListProps) {
   const { theme } = useTheme();
+  const { sourceLanguage } = useLearningContext();
   
   if (!exampleSentences || exampleSentences.length === 0) {
     return (
@@ -52,7 +54,18 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
   const speakSentence = (sentence: string) => {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(sentence);
-      utterance.lang = 'en-US';
+      // Kaynak dile göre dil kodu ayarla
+      const langMap: Record<string, string> = {
+        'en': 'en-US',
+        'pt': 'pt-BR',
+        'es': 'es-ES',
+        'fr': 'fr-FR',
+        'de': 'de-DE',
+        'it': 'it-IT',
+        'ru': 'ru-RU',
+        'tr': 'tr-TR'
+      };
+      utterance.lang = langMap[sourceLanguage] || 'en-US';
       utterance.rate = 0.8;
       speechSynthesis.speak(utterance);
     }
@@ -78,10 +91,10 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
         className="space-y-4"
       >
         {exampleSentences.map((sentence, index) => {
-          // Cümle ve çeviriyi ayır
+          // Cümle ve çeviriyi ayır (format: "kaynak_dil_cümlesi\nhedef_dil_çevirisi")
           const parts = sentence.split('\n');
-          const englishSentence = parts[0];
-          const turkishTranslation = parts[1];
+          const sourceSentence = parts[0];
+          const targetTranslation = parts[1];
           
           return (
             <motion.div
@@ -104,17 +117,17 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
                 
                 <div className="flex-1">
                   <p className="text-foreground leading-relaxed mb-2">
-                    {highlightWord(englishSentence, word)}
+                    {highlightWord(sourceSentence, word)}
                   </p>
                   
-                  {turkishTranslation && (
+                  {targetTranslation && (
                     <p className="text-foreground leading-relaxed mb-3 text-sm italic">
-                      {turkishTranslation}
+                      {targetTranslation}
                     </p>
                   )}
                   
                   <motion.button
-                    onClick={() => speakSentence(englishSentence)}
+                    onClick={() => speakSentence(sourceSentence)}
                     className="flex items-center gap-2 px-3 py-1.5 bg-amber-100 dark:bg-primary/20 hover:bg-amber-200 dark:hover:bg-primary/30 text-amber-700 dark:text-primary text-sm rounded-lg transition-colors"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}

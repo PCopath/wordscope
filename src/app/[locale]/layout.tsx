@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { Poppins, Inter } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { LearningContextProvider } from "@/context/LearningContext";
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { locales, type Locale } from '@/i18n';
 
 const poppins = Poppins({
   variable: "--font-heading",
@@ -28,7 +33,7 @@ export const metadata: Metadata = {
   publisher: "WordScopeAI",
   openGraph: {
     type: "website",
-    locale: "tr_TR",
+    // locale: "tr_TR", // Removed to be handled dynamically if needed, or just default
     url: "https://wordscopeai.com",
     siteName: "WordScopeAI",
     title: "WordScopeAI - İngilizce Okuma Yardımcısı",
@@ -82,13 +87,27 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{
+  params
+}: {
   children: React.ReactNode;
-}>) {
+  params: Promise<{locale: string}> | {locale: string};
+}) {
+  // Handle both Next.js 14 and 15 params format
+  const resolvedParams = params instanceof Promise ? await params : params;
+  const locale = resolvedParams.locale;
+  
+  // Validate that the incoming `locale` parameter is valid
+  if (!locales.includes(locale as Locale)) notFound();
+
+  // Set the locale for next-intl
+  setRequestLocale(locale);
+
+  const messages = await getMessages();
+
   return (
-    <html lang="tr" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body
         className={`${poppins.variable} ${inter.variable} antialiased text-base`}
         suppressHydrationWarning={true}
@@ -97,11 +116,15 @@ export default function RootLayout({
           paddingRight: 'env(safe-area-inset-right)',
         }}
       >
-        <ThemeProvider>
-          <AuthProvider>
-            {children}
-          </AuthProvider>
-        </ThemeProvider>
+        <NextIntlClientProvider messages={messages}>
+          <ThemeProvider>
+            <AuthProvider>
+              <LearningContextProvider>
+                {children}
+              </LearningContextProvider>
+            </AuthProvider>
+          </ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,10 +1,16 @@
+'use client';
+
 import { WordDefinition } from '@/types';
+import { useLearningContext } from '@/context/LearningContext';
+import { LANGUAGE_DETAILS } from '@/lib/constants/languages';
 
 interface WordDefinitionsProps {
   definitions: WordDefinition[];
 }
 
 export default function WordDefinitions({ definitions }: WordDefinitionsProps) {
+  const { targetLanguage } = useLearningContext();
+  const targetLangName = LANGUAGE_DETAILS[targetLanguage]?.nativeName || targetLanguage.toUpperCase();
   if (!definitions || definitions.length === 0) return null;
 
   return (
@@ -28,7 +34,7 @@ export default function WordDefinitions({ definitions }: WordDefinitionsProps) {
             
             {def.translation && (
               <p className="text-muted-foreground text-xs italic">
-                <strong>Türkçe:</strong> {def.translation}
+                <strong>{targetLangName}:</strong> {def.translation}
               </p>
             )}
             

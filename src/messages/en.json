@@ -1,0 +1,28 @@
+{
+  "Common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit"
+  },
+  "Auth": {
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "signInWithGoogle": "Sign in with Google"
+  },
+  "Nav": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "notebook": "Notebook",
+    "quiz": "Quiz"
+  },
+  "Language": {
+    "selectLanguage": "Select Language",
+    "sourceLanguage": "I want to read in",
+    "targetLanguage": "I speak",
+    "learningSettings": "Learning Settings"
+  }
+}
+
