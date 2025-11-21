@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Menu, LogOut, User, X, Moon, Sun, Settings } from 'lucide-react';
+import { BookOpen, Menu, LogOut, User, X, Moon, Sun, Languages } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
@@ -83,12 +83,12 @@ export default function Header() {
             <div className="hidden md:block relative">
               <motion.button
                 onClick={() => setShowSettings(!showSettings)}
-                className="p-2.5 rounded-lg bg-muted hover:bg-muted/80 text-foreground border border-border transition-all shadow-sm hover:shadow-md min-w-[44px] min-h-[44px] flex items-center justify-center"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                title="Learning Settings"
+                className="p-2.5 rounded-lg hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                title="Language Settings"
               >
-                <Settings className="w-5 h-5" />
+                <Languages className="w-5 h-5" />
               </motion.button>
               <AnimatePresence>
                 {showSettings && (
@@ -96,9 +96,11 @@ export default function Header() {
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    className="absolute top-full right-0 mt-2 z-50 w-72"
+                    className="absolute top-full right-0 mt-2 z-50 min-w-[280px]"
                   >
-                    <LearningPairSelector />
+                    <div className="bg-popover/95 backdrop-blur-xl border border-border/50 rounded-xl shadow-2xl overflow-hidden ring-1 ring-black/5">
+                        <LearningPairSelector />
+                    </div>
                     {/* Backdrop */}
                     <div 
                        className="fixed inset-0 z-[-1]" 
@@ -112,9 +114,9 @@ export default function Header() {
             {/* Dark Mode Toggle - Hidden on mobile, shown in menu */}
             <motion.button
               onClick={toggleTheme}
-              className="hidden md:flex p-2.5 rounded-lg bg-muted hover:bg-muted/80 text-foreground border border-border transition-all shadow-sm hover:shadow-md min-w-[44px] min-h-[44px] items-center justify-center"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              className="hidden md:flex p-2.5 rounded-lg hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors min-w-[44px] min-h-[44px] items-center justify-center"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               title={theme === 'dark' ? 'Light Theme' : 'Dark Theme'}
               aria-label={theme === 'dark' ? 'Light Theme' : 'Dark Theme'}
             >
@@ -136,38 +138,36 @@ export default function Header() {
                 {/* Notebook Link */}
                 <motion.button
                   onClick={goToNotebook}
-                  className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg border border-primary/20 hover:border-primary/30 transition-all shadow-sm hover:shadow-md"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  className="hidden md:flex items-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   title="Notebook"
                 >
                   <BookOpen className="w-4 h-4" />
-                  <span className="text-sm font-semibold">Notebook</span>
+                  <span>Notebook</span>
                 </motion.button>
 
+                <div className="h-6 w-px bg-border/60 hidden md:block mx-1" />
+
                 {/* User Info - Button style */}
-                <motion.button
-                  className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-muted hover:bg-muted/80 rounded-lg border border-border transition-all shadow-sm hover:shadow-md cursor-default"
-                  whileHover={{ scale: 1.02 }}
-                  title="User Info"
-                  disabled
-                >
-                  <User className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-medium text-foreground">
+                <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-muted/40 rounded-full border border-border/40">
+                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
+                    <User className="w-3.5 h-3.5 text-primary" />
+                  </div>
+                  <span className="text-xs font-medium text-foreground/80 max-w-[120px] truncate">
                     {user.email}
                   </span>
-                </motion.button>
+                </div>
 
                 {/* Sign Out Button */}
                 <motion.button
                   onClick={handleSignOut}
-                  className="hidden md:flex items-center gap-2 px-4 py-2.5 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800/30 hover:border-red-300 dark:hover:border-red-700/50 transition-all shadow-sm hover:shadow-md"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  className="hidden md:flex items-center justify-center p-2 text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
                   title="Sign Out"
                 >
-                  <LogOut className="w-4 h-4" />
-                  <span className="text-sm font-semibold">Sign Out</span>
+                  <LogOut className="w-5 h-5" />
                 </motion.button>
               </>
             ) : (

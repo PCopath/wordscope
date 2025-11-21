@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { BookMarked, HelpCircle, FileText, Github, Mail } from 'lucide-react';
+import { BookMarked, HelpCircle, FileText, Github, Mail, Twitter, Linkedin } from 'lucide-react';
 import { fadeInUp, smoothTransition } from '@/lib/animations';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -12,158 +12,160 @@ export default function Footer() {
   const footerLinks = {
     product: [
       { label: 'Home', href: '/' },
-      { label: 'My Books', href: '/notebook' },
+      { label: 'My Notebook', href: '/notebook' },
       { label: 'Quiz', href: '/quiz' },
     ],
     resources: [
-      { label: 'How to Use?', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
+      { label: 'How it Works', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
       { label: 'FAQ', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
-      { label: 'Documentation', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
+      { label: 'Updates', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
     ],
     legal: [
       { label: 'Privacy Policy', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
-      { label: 'Terms of Use', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
+      { label: 'Terms of Service', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
+      { label: 'Cookie Policy', href: '#', onClick: (e: React.MouseEvent) => { e.preventDefault(); alert('Coming soon'); } },
     ],
   };
 
   return (
     <motion.footer
       initial="hidden"
-      animate="visible"
+      whileInView="visible"
+      viewport={{ once: true }}
       variants={fadeInUp}
       transition={smoothTransition}
-      className="border-t border-primary/20 mt-12"
+      className="border-t border-primary/10 mt-12 relative z-10"
       style={{
         background: 'var(--footer-bg)',
       }}
     >
-      <div className="max-w-6xl mx-auto px-4 py-6 md:py-8 lg:py-12">
-        {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 mb-6 md:mb-8">
-          {/* Brand Section */}
-          <motion.div
-            variants={fadeInUp}
-            className="space-y-4"
-          >
-            <div className="flex items-center gap-0">
-              <Image
-                src="/Cat_logo.png"
-                alt="WordScopeAI"
-                width={64}
-                height={64}
-                className="w-16 h-16 -mr-1"
-              />
-              <h3 className="text-xl font-semibold text-foreground -ml-1">WordScopeAI</h3>
-            </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              With you on your language learning journey. Discover and learn words with our smart reading assistant.
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
+        {/* Main Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 mb-8">
+          
+          {/* Brand Column */}
+          <div className="lg:col-span-2 space-y-4">
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <div className="relative w-8 h-8 transition-transform duration-300 group-hover:scale-110">
+                <Image
+                  src="/Cat_logo.png"
+                  alt="WordScopeAI"
+                  fill
+                  className="object-contain"
+                />
+              </div>
+              <span className="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
+                WordScopeAI
+              </span>
+            </Link>
+            <p className="text-xs text-muted-foreground/80 leading-relaxed max-w-xs">
+              Your intelligent reading companion. Master new languages naturally.
             </p>
-          </motion.div>
-
-          {/* Product Links */}
-          <motion.div
-            variants={fadeInUp}
-            className="space-y-4"
-          >
-            <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
-              <BookMarked className="w-4 h-4" />
-              Product
-            </h4>
-            <ul className="space-y-2 md:space-y-3">
-              {footerLinks.product.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 min-h-[44px] py-1"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          {/* Resources Links */}
-          <motion.div
-            variants={fadeInUp}
-            className="space-y-4"
-          >
-            <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
-              <HelpCircle className="w-4 h-4" />
-              Resources
-            </h4>
-            <ul className="space-y-2 md:space-y-3">
-              {footerLinks.resources.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    onClick={link.onClick}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 cursor-pointer min-h-[44px] py-1"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          {/* Legal & Contact */}
-          <motion.div
-            variants={fadeInUp}
-            className="space-y-4"
-          >
-            <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
-              <FileText className="w-4 h-4" />
-              Legal & Contact
-            </h4>
-            <ul className="space-y-2 md:space-y-3">
-              {footerLinks.legal.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    onClick={link.onClick}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 cursor-pointer min-h-[44px] py-1"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <div className="pt-2 space-y-2">
-              <a
-                href="mailto:info@wordscope.ai"
-                className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 min-h-[44px] py-1"
-              >
-                <Mail className="w-4 h-4" />
-                Contact
-              </a>
+            <div className="flex items-center gap-3 pt-1">
+              <SocialLink href="#" icon={Twitter} label="Twitter" />
+              <SocialLink href="#" icon={Github} label="GitHub" />
+              <SocialLink href="#" icon={Linkedin} label="LinkedIn" />
             </div>
-          </motion.div>
+          </div>
+
+          {/* Links Columns */}
+          <div className="lg:col-span-4 grid grid-cols-2 sm:grid-cols-3 gap-6">
+            {/* Product */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5 uppercase tracking-wider">
+                <BookMarked className="w-3.5 h-3.5 text-primary" />
+                Product
+              </h4>
+              <ul className="space-y-2">
+                {footerLinks.product.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 hover:translate-x-0.5 duration-200"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Resources */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5 uppercase tracking-wider">
+                <HelpCircle className="w-3.5 h-3.5 text-primary" />
+                Resources
+              </h4>
+              <ul className="space-y-2">
+                {footerLinks.resources.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      onClick={link.onClick}
+                      className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 cursor-pointer hover:translate-x-0.5 duration-200"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Legal */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5 uppercase tracking-wider">
+                <FileText className="w-3.5 h-3.5 text-primary" />
+                Legal
+              </h4>
+              <ul className="space-y-2">
+                {footerLinks.legal.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      onClick={link.onClick}
+                      className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 cursor-pointer hover:translate-x-0.5 duration-200"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
 
         {/* Bottom Bar */}
-        <motion.div
-          variants={fadeInUp}
-          className="pt-8 border-t border-border"
-        >
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-xs text-muted-foreground/70 text-center md:text-left">
-              © {currentYear} WordScopeAI. All rights reserved.
-            </p>
-            <div className="flex items-center gap-4">
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-colors"
-                aria-label="GitHub"
-              >
-                <Github className="w-5 h-5" />
-              </a>
-            </div>
+        <div className="pt-6 border-t border-border/40 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-muted-foreground/60">
+            © {currentYear} WordScopeAI Inc. All rights reserved.
+          </p>
+          
+          <div className="flex items-center gap-6 text-xs text-muted-foreground/60">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+              Systems Operational
+            </span>
+            <a href="mailto:hello@wordscope.ai" className="hover:text-primary transition-colors flex items-center gap-1">
+              <Mail className="w-3 h-3" />
+              hello@wordscope.ai
+            </a>
           </div>
-        </motion.div>
+        </div>
       </div>
     </motion.footer>
+  );
+}
+
+function SocialLink({ href, icon: Icon, label }: { href: string; icon: any; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="w-8 h-8 flex items-center justify-center rounded-full bg-muted/50 hover:bg-primary/10 hover:text-primary transition-all duration-200 text-muted-foreground border border-transparent hover:border-primary/20"
+      aria-label={label}
+    >
+      <Icon className="w-4 h-4" />
+    </a>
   );
 }
