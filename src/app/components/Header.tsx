@@ -47,9 +47,8 @@ export default function Header() {
       animate="visible"
       variants={fadeInDown}
       transition={{ duration: 0.3, ease: 'easeInOut' }}
-      className="backdrop-blur-md shadow-md border-b border-primary/20 sticky top-0 z-20"
+      className="backdrop-blur-md shadow-md border-b border-primary/20 sticky top-0 z-20 bg-background/95"
       style={{
-        background: 'var(--header-bg)',
         paddingTop: 'env(safe-area-inset-top)',
       }}
     >

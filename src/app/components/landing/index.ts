@@ -1,0 +1,10 @@
+export { default as HeroSection } from './HeroSection';
+export { default as ValueProposition } from './ValueProposition';
+export { default as HowItWorksPreview } from './HowItWorksPreview';
+export { default as KeyFeatures } from './KeyFeatures';
+export { default as LearningFeatures } from './LearningFeatures';
+export { default as UseCases } from './UseCases';
+export { default as FAQPreview } from './FAQPreview';
+export { default as FinalCTA } from './FinalCTA';
+export { default as LandingHeader } from './LandingHeader';
+export { default as LandingFooter } from './LandingFooter';
