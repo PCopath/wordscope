@@ -34,10 +34,7 @@ export default function Footer() {
       viewport={{ once: true }}
       variants={fadeInUp}
       transition={smoothTransition}
-      className="border-t border-primary/10 mt-12 relative z-10"
-      style={{
-        background: 'var(--footer-bg)',
-      }}
+      className="border-t border-primary/10 mt-12 relative z-10 bg-background"
     >
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
         {/* Main Grid */}
