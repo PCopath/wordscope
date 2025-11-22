@@ -4,12 +4,18 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Upload, FileText, Search, Globe } from 'lucide-react';
 import { fadeInUp, fadeInRight, smoothTransition } from '@/lib/animations';
 import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function HeroSection() {
   const { user } = useAuth();
+  const { theme } = useTheme();
+
+  const gradientStyle = theme === 'dark' 
+    ? { background: 'linear-gradient(to bottom right, #000000, #050505, #0a0a0a)' }
+    : { background: 'linear-gradient(to bottom right, #eff6ff, #eff6ff80, #ffffff)' };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-blue-50 via-blue-50/50 to-white dark:from-blue-950/20 dark:via-blue-950/10 dark:to-background py-12 md:py-16 lg:py-24">
+    <section className="relative overflow-hidden py-12 md:py-16 lg:py-24" style={gradientStyle}>
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           {/* Left Side - Content */}
@@ -124,28 +130,30 @@ export default function HeroSection() {
                   </p>
                   
                   {/* Word Definition Card - Light Gray Popup */}
-                  <div className="bg-muted/80 backdrop-blur-sm rounded-lg border border-border/50 shadow-xl p-4 md:p-6 mt-6 relative">
+                  <div className="bg-white/95 dark:bg-zinc-800/95 backdrop-blur-sm rounded-xl border border-border/50 shadow-xl p-4 md:p-5 mt-4 relative">
                     <div className="absolute top-4 right-4">
-                      <button className="px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg text-xs font-bold transition-colors">
+                      <button className="text-sm font-bold text-foreground hover:text-primary transition-colors">
                         Save
                       </button>
                     </div>
                     
-                    <div className="space-y-3 pr-20">
+                    <div className="space-y-3">
                       <div>
-                        <h3 className="text-lg md:text-xl font-bold text-foreground mb-1">serendipitous</h3>
-                        <p className="text-sm text-muted-foreground">/serən&apos;dipitəs/</p>
+                        <h3 className="text-lg font-bold text-foreground">serendipitous</h3>
+                        <p className="text-sm text-muted-foreground">/ˌserənˈdipədəs/</p>
                       </div>
                       
-                      <div>
-                        <p className="text-sm font-semibold text-foreground mb-1">adjective:</p>
-                        <p className="text-sm md:text-base text-muted-foreground">
-                          occurring or discovered by chance in a happy or beneficial way
-                        </p>
+                      <div className="space-y-1">
+                        <div className="flex gap-2">
+                          <span className="text-sm font-bold text-foreground">adjective:</span>
+                          <span className="text-sm text-muted-foreground leading-relaxed">
+                            occurring or discovered by chance in a happy or beneficial way
+                          </span>
+                        </div>
                       </div>
                       
-                      <div className="pt-2 flex justify-end">
-                        <button className="text-sm text-primary hover:text-primary/80 font-medium bg-primary/10 px-3 py-1.5 rounded">
+                      <div className="pt-2">
+                        <button className="text-sm font-semibold text-primary bg-primary/10 hover:bg-primary/20 px-4 py-2 rounded-lg transition-colors w-fit">
                           Examples
                         </button>
                       </div>
@@ -154,15 +162,15 @@ export default function HeroSection() {
                 </div>
 
                 {/* Saved Words Badge - Outside card, bottom left */}
-                <div className="absolute -bottom-4 -left-4 bg-muted/90 backdrop-blur-sm rounded-lg border border-border/50 shadow-lg px-4 py-3 flex items-center gap-3 z-10">
-                  <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
-                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                <div className="absolute -bottom-6 -left-6 bg-white dark:bg-zinc-900 rounded-xl border border-border shadow-2xl px-4 py-3 flex items-center gap-3 z-10 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-500">
+                  <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0">
+                    <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-sm font-bold text-foreground leading-tight">245 Words</span>
-                    <span className="text-xs text-muted-foreground leading-tight">Saved</span>
+                    <span className="text-sm font-bold text-foreground">245 Words</span>
+                    <span className="text-xs text-muted-foreground">Saved</span>
                   </div>
                 </div>
               </div>
