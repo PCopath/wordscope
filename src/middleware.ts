@@ -1,7 +1,40 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
+// Security logging helper (only logs suspicious requests in production)
+function logSuspiciousRequest(request: NextRequest, reason: string) {
+  if (process.env.NODE_ENV === 'production') {
+    const suspiciousPatterns = {
+      pathname: request.nextUrl.pathname,
+      method: request.method,
+      userAgent: request.headers.get('user-agent'),
+      ip: request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown',
+      reason,
+      timestamp: new Date().toISOString(),
+    };
+    
+    // Log to console (in production, this should be sent to a logging service)
+    console.warn('[SECURITY] Suspicious request detected:', JSON.stringify(suspiciousPatterns));
+  }
+}
+
 export async function middleware(request: NextRequest) {
+  // Security: Log suspicious POST requests with large bodies
+  if (request.method === 'POST') {
+    const contentType = request.headers.get('content-type') || '';
+    const contentLength = request.headers.get('content-length');
+    
+    // Check for suspicious Flight protocol patterns (React2Shell exploit indicators)
+    if (contentLength && parseInt(contentLength) > 100000) {
+      logSuspiciousRequest(request, 'Large POST body detected');
+    }
+    
+    // Check for suspicious content types that might indicate Flight protocol abuse
+    if (contentType.includes('text/plain') && request.nextUrl.pathname.includes('/_next')) {
+      logSuspiciousRequest(request, 'Suspicious content type for Next.js internal route');
+    }
+  }
+
   // Exclude auth callback from middleware
   if (request.nextUrl.pathname.startsWith('/auth/callback')) {
     return NextResponse.next();
