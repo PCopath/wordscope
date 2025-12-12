@@ -60,11 +60,19 @@ NEXT_PUBLIC_SUPABASE_URL=...
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 
 # Google Translate API (optional; app falls back if not provided)
-NEXT_PUBLIC_GOOGLE_TRANSLATE_API_KEY=...
+NEXT_PUBLIC_TRANSLATE_API_KEY=...
+
+# OpenAI API (optional)
+NEXT_PUBLIC_OPENAI_API_KEY=...
 
 # Hugging Face (optional; example sentence generation)
-NEXT_PUBLIC_HF_API_KEY=...
+NEXT_PUBLIC_HUGGINGFACE_API_KEY=...
+
+# Google Gemini API (optional)
+NEXT_PUBLIC_GEMINI_API_KEY=...
 ```
+
+**⚠️ Security Note**: Never commit `.env.local` to git. If you suspect your API keys were compromised (e.g., after CVE-2025-55182), rotate them immediately. See `SECURITY_CHECKLIST.md` for details.
 
 If you don't configure Supabase, the app still works locally using `localStorage` (books, notebook, cache). Auth-only features (cross-device sync) will be disabled.
 
@@ -175,9 +183,12 @@ src/
 
 ## 🔒 Privacy & Security
 
-- Anonymous users’ data stays in the browser via `localStorage`
+- Anonymous users' data stays in the browser via `localStorage`
 - Signed-in users are stored in Supabase under their user id
 - Do not commit `.env.local`; rotate keys when needed
+- **Security Headers**: Configured in `next.config.ts` (CSP, HSTS, X-Frame-Options, etc.)
+- **Request Logging**: Suspicious requests are logged in production (see `src/middleware.ts`)
+- **Security Checklist**: See `SECURITY_CHECKLIST.md` for post-CVE-2025-55182 security measures
 
 ## ♿ Accessibility & Mobile
 
