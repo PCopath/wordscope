@@ -41,14 +41,14 @@ export default function HeroSection() {
                 <span className="text-accent">LANGUAGES</span>
               </h1>
               
-              {/* Image - Responsive sizing */}
-              <div className="relative w-32 h-24 sm:w-40 sm:h-28 md:w-56 md:h-40 lg:w-72 lg:h-48 flex-shrink-0">
+              {/* Image - Smaller, to the right */}
+              <div className="flex-shrink-0 z-0">
                 <Image
                   src="/Konu.png"
                   alt="WordScopeAI"
-                  fill
-                  sizes="(max-width: 640px) 128px, (max-width: 768px) 160px, (max-width: 1024px) 224px, 288px"
-                  className="object-contain"
+                  width={300}
+                  height={200}
+                  className="object-contain w-auto h-auto"
                   priority
                 />
               </div>
