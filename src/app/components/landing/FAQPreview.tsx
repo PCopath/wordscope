@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { ArrowRight, HelpCircle, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { SwissCard, SwissSectionNumber, SwissButton } from '@/components/swiss';
+import { scrollFadeInUp, scrollStaggerContainer, scrollStaggerItem, smoothTransition } from '@/lib/animations';
 
 const faqs = [
   {
@@ -44,7 +46,14 @@ export default function FAQPreview() {
 
       <div className="relative max-w-4xl mx-auto px-6 md:px-12 py-24 md:py-32">
         {/* Section Header */}
-        <div className="mb-16">
+        <motion.div 
+          className="mb-16"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollFadeInUp}
+          transition={smoothTransition}
+        >
           <SwissSectionNumber number="07" label="FAQ" className="mb-8" />
           <div className="w-16 h-16 border-4 border-black flex items-center justify-center mb-6">
             <HelpCircle className="w-8 h-8" />
@@ -55,15 +64,24 @@ export default function FAQPreview() {
           <p className="swiss-body text-lg max-w-2xl">
             Quick answers to common questions about WordScopeAI.
           </p>
-        </div>
+        </motion.div>
 
         {/* FAQ Items */}
-        <div className="space-y-1 mb-12">
+        <motion.div 
+          className="space-y-1 mb-12"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollStaggerContainer}
+        >
           {faqs.map((faq, index) => {
             const isOpen = openItems.has(index);
             return (
-              <SwissCard
+              <motion.div
                 key={index}
+                variants={scrollStaggerItem}
+              >
+                <SwissCard
                 pattern="none"
                 border={true}
                 borderWidth={4}
@@ -92,12 +110,20 @@ export default function FAQPreview() {
                   </div>
                 )}
               </SwissCard>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* CTA */}
-        <div className="text-center">
+        <motion.div 
+          className="text-center"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollFadeInUp}
+          transition={smoothTransition}
+        >
           <SwissButton
             href="/faq"
             variant="secondary"
@@ -106,7 +132,7 @@ export default function FAQPreview() {
           >
             View All FAQs
           </SwissButton>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

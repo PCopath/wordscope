@@ -134,7 +134,7 @@ export function getTextMatchesFromPDF(searchTerm: string): PageMatch[] {
   const regex = new RegExp(`\\b(${escapeRegExp(searchTerm)})\\b`, 'gi')
   const positions: { start: number; end: number }[] = []
   
-  const currentPage = 1 // PDF'de tek sayfa görünür, bu yüzden 1
+  const currentPage = 1 // Only one page is visible in PDF, so 1
   let totalText = ''
   
   textNodes.forEach(node => {

@@ -2,9 +2,11 @@
 
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
 import { SwissButton } from '@/components/swiss';
 import ReaderPreview from './ReaderPreview';
+import { scrollFadeInUp, scrollFadeIn, smoothTransition } from '@/lib/animations';
 
 export default function HeroSection() {
   const { user } = useAuth();
@@ -16,7 +18,14 @@ export default function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
 
           {/* Left Side - Massive Typography (7 columns) */}
-          <div className="lg:col-span-7 space-y-6 md:space-y-8">
+          <motion.div 
+            className="lg:col-span-7 space-y-6 md:space-y-8"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-50px' }}
+            variants={scrollFadeInUp}
+            transition={smoothTransition}
+          >
             {/* Section Number */}
             <div className="swiss-section-number">
               01. SYSTEM
@@ -117,22 +126,36 @@ export default function HeroSection() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Side - Reader Preview (5 columns) */}
-          <div className="lg:col-span-5 relative hidden lg:block">
+          <motion.div 
+            className="lg:col-span-5 relative hidden lg:block"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-50px' }}
+            variants={scrollFadeIn}
+            transition={{ ...smoothTransition, delay: 0.2 }}
+          >
             <div className="sticky top-24">
               <ReaderPreview />
             </div>
-          </div>
+          </motion.div>
 
         </div>
       </div>
 
       {/* Mobile Reader Preview */}
-      <div className="lg:hidden px-6 pb-12">
+      <motion.div 
+        className="lg:hidden px-6 pb-12"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: '-50px' }}
+        variants={scrollFadeInUp}
+        transition={smoothTransition}
+      >
         <ReaderPreview />
-      </div>
+      </motion.div>
     </section>
   );
 }

@@ -1,8 +1,10 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
 import { SwissButton } from '@/components/swiss';
+import { scrollFadeInUp, scrollStaggerContainer, scrollStaggerItem, scrollScaleIn, smoothTransition } from '@/lib/animations';
 
 export default function FinalCTA() {
   const { user } = useAuth();
@@ -15,7 +17,14 @@ export default function FinalCTA() {
       <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 py-32 md:py-48">
 
         {/* Maximalist Typography - Centered */}
-        <div className="text-center space-y-12">
+        <motion.div 
+          className="text-center space-y-12"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollFadeInUp}
+          transition={smoothTransition}
+        >
 
           {/* Headline - Absolutely Massive */}
           <h2 className="swiss-display text-white leading-[0.85]">
@@ -65,37 +74,65 @@ export default function FinalCTA() {
           </div>
 
           {/* Features List - Horizontal */}
-          <div className="pt-16 mt-16 border-t-4 border-white/20">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl mx-auto text-left">
-              <div>
-                <div className="text-6xl font-black mb-3 text-accent">
-                  →
-                </div>
-                <div className="swiss-label text-white/60">
-                  No Credit Card
-                </div>
-              </div>
-              <div>
-                <div className="text-6xl font-black mb-3 text-accent">
-                  →
-                </div>
-                <div className="swiss-label text-white/60">
-                  Free Forever
-                </div>
-              </div>
-              <div>
-                <div className="text-6xl font-black mb-3 text-accent">
-                  →
-                </div>
-                <div className="swiss-label text-white/60">
-                  Start Immediately
-                </div>
-              </div>
+          <motion.div 
+            className="pt-16 mt-16 border-t-4 border-white/20"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-100px' }}
+            variants={scrollStaggerContainer}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl mx-auto">
+              {[
+                { label: 'No Credit Card' },
+                { label: 'Free Forever' },
+                { label: 'Start Immediately' },
+              ].map((item, index) => (
+                <motion.div 
+                  key={index}
+                  variants={scrollStaggerItem}
+                  className="relative flex flex-col items-center text-center"
+                >
+                  <div className="mb-3 text-accent relative inline-block overflow-visible">
+                    {/* Arrow Icon */}
+                    <ArrowRight className="w-12 h-12 md:w-16 md:h-16" strokeWidth={3} />
+                    
+                    {/* Rolling Ball Animation */}
+                    <motion.div
+                      className="absolute top-1/2 -translate-y-1/2"
+                      initial={{ x: -12, opacity: 0 }}
+                      whileInView={{ 
+                        x: ['-12px', '48px', '64px'],
+                        opacity: [0, 1, 1, 0]
+                      }}
+                      viewport={{ once: false, margin: '-100px' }}
+                      transition={{
+                        duration: 2,
+                        times: [0, 0.3, 0.7, 1],
+                        ease: [0.4, 0, 0.2, 1],
+                        repeat: Infinity,
+                        repeatDelay: 1.5
+                      }}
+                    >
+                      <div className="w-3 h-3 md:w-4 md:h-4 rounded-full bg-accent shadow-lg shadow-accent/50" />
+                    </motion.div>
+                  </div>
+                  <div className="swiss-label text-white/60">
+                    {item.label}
+                  </div>
+                </motion.div>
+              ))}
             </div>
-          </div>
+          </motion.div>
 
           {/* Large Number Stat */}
-          <div className="pt-24">
+          <motion.div 
+            className="pt-24"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-100px' }}
+            variants={scrollScaleIn}
+            transition={{ ...smoothTransition, delay: 0.2 }}
+          >
             <div className="inline-block border-4 border-accent px-12 py-8">
               <div className="text-8xl md:text-9xl font-black text-accent leading-none">
                 100%
@@ -104,8 +141,8 @@ export default function FinalCTA() {
                 Satisfaction Guaranteed
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

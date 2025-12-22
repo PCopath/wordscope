@@ -1,7 +1,9 @@
 'use client';
 
 import { BookOpen, GraduationCap, Briefcase } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { SwissCard, SwissSectionNumber } from '@/components/swiss';
+import { scrollFadeInUp, scrollStaggerContainer, scrollStaggerItem, smoothTransition } from '@/lib/animations';
 
 const useCases = [
   {
@@ -36,7 +38,14 @@ export default function UseCases() {
 
       <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 py-24 md:py-32">
         {/* Section Header */}
-        <div className="mb-16">
+        <motion.div 
+          className="mb-16"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollFadeInUp}
+          transition={smoothTransition}
+        >
           <SwissSectionNumber number="06" label="USE CASES" className="mb-8" />
           <h2 className="swiss-heading-lg max-w-4xl mb-6">
             PERFECT FOR
@@ -44,15 +53,24 @@ export default function UseCases() {
           <p className="swiss-body text-lg max-w-2xl">
             Whether you&apos;re learning a new language, studying for exams, or advancing your career, WordScopeAI adapts to your needs.
           </p>
-        </div>
+        </motion.div>
 
         {/* Use Cases Grid - 3 columns */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-1 mb-24">
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-3 gap-1 mb-24"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollStaggerContainer}
+        >
           {useCases.map((useCase, index) => {
             const Icon = useCase.icon;
             return (
-              <SwissCard
+              <motion.div
                 key={index}
+                variants={scrollStaggerItem}
+              >
+                <SwissCard
                 pattern={index === 0 ? 'dots' : index === 1 ? 'diagonal' : 'none'}
                 border={true}
                 borderWidth={4}
@@ -75,25 +93,36 @@ export default function UseCases() {
                   {useCase.description}
                 </p>
               </SwissCard>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* Statistics - 4 columns */}
-        <div className="pt-12 border-t-4 border-black">
+        <motion.div 
+          className="pt-12 border-t-4 border-black"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollStaggerContainer}
+        >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
             {stats.map((stat, index) => (
-              <div key={index} className="text-center">
+              <motion.div 
+                key={index} 
+                className="text-center"
+                variants={scrollStaggerItem}
+              >
                 <div className="text-5xl md:text-6xl font-black mb-3 text-black">
                   {stat.value}
                 </div>
                 <div className="swiss-label">
                   {stat.label}
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
