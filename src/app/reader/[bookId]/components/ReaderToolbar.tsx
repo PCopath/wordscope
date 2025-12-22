@@ -217,8 +217,8 @@ export default function ReaderToolbar({
   }
 
   return (
-    <div className="bg-card border-b border-border shadow-sm">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
+    <div className="bg-card border-b border-border shadow-sm overflow-x-hidden">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 w-full">
         <div className="flex items-center justify-between min-h-[64px] md:h-16">
           {/* Left side - Back button and book title */}
           <div className="flex items-center space-x-4">

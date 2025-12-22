@@ -260,7 +260,7 @@ export default function PDFViewer({
 
         <div
           ref={containerRef}
-          className="w-full flex justify-center overflow-x-auto reader-pdf-viewer select-text"
+          className="w-full flex justify-center overflow-x-hidden reader-pdf-viewer select-text"
           onMouseUp={handleMouseUp}
           onTouchEnd={handleTouchEnd}
         >

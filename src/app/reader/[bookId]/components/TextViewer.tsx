@@ -111,8 +111,8 @@ export default function TextViewer({
   const currentPageText = pages[currentPage - 1] || ''
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-2 md:px-4">
-      <div className="bg-card rounded-lg shadow-lg border border-border p-4 md:p-6 lg:p-8 reader-text-viewer">
+    <div className="w-full max-w-4xl mx-auto px-2 md:px-4 overflow-x-hidden">
+      <div className="bg-card rounded-lg shadow-lg border border-border p-4 md:p-6 lg:p-8 reader-text-viewer w-full">
         {/* Page header */}
         <div className="mb-4 md:mb-6 pb-3 md:pb-4 border-b border-border">
           <h2 className="text-base md:text-lg font-semibold text-foreground">

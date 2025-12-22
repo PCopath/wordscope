@@ -473,7 +473,7 @@ export default function ReaderClient({
   }, [handleCloseSelectionPopup, handleWordSearch])
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background overflow-x-hidden">
       {/* Toolbar */}
       <ReaderToolbar
         book={book}
@@ -491,8 +491,8 @@ export default function ReaderClient({
       />
 
       {/* Main content */}
-      <main className="flex-1 p-4 pt-4 pb-4 md:pb-24 lg:pb-20">
-        <div className="max-w-6xl mx-auto space-y-6">
+      <main className="flex-1 p-4 pt-4 pb-4 md:pb-24 lg:pb-20 overflow-x-hidden">
+        <div className="max-w-6xl mx-auto space-y-6 w-full">
           {/* Book Reader */}
           <div className="order-1 md:order-1">
             {readerState.viewMode === 'pdf' ? (
