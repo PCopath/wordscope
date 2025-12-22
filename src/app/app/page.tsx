@@ -634,10 +634,14 @@ export default function AppPage() {
   }, [wordSearchResult, isWordSearching]);
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
+    <div className="relative min-h-screen bg-background">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 swiss-diagonal opacity-50" />
+      
+      <div className="relative">
+        <Header />
 
-      <main className="max-w-6xl mx-auto px-3 py-4 md:px-4 md:py-6 lg:py-8">
+        <main className="max-w-6xl mx-auto px-3 py-4 md:px-4 md:py-6 lg:py-8">
         <div className="space-y-4 md:space-y-6">
           <UploadSection onBookUploaded={handleBookUploaded} />
           
@@ -759,32 +763,33 @@ export default function AppPage() {
             />
           )}
         </div>
-      </main>
+        </main>
 
-      {bookData && (
-        <NotebookPanel 
-          onSearchWord={handleWordSearch}
-          bookTitle={bookData.title}
+        {bookData && (
+          <NotebookPanel 
+            onSearchWord={handleWordSearch}
+            bookTitle={bookData.title}
+          />
+        )}
+
+        {bookData && (
+          <NotebookPanelMobile
+            onSearchWord={handleWordSearch}
+            bookTitle={bookData.title}
+          />
+        )}
+
+        {/* Word Selection Popup */}
+        <WordSelectionPopup
+          selectedText={selectedText}
+          position={selectionPosition}
+          onSearch={handleSearchFromSelection}
+          onClose={handleCloseSelectionPopup}
+          isSearching={isWordSearching}
         />
-      )}
 
-      {bookData && (
-        <NotebookPanelMobile
-          onSearchWord={handleWordSearch}
-          bookTitle={bookData.title}
-        />
-      )}
-
-      {/* Word Selection Popup */}
-      <WordSelectionPopup
-        selectedText={selectedText}
-        position={selectionPosition}
-        onSearch={handleSearchFromSelection}
-        onClose={handleCloseSelectionPopup}
-        isSearching={isWordSearching}
-      />
-
-      <Footer />
+        <Footer />
+      </div>
     </div>
   );
 }
