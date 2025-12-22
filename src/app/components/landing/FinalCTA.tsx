@@ -14,7 +14,7 @@ export default function FinalCTA() {
       {/* Grid Pattern Overlay */}
       <div className="absolute inset-0 swiss-grid-pattern opacity-10" />
 
-      <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 py-32 md:py-48">
+      <div className="relative max-w-[1600px] mx-auto px-4 sm:px-6 md:px-12 py-16 sm:py-24 md:py-32 lg:py-48">
 
         {/* Maximalist Typography - Centered */}
         <motion.div 
@@ -134,7 +134,7 @@ export default function FinalCTA() {
             transition={{ ...smoothTransition, delay: 0.2 }}
           >
             <div className="inline-block border-4 border-accent px-12 py-8">
-              <div className="text-8xl md:text-9xl font-black text-accent leading-none">
+              <div className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-black text-accent leading-none">
                 100%
               </div>
               <div className="swiss-label text-white mt-4">

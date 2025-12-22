@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Zap, Globe } from 'lucide-react';
 import Image from 'next/image';
+import { SwissSectionNumber } from '@/components/swiss';
 import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
 
 const features = [
@@ -40,6 +41,7 @@ export default function KeyFeatures() {
           transition={smoothTransition}
           className="text-center mb-12 md:mb-16"
         >
+          <SwissSectionNumber number="04" label="FEATURES" className="mb-8" />
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
             Powerful Features for Effective Learning
           </h2>
@@ -81,11 +83,11 @@ export default function KeyFeatures() {
               {/* Right/Left Side - Visual Mockup */}
               <div className={`${index % 2 === 1 ? 'md:order-1' : ''}`}>
                 {feature.image ? (
-                  <div 
-                    className={`relative w-full rounded-xl overflow-hidden shadow-lg border ${feature.borderColor} bg-card`}
-                    style={{ 
-                      aspectRatio: feature.image === '/Gemini_Generated_Image_zb0tnbzb0tnbzb0t.png' 
-                        ? '2214/1324' 
+                  <div
+                    className={`relative w-full max-w-md mx-auto md:max-w-none rounded-xl overflow-hidden shadow-lg border ${feature.borderColor} bg-card`}
+                    style={{
+                      aspectRatio: feature.image === '/Gemini_Generated_Image_zb0tnbzb0tnbzb0t.png'
+                        ? '2214/1324'
                         : feature.image === '/ASA.png'
                         ? '2048/1877'
                         : '16/9'
@@ -95,9 +97,10 @@ export default function KeyFeatures() {
                       src={feature.image}
                       alt={feature.title}
                       fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 40vw"
+                      sizes="(max-width: 640px) 90vw, (max-width: 768px) 80vw, (max-width: 1024px) 45vw, 40vw"
                       className="object-contain"
                       priority={index === 0}
+                      loading={index === 0 ? 'eager' : 'lazy'}
                     />
                   </div>
                 ) : (

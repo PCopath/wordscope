@@ -33,7 +33,7 @@ export default function HeroSection() {
 
             {/* Headline with Image - Side by Side */}
             <div className="flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6">
-              <h1 className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tight uppercase flex-shrink-0">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tight uppercase flex-shrink-0">
                 MASTER
                 <br />
                 NEW
@@ -41,14 +41,14 @@ export default function HeroSection() {
                 <span className="text-accent">LANGUAGES</span>
               </h1>
               
-              {/* Image - Smaller, to the right */}
-              <div className="flex-shrink-0">
+              {/* Image - Responsive sizing */}
+              <div className="relative w-32 h-24 sm:w-40 sm:h-28 md:w-56 md:h-40 lg:w-72 lg:h-48 flex-shrink-0">
                 <Image
                   src="/Konu.png"
                   alt="WordScopeAI"
-                  width={300}
-                  height={200}
-                  className="object-contain w-auto h-auto"
+                  fill
+                  sizes="(max-width: 640px) 128px, (max-width: 768px) 160px, (max-width: 1024px) 224px, 288px"
+                  className="object-contain"
                   priority
                 />
               </div>

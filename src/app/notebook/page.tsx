@@ -292,9 +292,10 @@ export default function NotebookPage() {
                 <Image
                   src="/Cat_logo.png"
                   alt="WordScopeAI"
-                  width={80}
-                  height={80}
-                  className="w-20 h-20 md:w-24 md:h-24"
+                  width={96}
+                  height={96}
+                  sizes="(max-width: 768px) 64px, 80px"
+                  className="w-16 h-16 md:w-20 md:h-20"
                 />
                 <div className="flex flex-col items-start">
                   <span className="text-xl md:text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
@@ -311,14 +312,14 @@ export default function NotebookPage() {
               <div className="relative" ref={exportMenuRef}>
                 <motion.button
                   onClick={() => setShowExportMenu(!showExportMenu)}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors border border-primary/20 shadow-sm hover:shadow-md"
+                  className="flex items-center gap-2 px-3 md:px-4 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors border border-primary/20 shadow-sm hover:shadow-md min-h-[44px] min-w-[44px]"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   title="Export"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-5 h-5 md:w-4 md:h-4" />
                   <span className="hidden md:inline text-sm font-semibold">Export</span>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${showExportMenu ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 transition-transform hidden md:block ${showExportMenu ? 'rotate-180' : ''}`} />
                 </motion.button>
                 
                 <AnimatePresence>
@@ -380,12 +381,12 @@ export default function NotebookPage() {
               
               <motion.button
                 onClick={handleClearAll}
-                className="flex items-center gap-2 px-4 py-2.5 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 transition-colors border border-destructive/20 shadow-sm hover:shadow-md"
+                className="flex items-center gap-2 px-3 md:px-4 py-2.5 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 transition-colors border border-destructive/20 shadow-sm hover:shadow-md min-h-[44px] min-w-[44px]"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 title="Clear"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-5 h-5 md:w-4 md:h-4" />
                 <span className="hidden md:inline text-sm font-semibold">Clear</span>
               </motion.button>
             </div>

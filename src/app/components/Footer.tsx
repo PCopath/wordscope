@@ -54,8 +54,8 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-3 pt-2">
               <SocialLink href="#" icon={Twitter} label="Twitter" />
-              <SocialLink href="#" icon={Github} label="GitHub" />
-              <SocialLink href="#" icon={Linkedin} label="LinkedIn" />
+              <SocialLink href="https://github.com/PCopath" icon={Github} label="GitHub" />
+              <SocialLink href="https://www.linkedin.com/in/mehmet-yasir-balc%C4%B1-583b8b236" icon={Linkedin} label="LinkedIn" />
             </div>
           </div>
 
@@ -126,7 +126,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t-4 border-black flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="swiss-label text-black/60">
-            © {currentYear} WORDSCOPEAI. ALL RIGHTS RESERVED.
+            © {currentYear} WORDSCOPEAI · Mehmet Yasir Balcı. ALL RIGHTS RESERVED.
           </p>
           
           <div className="flex items-center gap-6">

@@ -3,7 +3,8 @@
 import { motion } from 'framer-motion';
 import { BookOpen, Target } from 'lucide-react';
 import Image from 'next/image';
-import { staggerContainer, staggerItem } from '@/lib/animations';
+import { SwissSectionNumber } from '@/components/swiss';
+import { scrollFadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
 
 const learningFeatures = [
   {
@@ -38,6 +39,16 @@ export default function LearningFeatures() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-100px' }}
+          variants={scrollFadeInUp}
+          transition={smoothTransition}
+          className="text-center mb-12 md:mb-16"
+        >
+          <SwissSectionNumber number="05" label="LEARNING" className="mb-8" />
+        </motion.div>
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
           variants={staggerContainer}
           className="space-y-16 md:space-y-20"
         >
@@ -67,9 +78,9 @@ export default function LearningFeatures() {
               {/* Visual Mockup Side */}
               <div className={`${feature.order === 'reverse' ? 'md:order-1' : ''}`}>
                 {feature.image ? (
-                  <div 
-                    className={`relative w-full rounded-xl overflow-hidden shadow-lg border-2 ${feature.borderColor} bg-card`}
-                    style={{ 
+                  <div
+                    className={`relative w-full max-w-md mx-auto md:max-w-none rounded-xl overflow-hidden shadow-lg border-2 ${feature.borderColor} bg-card`}
+                    style={{
                       aspectRatio: feature.image === '/Gemini_Generated_Image_x2wq0hx2wq0hx2wq.png'
                         ? '2048/1894'
                         : feature.image === '/Gemini_Generated_Image_rlif6krlif6krlif.png'
@@ -81,8 +92,9 @@ export default function LearningFeatures() {
                       src={feature.image}
                       alt={feature.title}
                       fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 40vw"
+                      sizes="(max-width: 640px) 90vw, (max-width: 768px) 80vw, (max-width: 1024px) 45vw, 40vw"
                       className="object-contain"
+                      loading="lazy"
                     />
                   </div>
                 ) : (
