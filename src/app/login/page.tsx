@@ -54,12 +54,12 @@ export default function LoginPage() {
             variants={fadeInUp}
             onClick={handleGoogleSignIn}
             disabled={isLoading}
-            className="w-full flex items-center justify-center gap-3 bg-card border border-border rounded-lg px-4 py-3 text-foreground font-medium hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-full flex items-center justify-center gap-2 bg-card border-2 border-border rounded-lg px-4 py-2.5 text-foreground text-sm font-medium hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px]"
           >
             {isLoading ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <LogIn className="w-5 h-5" />
+              <LogIn className="w-4 h-4" />
             )}
             {isLoading ? 'Signing in...' : 'Sign in with Google'}
           </motion.button>
@@ -77,7 +77,7 @@ export default function LoginPage() {
           <div className="text-center">
             <button
               onClick={() => router.push('/')}
-              className="text-primary hover:text-primary/80 text-sm font-medium"
+              className="text-primary hover:text-primary/80 text-sm font-medium py-2 px-4 min-h-[44px]"
             >
               Return to home
             </button>

@@ -2,6 +2,8 @@
 
 import { motion } from 'framer-motion';
 import { Zap, Globe } from 'lucide-react';
+import Image from 'next/image';
+import { SwissSectionNumber } from '@/components/swiss';
 import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
 
 const features = [
@@ -13,6 +15,7 @@ const features = [
     iconBg: 'bg-yellow-500/10',
     borderColor: 'border-yellow-500/20',
     highlightColor: 'bg-yellow-500/20',
+    image: '/Gemini_Generated_Image_zb0tnbzb0tnbzb0t.png',
   },
   {
     icon: Globe,
@@ -22,6 +25,7 @@ const features = [
     iconBg: 'bg-blue-500/10',
     borderColor: 'border-blue-500/20',
     highlightColor: 'bg-blue-500/20',
+    image: '/ASA.png',
   },
 ];
 
@@ -37,6 +41,7 @@ export default function KeyFeatures() {
           transition={smoothTransition}
           className="text-center mb-12 md:mb-16"
         >
+          <SwissSectionNumber number="04" label="FEATURES" className="mb-8" />
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
             Powerful Features for Effective Learning
           </h2>
@@ -77,20 +82,43 @@ export default function KeyFeatures() {
 
               {/* Right/Left Side - Visual Mockup */}
               <div className={`${index % 2 === 1 ? 'md:order-1' : ''}`}>
-                <div className={`relative bg-card rounded-xl border ${feature.borderColor} p-6 md:p-8 shadow-lg`}>
-                  {/* Mockup Document */}
-                  <div className="space-y-3">
-                    <div className="h-2 bg-muted rounded w-3/4"></div>
-                    <div className="h-2 bg-muted rounded w-full"></div>
-                    <div className="h-2 bg-muted rounded w-5/6"></div>
-                    {/* Highlighted Line */}
-                    <div className={`h-3 ${feature.highlightColor} rounded flex items-center justify-center gap-2 px-3`}>
-                      <feature.icon className={`w-4 h-4 ${feature.iconColor}`} />
-                      <div className="h-1.5 bg-foreground/20 rounded w-1/2"></div>
-                    </div>
-                    <div className="h-2 bg-muted rounded w-4/5"></div>
+                {feature.image ? (
+                  <div
+                    className={`relative w-full max-w-md mx-auto md:max-w-none rounded-xl overflow-hidden shadow-lg border ${feature.borderColor} bg-card`}
+                    style={{
+                      aspectRatio: feature.image === '/Gemini_Generated_Image_zb0tnbzb0tnbzb0t.png'
+                        ? '2214/1324'
+                        : feature.image === '/ASA.png'
+                        ? '2048/1877'
+                        : '16/9'
+                    }}
+                  >
+                    <Image
+                      src={feature.image}
+                      alt={feature.title}
+                      fill
+                      sizes="(max-width: 640px) 90vw, (max-width: 768px) 80vw, (max-width: 1024px) 45vw, 40vw"
+                      className="object-contain"
+                      priority={index === 0}
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                    />
                   </div>
-                </div>
+                ) : (
+                  <div className={`relative bg-card rounded-xl border ${feature.borderColor} p-6 md:p-8 shadow-lg`}>
+                    {/* Mockup Document */}
+                    <div className="space-y-3">
+                      <div className="h-2 bg-muted rounded w-3/4"></div>
+                      <div className="h-2 bg-muted rounded w-full"></div>
+                      <div className="h-2 bg-muted rounded w-5/6"></div>
+                      {/* Highlighted Line */}
+                      <div className={`h-3 ${feature.highlightColor} rounded flex items-center justify-center gap-2 px-3`}>
+                        <feature.icon className={`w-4 h-4 ${feature.iconColor}`} />
+                        <div className="h-1.5 bg-foreground/20 rounded w-1/2"></div>
+                      </div>
+                      <div className="h-2 bg-muted rounded w-4/5"></div>
+                    </div>
+                  </div>
+                )}
               </div>
             </motion.div>
           ))}

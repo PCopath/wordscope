@@ -1,62 +1,42 @@
 @import "tailwindcss";
 
-:root {
-  /* Light mode colors */
-  --background: #f5f7fa;
-  --foreground: #212529;
-  --card: #ffffff;
-  --card-foreground: #212529;
-  --popover: #ffffff;
-  --popover-foreground: #212529;
-  --primary: #4169E1;
-  --primary-foreground: #ffffff;
-  --secondary: #eef2ff;
-  --secondary-foreground: #212529;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #eef2ff;
-  --accent-foreground: #212529;
-  --success: #28a745;
-  --success-foreground: #ffffff;
-  --warning: #ffc107;
-  --warning-foreground: #212529;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #d1d9e6;
-  --input: #e2e8f0;
-  --ring: #4169E1;
-  --header-bg: linear-gradient(135deg, #f0f4ff 0%, #e8efff 50%, #f0f4ff 100%);
-  --footer-bg: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
-  --radius: 0.5rem;
-}
+/* ========================================
+   SWISS INTERNATIONAL DESIGN SYSTEM
+   ======================================== */
 
-.dark {
-  /* Dark mode colors */
-  --background: #0f1117;
-  --foreground: #ededed;
-  --card: #1a1d26;
-  --card-foreground: #ededed;
-  --popover: #1a1d26;
-  --popover-foreground: #ededed;
-  --primary: #4169E1;
-  --primary-foreground: #ffffff;
-  --secondary: #1e2330;
-  --secondary-foreground: #ededed;
-  --muted: #262933;
-  --muted-foreground: #a3a3a3;
-  --accent: #1e2330;
-  --accent-foreground: #ededed;
-  --success: #28a745;
-  --success-foreground: #ffffff;
-  --warning: #ffc107;
-  --warning-foreground: #212529;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #2d3441;
-  --input: #2d3441;
-  --ring: #4169E1;
-  --header-bg: linear-gradient(135deg, #1a1f2e 0%, #1e2330 50%, #1a1f2e 100%);
-  --footer-bg: linear-gradient(135deg, #1e2330 0%, #1a1f2e 100%);
+:root {
+  /* Swiss Color Palette - Objective & Universal */
+  --swiss-white: #FFFFFF;
+  --swiss-black: #000000;
+  --swiss-muted: #F2F2F2;
+  --swiss-accent: #FF3000;
+
+  /* Semantic Mappings */
+  --background: var(--swiss-white);
+  --foreground: var(--swiss-black);
+  --card: var(--swiss-white);
+  --card-foreground: var(--swiss-black);
+  --popover: var(--swiss-white);
+  --popover-foreground: var(--swiss-black);
+  --primary: var(--swiss-black);
+  --primary-foreground: var(--swiss-white);
+  --secondary: var(--swiss-white);
+  --secondary-foreground: var(--swiss-black);
+  --muted: var(--swiss-muted);
+  --muted-foreground: var(--swiss-black);
+  --accent: var(--swiss-accent);
+  --accent-foreground: var(--swiss-white);
+  --border: var(--swiss-black);
+  --input: var(--swiss-white);
+  --ring: var(--swiss-accent);
+
+  /* Typography - Grotesque Sans-Serif (Inter) */
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-body); /* Swiss style uses same font for everything */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Geometry - No Rounded Corners */
+  --radius: 0px;
 }
 
 @theme inline {
@@ -74,63 +54,66 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --font-sans: var(--font-body);
-  --font-heading: var(--font-heading);
+  --font-heading: var(--font-body);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --radius: var(--radius);
+  --radius: 0px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-body), system-ui, sans-serif;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  font-family: var(--font-body), -apple-system, system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Typography - Headings use Poppins, body uses Inter */
+/* Swiss Typography - All text uses Inter grotesque sans-serif */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading), system-ui, sans-serif;
-  font-weight: 600;
-  line-height: 1.2;
+  font-family: var(--font-body), -apple-system, system-ui, sans-serif;
+  font-weight: 900; /* Black weight for maximum impact */
+  line-height: 1.0; /* Tight leading for headlines */
+  letter-spacing: -0.04em; /* Tight tracking for large type */
+  text-transform: uppercase;
 }
 
-/* Smooth transitions for all interactive elements */
+/* Swiss Transitions - Instant, mechanical, precise */
 * {
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  transition: none; /* Remove smooth transitions - Swiss is instant and decisive */
 }
 
-/* Focus styles */
-.focus-visible {
-  outline: 2px solid var(--ring);
+button, a, input, select, textarea {
+  transition: background-color 150ms linear, color 150ms linear, border-color 150ms linear, transform 150ms linear;
+}
+
+/* Swiss Focus States - High contrast ring */
+*:focus-visible {
+  outline: 2px solid var(--swiss-accent);
   outline-offset: 2px;
 }
 
-/* Custom scrollbar */
+/* Swiss Scrollbar - Geometric and visible */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--muted);
+  background: var(--swiss-muted);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--muted-foreground);
-  border-radius: 3px;
+  background: var(--swiss-black);
+  border: none;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--foreground);
+  background: var(--swiss-accent);
 }
 
 /* Safe area support */
@@ -141,54 +124,315 @@ h1, h2, h3, h4, h5, h6 {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Animation utilities */
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-in-out;
+/* ========================================
+   SWISS PATTERN TEXTURES
+   ======================================== */
+
+/* Grid Pattern - 24x24px grid lines at 3% opacity */
+.swiss-grid-pattern {
+  background-image:
+    linear-gradient(var(--swiss-black) 1px, transparent 1px),
+    linear-gradient(90deg, var(--swiss-black) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  opacity: 0.03;
+  pointer-events: none;
 }
 
-.animate-slide-up {
-  animation: slideUp 0.3s ease-out;
+/* Dot Matrix - 16x16px radial gradient dots at 4% opacity */
+.swiss-dots {
+  background-image: radial-gradient(circle, var(--swiss-black) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: 0.04;
+  pointer-events: none;
 }
 
-.animate-scale-in {
-  animation: scaleIn 0.2s ease-out;
+/* Diagonal Lines - 45deg repeating lines at 2% opacity */
+.swiss-diagonal {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--swiss-black),
+    var(--swiss-black) 1px,
+    transparent 1px,
+    transparent 10px
+  );
+  opacity: 0.02;
+  pointer-events: none;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* Noise Texture - Fractal noise via SVG filter at 1.5% opacity */
+.swiss-noise {
+  position: relative;
 }
 
-@keyframes slideUp {
-  from { 
-    opacity: 0;
-    transform: translateY(20px);
+.swiss-noise::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.015;
+  pointer-events: none;
+}
+
+/* ========================================
+   SWISS TYPOGRAPHY UTILITIES
+   ======================================== */
+
+/* Section Number Prefix - Red uppercase with tracking */
+.swiss-section-number {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--swiss-accent);
+}
+
+/* Massive Display Text - For hero headlines */
+.swiss-display {
+  font-size: clamp(4rem, 12vw, 10rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+/* Large Heading - For section titles */
+.swiss-heading-lg {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+/* Medium Heading - For subsections */
+.swiss-heading-md {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* Small Heading - For card titles */
+.swiss-heading-sm {
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Body Text - Flush left, ragged right, minimum 16px on mobile */
+.swiss-body {
+  font-size: clamp(1rem, 2.5vw, 1.125rem);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+
+/* Small Label - Uppercase tracking */
+.swiss-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ========================================
+   SWISS ANIMATION UTILITIES
+   ======================================== */
+
+/* Vertical Slide Animation for Nav Links */
+.swiss-nav-link {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+}
+
+.swiss-nav-link span {
+  display: inline-block;
+  transition: transform 150ms linear;
+}
+
+.swiss-nav-link:hover span {
+  transform: translateY(-100%);
+}
+
+.swiss-nav-link::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  color: var(--swiss-accent);
+  transition: transform 150ms linear;
+}
+
+.swiss-nav-link:hover::after {
+  transform: translateY(-100%);
+}
+
+/* Rotating Plus Icon */
+.swiss-plus-rotate {
+  transition: transform 200ms linear;
+}
+
+.swiss-plus-rotate:hover {
+  transform: rotate(90deg);
+}
+
+/* Color Inversion on Hover */
+.swiss-invert-hover {
+  transition: background-color 150ms linear, color 150ms linear;
+}
+
+.swiss-invert-hover:hover {
+  background-color: var(--swiss-black);
+  color: var(--swiss-white);
+}
+
+/* Accent Hover */
+.swiss-accent-hover:hover {
+  background-color: var(--swiss-accent);
+  color: var(--swiss-white);
+}
+
+/* Scale Transform */
+.swiss-scale-hover {
+  transition: transform 150ms linear;
+}
+
+.swiss-scale-hover:hover {
+  transform: scale(1.05);
+}
+
+/* Vertical Lift */
+.swiss-lift-hover {
+  transition: transform 150ms linear;
+}
+
+.swiss-lift-hover:hover {
+  transform: translateY(-1px);
+}
+
+/* ========================================
+   SWISS LOADING STATES
+   ======================================== */
+
+/* Loading Spinner - Geometric rotation */
+@keyframes swiss-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.swiss-spinner {
+  animation: swiss-spin 800ms linear infinite;
+}
+
+/* Loading Skeleton - Black/White pulse */
+@keyframes swiss-pulse {
+  0%, 100% { background-color: var(--swiss-muted); }
+  50% { background-color: #E8E8E8; }
+}
+
+.swiss-skeleton {
+  animation: swiss-pulse 1500ms ease-in-out infinite;
+}
+
+/* ========================================
+   MOBILE OPTIMIZATION UTILITIES
+   ======================================== */
+
+/* Touch Target - Minimum 44x44px for accessibility */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Prevent horizontal scroll */
+.overflow-x-safe {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Mobile text sizes - Ensure readability */
+@media (max-width: 640px) {
+  /* Ensure minimum 16px for body text to prevent zoom on iOS */
+  input, textarea, select {
+    font-size: 16px !important;
   }
-  to { 
-    opacity: 1;
-    transform: translateY(0);
+
+  /* Smaller padding on mobile */
+  .mobile-px {
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
 }
 
-@keyframes scaleIn {
-  from { 
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to { 
-    opacity: 1;
-    transform: scale(1);
+/* Safe area padding for notched devices */
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.safe-top {
+  padding-top: max(0px, env(safe-area-inset-top));
+}
+
+/* Responsive container with max-width */
+.container-responsive {
+  width: 100%;
+  max-width: 100%;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container-responsive {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
 }
 
-/* Loading skeleton */
-.skeleton {
-  background: linear-gradient(90deg, var(--muted) 25%, var(--accent) 50%, var(--muted) 75%);
-  background-size: 200% 100%;
-  animation: loading 1.5s infinite;
+@media (min-width: 768px) {
+  .container-responsive {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
 }
 
-@keyframes loading {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+@media (min-width: 1024px) {
+  .container-responsive {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+/* Prevent text overflow */
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* Line clamp utilities */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

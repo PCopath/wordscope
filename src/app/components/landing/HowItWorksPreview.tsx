@@ -1,9 +1,9 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { ArrowRight, Upload, BookOpen, Save, Target } from 'lucide-react';
-import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
-import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { SwissCard, SwissSectionNumber, SwissButton } from '@/components/swiss';
+import { scrollFadeInUp, scrollStaggerContainer, scrollStaggerItem, smoothTransition } from '@/lib/animations';
 
 const steps = [
   {
@@ -34,75 +34,103 @@ const steps = [
 
 export default function HowItWorksPreview() {
   return (
-    <section className="py-12 md:py-16 lg:py-20">
-      <div className="max-w-6xl mx-auto px-4 md:px-6">
-        <motion.div
+    <section className="relative bg-muted border-b-4 border-black">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 swiss-grid-pattern" />
+
+      <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 py-24 md:py-32">
+        {/* Section Header */}
+        <motion.div 
+          className="mb-16"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-100px' }}
-          variants={fadeInUp}
+          variants={scrollFadeInUp}
           transition={smoothTransition}
-          className="text-center mb-8 md:mb-12"
         >
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-            How WordScopeAI Works
+          <SwissSectionNumber number="02" label="PROCESS" className="mb-8" />
+          <h2 className="swiss-heading-lg max-w-4xl mb-6">
+            HOW WORDSCOPEAI WORKS
           </h2>
-          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="swiss-body text-lg max-w-2xl">
             Transform your reading into a learning journey in four simple steps.
           </p>
         </motion.div>
 
-        <motion.div
+        {/* Steps Grid - 4 columns on desktop, 2 on tablet, 1 on mobile */}
+        <motion.div 
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1 mb-12 items-stretch"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-100px' }}
-          variants={staggerContainer}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 mb-8"
+          variants={scrollStaggerContainer}
         >
-          {steps.map((step, index) => (
-            <motion.div
-              key={index}
-              variants={staggerItem}
-              className="relative"
-            >
-              <div className="bg-card rounded-xl p-6 border border-border hover:border-primary/20 transition-all">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                    <step.icon className="w-6 h-6 text-primary" />
+          {steps.map((step, index) => {
+            const Icon = step.icon;
+            return (
+              <motion.div 
+                key={index} 
+                className="relative flex flex-col"
+                variants={scrollStaggerItem}
+              >
+                <SwissCard
+                  pattern={index % 2 === 0 ? 'dots' : 'none'}
+                  border={true}
+                  borderWidth={4}
+                  padding="lg"
+                  hover="accent"
+                  className="group h-full flex flex-col"
+                >
+                  {/* Number Prefix - Red Accent */}
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="text-accent group-hover:text-white transition-colors duration-150 text-4xl font-black">
+                      {step.number}
+                    </div>
+                    <div className="w-12 h-12 border-4 border-black flex items-center justify-center group-hover:border-white group-hover:bg-white transition-all duration-150">
+                      <Icon className="w-6 h-6 group-hover:text-black transition-colors duration-150" />
+                    </div>
                   </div>
-                  <span className="text-2xl font-bold text-primary">{step.number}</span>
-                </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  {step.title}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {step.description}
-                </p>
-              </div>
-              {index < steps.length - 1 && (
-                <div className="hidden lg:flex absolute top-1/2 left-full items-center justify-center -translate-y-1/2 -translate-x-1/2 z-10">
-                  <ArrowRight className="w-5 h-5 text-muted-foreground/40" />
-                </div>
-              )}
-            </motion.div>
-          ))}
+
+                  {/* Title */}
+                  <h3 className="swiss-heading-sm mb-4">
+                    {step.title}
+                  </h3>
+
+                  {/* Description */}
+                  <p className="swiss-body text-sm flex-1">
+                    {step.description}
+                  </p>
+                </SwissCard>
+
+                {/* Arrow Connector - Desktop Only */}
+                {index < steps.length - 1 && (
+                  <div className="hidden lg:flex absolute top-1/2 left-full items-center justify-center -translate-y-1/2 -translate-x-1/2 z-10">
+                    <div className="w-16 h-1 bg-black"></div>
+                    <ArrowRight className="w-6 h-6 text-black -ml-1" />
+                  </div>
+                )}
+              </motion.div>
+            );
+          })}
         </motion.div>
 
-        <motion.div
+        {/* CTA */}
+        <motion.div 
+          className="text-center"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true }}
-          variants={fadeInUp}
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollFadeInUp}
           transition={smoothTransition}
-          className="text-center"
         >
-          <Link
+          <SwissButton
             href="/how-it-works"
-            className="inline-flex items-center gap-2 px-6 py-3 text-primary hover:text-primary/80 transition-colors font-semibold min-h-[44px]"
+            variant="secondary"
+            icon={ArrowRight}
+            iconPosition="right"
           >
             Learn More About the Process
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          </SwissButton>
         </motion.div>
       </div>
     </section>

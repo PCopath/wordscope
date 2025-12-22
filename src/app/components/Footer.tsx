@@ -1,8 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { BookMarked, HelpCircle, FileText, Github, Mail, Twitter, Linkedin, type LucideIcon } from 'lucide-react';
-import { fadeInUp, smoothTransition } from '@/lib/animations';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -28,22 +26,18 @@ export default function Footer() {
   };
 
   return (
-    <motion.footer
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={fadeInUp}
-      transition={smoothTransition}
-      className="border-t border-primary/10 mt-12 relative z-10 bg-background"
-    >
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
+    <footer className="relative bg-muted border-t-4 border-black mt-12">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 swiss-grid-pattern" />
+
+      <div className="relative max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-16">
         {/* Main Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-12">
           
           {/* Brand Column */}
-          <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="relative w-8 h-8 transition-transform duration-300 group-hover:scale-110">
+          <div className="lg:col-span-2 space-y-6">
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="relative w-10 h-10 flex-shrink-0">
                 <Image
                   src="/Cat_logo.png"
                   alt="WordScopeAI"
@@ -51,34 +45,34 @@ export default function Footer() {
                   className="object-contain"
                 />
               </div>
-              <span className="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
-                WordScopeAI
+              <span className="swiss-heading-sm">
+                WORDSCOPEAI
               </span>
             </Link>
-            <p className="text-xs text-muted-foreground/80 leading-relaxed max-w-xs">
+            <p className="swiss-body text-sm max-w-xs">
               Your intelligent reading companion. Master new languages naturally.
             </p>
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex items-center gap-3 pt-2">
               <SocialLink href="#" icon={Twitter} label="Twitter" />
-              <SocialLink href="#" icon={Github} label="GitHub" />
-              <SocialLink href="#" icon={Linkedin} label="LinkedIn" />
+              <SocialLink href="https://github.com/PCopath" icon={Github} label="GitHub" />
+              <SocialLink href="https://www.linkedin.com/in/mehmet-yasir-balc%C4%B1-583b8b236" icon={Linkedin} label="LinkedIn" />
             </div>
           </div>
 
           {/* Links Columns */}
-          <div className="lg:col-span-4 grid grid-cols-2 sm:grid-cols-3 gap-6">
+          <div className="lg:col-span-4 grid grid-cols-2 sm:grid-cols-3 gap-8">
             {/* Product */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5 uppercase tracking-wider">
-                <BookMarked className="w-3.5 h-3.5 text-primary" />
-                Product
+            <div className="space-y-4">
+              <h4 className="swiss-label flex items-center gap-2">
+                <BookMarked className="w-4 h-4" />
+                PRODUCT
               </h4>
               <ul className="space-y-2">
                 {footerLinks.product.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 hover:translate-x-0.5 duration-200"
+                      className="swiss-body text-sm hover:text-accent transition-colors duration-150"
                     >
                       {link.label}
                     </Link>
@@ -88,17 +82,17 @@ export default function Footer() {
             </div>
 
             {/* Resources */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5 uppercase tracking-wider">
-                <HelpCircle className="w-3.5 h-3.5 text-primary" />
-                Resources
+            <div className="space-y-4">
+              <h4 className="swiss-label flex items-center gap-2">
+                <HelpCircle className="w-4 h-4" />
+                RESOURCES
               </h4>
               <ul className="space-y-2">
                 {footerLinks.resources.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 hover:translate-x-0.5 duration-200"
+                      className="swiss-body text-sm hover:text-accent transition-colors duration-150"
                     >
                       {link.label}
                     </Link>
@@ -108,17 +102,17 @@ export default function Footer() {
             </div>
 
             {/* Legal */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5 uppercase tracking-wider">
-                <FileText className="w-3.5 h-3.5 text-primary" />
-                Legal
+            <div className="space-y-4">
+              <h4 className="swiss-label flex items-center gap-2">
+                <FileText className="w-4 h-4" />
+                LEGAL
               </h4>
               <ul className="space-y-2">
                 {footerLinks.legal.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 hover:translate-x-0.5 duration-200"
+                      className="swiss-body text-sm hover:text-accent transition-colors duration-150"
                     >
                       {link.label}
                     </Link>
@@ -130,24 +124,23 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-6 border-t border-border/40 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-muted-foreground/60">
-            © {currentYear} WordScopeAI Inc. All rights reserved.
+        <div className="pt-8 border-t-4 border-black flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="swiss-label text-black/60">
+            © {currentYear} WORDSCOPEAI · Mehmet Yasir Balcı. ALL RIGHTS RESERVED.
           </p>
           
-          <div className="flex items-center gap-6 text-xs text-muted-foreground/60">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-              Systems Operational
-            </span>
-            <a href="mailto:hello@wordscope.ai" className="hover:text-primary transition-colors flex items-center gap-1">
-              <Mail className="w-3 h-3" />
+          <div className="flex items-center gap-6">
+            <a 
+              href="mailto:hello@wordscope.ai" 
+              className="swiss-label text-sm hover:text-accent transition-colors duration-150 flex items-center gap-2"
+            >
+              <Mail className="w-4 h-4" />
               hello@wordscope.ai
             </a>
           </div>
         </div>
       </div>
-    </motion.footer>
+    </footer>
   );
 }
 
@@ -157,10 +150,10 @@ function SocialLink({ href, icon: Icon, label }: { href: string; icon: LucideIco
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="w-8 h-8 flex items-center justify-center rounded-full bg-muted/50 hover:bg-primary/10 hover:text-primary transition-all duration-200 text-muted-foreground border border-transparent hover:border-primary/20"
+      className="w-12 h-12 border-4 border-black flex items-center justify-center hover:bg-accent hover:border-accent hover:text-white transition-all duration-150"
       aria-label={label}
     >
-      <Icon className="w-4 h-4" />
+      <Icon className="w-5 h-5" />
     </a>
   );
 }

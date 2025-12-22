@@ -8,3 +8,4 @@ export { default as FAQPreview } from './FAQPreview';
 export { default as FinalCTA } from './FinalCTA';
 export { default as LandingHeader } from './LandingHeader';
 export { default as LandingFooter } from './LandingFooter';
+export { default as ReaderPreview } from './ReaderPreview';

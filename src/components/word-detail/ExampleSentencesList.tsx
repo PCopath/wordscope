@@ -42,7 +42,13 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
     return parts.map((part, index) => {
       if (part.toLowerCase() === word.toLowerCase()) {
         return (
-          <mark key={index} className="bg-yellow-200 dark:bg-yellow-800/50 px-1 rounded">
+          <mark 
+            key={index} 
+            className="bg-red-600 text-white italic px-1.5 py-0.5 border border-black inline-block relative"
+            style={{
+              clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)'
+            }}
+          >
             {part}
           </mark>
         );
@@ -54,7 +60,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
   const speakSentence = (sentence: string) => {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(sentence);
-      // Kaynak dile göre dil kodu ayarla
+      // Set language code according to source language
       const langMap: Record<string, string> = {
         'en': 'en-US',
         'pt': 'pt-BR',

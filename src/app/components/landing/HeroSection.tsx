@@ -1,181 +1,161 @@
 'use client';
 
+import Image from 'next/image';
+import { ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Upload, FileText, Search, Globe } from 'lucide-react';
-import { fadeInUp, fadeInRight, smoothTransition } from '@/lib/animations';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
+import { SwissButton } from '@/components/swiss';
+import ReaderPreview from './ReaderPreview';
+import { scrollFadeInUp, scrollFadeIn, smoothTransition } from '@/lib/animations';
 
 export default function HeroSection() {
   const { user } = useAuth();
-  const { theme } = useTheme();
-
-  const gradientStyle = theme === 'dark' 
-    ? { background: 'linear-gradient(to bottom right, #000000, #050505, #0a0a0a)' }
-    : { background: 'linear-gradient(to bottom right, #eff6ff, #eff6ff80, #ffffff)' };
 
   return (
-    <section className="relative overflow-hidden py-12 md:py-16 lg:py-24" style={gradientStyle}>
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          {/* Left Side - Content */}
-          <motion.div
+    <section className="relative overflow-hidden bg-white border-b-4 border-black">
+      {/* Asymmetric Grid Layout - 7:5 ratio */}
+      <div className="max-w-[1600px] mx-auto px-6 md:px-12 py-12 md:py-16 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+
+          {/* Left Side - Massive Typography (7 columns) */}
+          <motion.div 
+            className="lg:col-span-7 space-y-6 md:space-y-8"
             initial="hidden"
-            animate="visible"
-            variants={fadeInUp}
+            whileInView="visible"
+            viewport={{ once: true, margin: '-50px' }}
+            variants={scrollFadeInUp}
             transition={smoothTransition}
-            className="space-y-6 md:space-y-8"
           >
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-              Master New Languages Through Reading
-            </h1>
-            
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">
-              Upload your books, click on words, get instant definitions and translations. 
-              Build your vocabulary naturally while reading what you love.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            {/* Section Number */}
+            <div className="swiss-section-number">
+              01. SYSTEM
+            </div>
+
+            {/* Headline with Image - Side by Side */}
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tight uppercase flex-shrink-0">
+                MASTER
+                <br />
+                NEW
+                <br />
+                <span className="text-accent">LANGUAGES</span>
+              </h1>
+              
+              {/* Image - Responsive sizing */}
+              <div className="relative w-32 h-24 sm:w-40 sm:h-28 md:w-56 md:h-40 lg:w-72 lg:h-48 flex-shrink-0">
+                <Image
+                  src="/Konu.png"
+                  alt="WordScopeAI"
+                  fill
+                  sizes="(max-width: 640px) 128px, (max-width: 768px) 160px, (max-width: 1024px) 224px, 288px"
+                  className="object-contain"
+                  priority
+                />
+              </div>
+            </div>
+
+            {/* Body Copy - Flush Left */}
+            <div className="max-w-xl space-y-3 md:space-y-4">
+              <p className="swiss-body text-base md:text-lg">
+                Upload your books. Click on words. Get instant definitions and translations.
+                Build your vocabulary naturally while reading what you love.
+              </p>
+
+              <p className="swiss-body text-sm md:text-base">
+                No flashcards. No tedious memorization. Just pure, contextual learning through literature.
+              </p>
+            </div>
+
+            {/* CTA Buttons - Stacked on Mobile, Inline on Desktop */}
+            <div className="flex flex-col sm:flex-row items-start gap-3">
               {user ? (
-                <motion.a
+                <SwissButton
                   href="/app"
-                  className="inline-flex items-center justify-center gap-2 px-6 md:px-8 py-3 md:py-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold text-base md:text-lg shadow-lg hover:shadow-xl min-h-[44px]"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  variant="primary"
+                  icon={ArrowRight}
+                  iconPosition="right"
                 >
-                  <Upload className="w-5 h-5" />
                   Start Reading
-                  <ArrowRight className="w-5 h-5" />
-                </motion.a>
+                </SwissButton>
               ) : (
                 <>
-                  <motion.a
+                  <SwissButton
                     href="/login"
-                    className="inline-flex items-center justify-center gap-2 px-6 md:px-8 py-3 md:py-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold text-base md:text-lg shadow-lg hover:shadow-xl min-h-[44px]"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                    variant="accent"
+                    icon={ArrowRight}
+                    iconPosition="right"
                   >
                     Get Started Free
-                    <ArrowRight className="w-5 h-5" />
-                  </motion.a>
-                  <motion.a
+                  </SwissButton>
+                  <SwissButton
                     href="/login"
-                    className="inline-flex items-center justify-center gap-2 px-6 md:px-8 py-3 md:py-4 bg-card border-2 border-border text-foreground rounded-lg hover:bg-muted transition-colors font-semibold text-base md:text-lg min-h-[44px]"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                    variant="secondary"
                   >
                     Sign In
-                  </motion.a>
+                  </SwissButton>
                 </>
               )}
             </div>
 
-            {/* Feature Icons */}
-            <div className="flex items-center gap-2 md:gap-3 lg:gap-4 pt-4">
-              <div className="flex items-center gap-1.5 md:gap-2 whitespace-nowrap flex-shrink-0">
-                <div className="w-8 h-8 md:w-10 md:h-10 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <FileText className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+            {/* Feature Stats - Grid of 3 */}
+            <div className="pt-6 md:pt-8 border-t-4 border-black">
+              <div className="grid grid-cols-3 gap-4 md:gap-6">
+                <div>
+                  <div className="text-3xl md:text-4xl lg:text-5xl font-black">
+                    PDF
+                  </div>
+                  <div className="swiss-label mt-1 text-xs md:text-sm">
+                    Support
+                  </div>
                 </div>
-                <span className="text-xs md:text-sm text-muted-foreground font-medium">
-                  PDF & Text Support
-                </span>
-              </div>
-              
-              <div className="flex items-center gap-1.5 md:gap-2 whitespace-nowrap flex-shrink-0">
-                <div className="w-8 h-8 md:w-10 md:h-10 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Search className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                <div>
+                  <div className="text-3xl md:text-4xl lg:text-5xl font-black">
+                    20+
+                  </div>
+                  <div className="swiss-label mt-1 text-xs md:text-sm">
+                    Languages
+                  </div>
                 </div>
-                <span className="text-xs md:text-sm text-muted-foreground font-medium">
-                  Instant Lookups
-                </span>
-              </div>
-              
-              <div className="flex items-center gap-1.5 md:gap-2 whitespace-nowrap flex-shrink-0">
-                <div className="w-8 h-8 md:w-10 md:h-10 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Globe className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                <div>
+                  <div className="text-3xl md:text-4xl lg:text-5xl font-black">
+                    INSTANT
+                  </div>
+                  <div className="swiss-label mt-1 text-xs md:text-sm">
+                    Lookups
+                  </div>
                 </div>
-                <span className="text-xs md:text-sm text-muted-foreground font-medium">
-                  Multi-Language Support
-                </span>
               </div>
             </div>
           </motion.div>
 
-          {/* Right Side - App Preview */}
-          <motion.div
+          {/* Right Side - Reader Preview (5 columns) */}
+          <motion.div 
+            className="lg:col-span-5 relative hidden lg:block"
             initial="hidden"
-            animate="visible"
-            variants={fadeInRight}
+            whileInView="visible"
+            viewport={{ once: true, margin: '-50px' }}
+            variants={scrollFadeIn}
             transition={{ ...smoothTransition, delay: 0.2 }}
-            className="relative"
           >
-            <div className="relative bg-card rounded-2xl border border-border shadow-2xl overflow-visible">
-              {/* macOS Window Controls */}
-              <div className="flex items-center gap-2 px-4 py-3 bg-muted/50 border-b border-border">
-                <div className="flex gap-2">
-                  <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                  <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                  <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                </div>
-                <div className="flex-1 text-center">
-                  <span className="text-xs font-medium text-muted-foreground">WordScopeAI Reader</span>
-                </div>
-              </div>
-
-              {/* Reader Content */}
-              <div className="p-6 md:p-8 bg-background relative">
-                <div className="space-y-4">
-                  <p className="text-base md:text-lg text-foreground leading-relaxed">
-                    The <span className="bg-primary/20 text-primary font-semibold px-1 rounded">serendipitous</span> discovery changed everything. Through dedication and perseverance, they achieved remarkable success.
-                  </p>
-                  
-                  {/* Word Definition Card - Light Gray Popup */}
-                  <div className="bg-muted/80 backdrop-blur-sm rounded-lg border border-border/50 shadow-xl p-4 md:p-6 mt-6 relative">
-                    <div className="absolute top-4 right-4">
-                      <button className="px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg text-xs font-bold transition-colors">
-                        Save
-                      </button>
-                    </div>
-                    
-                    <div className="space-y-3 pr-20">
-                      <div>
-                        <h3 className="text-lg md:text-xl font-bold text-foreground mb-1">serendipitous</h3>
-                        <p className="text-sm text-muted-foreground">/serən&apos;dipitəs/</p>
-                      </div>
-                      
-                      <div>
-                        <p className="text-sm font-semibold text-foreground mb-1">adjective:</p>
-                        <p className="text-sm md:text-base text-muted-foreground">
-                          occurring or discovered by chance in a happy or beneficial way
-                        </p>
-                      </div>
-                      
-                      <div className="pt-2 flex justify-end">
-                        <button className="text-sm text-primary hover:text-primary/80 font-medium bg-primary/10 px-3 py-1.5 rounded">
-                          Examples
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Saved Words Badge - Outside card, bottom left */}
-                <div className="absolute -bottom-4 -left-4 bg-muted/90 backdrop-blur-sm rounded-lg border border-border/50 shadow-lg px-4 py-3 flex items-center gap-3 z-10">
-                  <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
-                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                    </svg>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-sm font-bold text-foreground leading-tight">245 Words</span>
-                    <span className="text-xs text-muted-foreground leading-tight">Saved</span>
-                  </div>
-                </div>
-              </div>
+            <div className="sticky top-24">
+              <ReaderPreview />
             </div>
           </motion.div>
+
         </div>
       </div>
+
+      {/* Mobile Reader Preview */}
+      <motion.div 
+        className="lg:hidden px-6 pb-12"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: '-50px' }}
+        variants={scrollFadeInUp}
+        transition={smoothTransition}
+      >
+        <ReaderPreview />
+      </motion.div>
     </section>
   );
 }

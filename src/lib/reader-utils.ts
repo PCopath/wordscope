@@ -183,7 +183,7 @@ export function findSentencesWithWord(text: string, word: string): { sentence: s
 }
 
 /**
- * Progress bar için yüzde hesaplar
+ * Calculates percentage for progress bar
  */
 export function calculateProgress(currentPage: number, totalPages: number): number {
   if (totalPages <= 0) return 0

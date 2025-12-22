@@ -212,7 +212,7 @@ export default function QuizPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <motion.button
                 onClick={handleGoHome}
-                className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+                className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors min-h-[48px]"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
@@ -234,7 +234,7 @@ export default function QuizPage() {
                     // Test words for development - no need to save to storage
                     setSavedWords(testWords);
                   }}
-                  className="flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/90 transition-colors"
+                  className="flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/90 transition-colors min-h-[48px]"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -264,7 +264,7 @@ export default function QuizPage() {
             <div className="flex items-center gap-3">
               <motion.button
                 onClick={handleGoHome}
-                className="p-2 hover:bg-muted rounded-lg transition-colors"
+                className="p-2.5 hover:bg-muted rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >

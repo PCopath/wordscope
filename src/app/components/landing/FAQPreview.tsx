@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, HelpCircle, ChevronDown } from 'lucide-react';
-import { fadeInUp, smoothTransition } from '@/lib/animations';
-import Link from 'next/link';
+import { ArrowRight, HelpCircle, Plus } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { SwissCard, SwissSectionNumber, SwissButton } from '@/components/swiss';
+import { scrollFadeInUp, scrollStaggerContainer, scrollStaggerItem, smoothTransition } from '@/lib/animations';
 
 const faqs = [
   {
@@ -39,95 +39,98 @@ export default function FAQPreview() {
   };
 
   return (
-    <section className="py-12 md:py-16 lg:py-20">
-      <div className="max-w-4xl mx-auto px-4 md:px-6">
-        <motion.div
+    <section className="relative bg-white border-b-4 border-black">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 swiss-dots" />
+
+      <div className="relative max-w-4xl mx-auto px-6 md:px-12 py-24 md:py-32">
+        {/* Section Header */}
+        <motion.div 
+          className="mb-16"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-100px' }}
-          variants={fadeInUp}
+          variants={scrollFadeInUp}
           transition={smoothTransition}
-          className="text-center mb-8 md:mb-12"
         >
-          <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <HelpCircle className="w-8 h-8 text-primary" />
+          <SwissSectionNumber number="07" label="FAQ" className="mb-8" />
+          <div className="w-16 h-16 border-4 border-black flex items-center justify-center mb-6">
+            <HelpCircle className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-            Frequently Asked Questions
+          <h2 className="swiss-heading-lg max-w-3xl mb-6">
+            FREQUENTLY ASKED QUESTIONS
           </h2>
-          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="swiss-body text-lg max-w-2xl">
             Quick answers to common questions about WordScopeAI.
           </p>
         </motion.div>
 
-        <motion.div
+        {/* FAQ Items */}
+        <motion.div 
+          className="space-y-1 mb-12"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-100px' }}
-          variants={fadeInUp}
-          transition={{ ...smoothTransition, delay: 0.1 }}
-          className="space-y-4 mb-8"
+          variants={scrollStaggerContainer}
         >
           {faqs.map((faq, index) => {
             const isOpen = openItems.has(index);
             return (
               <motion.div
                 key={index}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeInUp}
-                transition={{ ...smoothTransition, delay: 0.1 * index }}
-                className="bg-card rounded-xl border border-border overflow-hidden hover:border-primary/20 transition-all"
+                variants={scrollStaggerItem}
+              >
+                <SwissCard
+                pattern="none"
+                border={true}
+                borderWidth={4}
+                padding="md"
+                hover="accent"
+                className="group"
               >
                 <button
                   onClick={() => toggleItem(index)}
-                  className="w-full flex items-center justify-between p-4 md:p-6 text-left hover:bg-muted/30 transition-colors"
+                  className="w-full flex items-center justify-between text-left min-h-[44px] py-2"
                 >
-                  <span className="text-base md:text-lg font-semibold text-foreground pr-4">
+                  <span className="swiss-heading-sm pr-4 group-hover:text-white transition-colors duration-150">
                     {faq.question}
                   </span>
-                  <ChevronDown
-                    className={`w-5 h-5 text-muted-foreground transition-transform flex-shrink-0 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                  />
+                  <div className={`w-10 h-10 md:w-8 md:h-8 border-4 border-black flex items-center justify-center flex-shrink-0 swiss-plus-rotate ${
+                    isOpen ? 'rotate-90' : ''
+                  }`}>
+                    <Plus className="w-5 h-5" />
+                  </div>
                 </button>
-                <AnimatePresence>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={smoothTransition}
-                      className="overflow-hidden"
-                    >
-                      <div className="px-4 md:px-6 pb-4 md:pb-6 text-sm md:text-base text-muted-foreground leading-relaxed">
-                        {faq.answer}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {isOpen && (
+                  <div className="mt-6 pt-6 border-t-4 border-black">
+                    <p className="swiss-body text-sm group-hover:text-white transition-colors duration-150">
+                      {faq.answer}
+                    </p>
+                  </div>
+                )}
+              </SwissCard>
               </motion.div>
             );
           })}
         </motion.div>
 
-        <motion.div
+        {/* CTA */}
+        <motion.div 
+          className="text-center"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true }}
-          variants={fadeInUp}
-          transition={{ ...smoothTransition, delay: 0.4 }}
-          className="text-center"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollFadeInUp}
+          transition={smoothTransition}
         >
-          <Link
+          <SwissButton
             href="/faq"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold min-h-[44px]"
+            variant="secondary"
+            icon={ArrowRight}
+            iconPosition="right"
           >
             View All FAQs
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          </SwissButton>
         </motion.div>
       </div>
     </section>

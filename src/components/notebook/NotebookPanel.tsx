@@ -177,7 +177,7 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
             whileTap={{ scale: 0.98 }}
           >
             <ExternalLink className="w-4 h-4" />
-            <span>Tümünü Gör</span>
+            <span>View All</span>
           </motion.button>
         </div>
       </motion.div>
