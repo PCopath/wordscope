@@ -4,49 +4,54 @@ export interface TranslationResponse {
   targetLanguage: string;
 }
 
-// Google Translate API v3
+// Google Translate via server-side API route (secure)
 export async function translateWithGoogle(
-  text: string, 
-  targetLang: string = 'tr', 
+  text: string,
+  targetLang: string = 'tr',
   sourceLang: string = 'en'
 ): Promise<TranslationResponse> {
-  const apiKey = process.env.NEXT_PUBLIC_TRANSLATE_API_KEY;
-  
-  if (!apiKey) {
-    throw new Error('Google Translate API key bulunamadı');
-  }
-  
   try {
-    // Google Translate API v2 kullan (API key destekler)
-    const response = await fetch(
-      `https://translation.googleapis.com/language/translate/v2?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          q: text,
-          target: targetLang,
-          source: sourceLang,
-          format: 'text'
-        })
-      }
-    );
+    const response = await fetch('/api/translate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        text,
+        targetLang,
+        sourceLang,
+      }),
+    });
 
     if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(`Google Translate API v2 hatası: ${response.status} - ${errorData}`);
+      const errorData = await response.json();
+
+      // Handle rate limiting
+      if (response.status === 429) {
+        throw new Error('Too many requests. Please wait a moment and try again.');
+      }
+
+      // Handle validation errors
+      if (response.status === 400) {
+        throw new Error(errorData.error || 'Invalid input');
+      }
+
+      // Handle service errors
+      throw new Error(errorData.error || 'Translation service error');
     }
 
     const data = await response.json();
     return {
-      translatedText: data.data.translations[0].translatedText,
-      sourceLanguage: data.data.translations[0].detectedSourceLanguage || sourceLang,
-      targetLanguage: targetLang
+      translatedText: data.translatedText,
+      sourceLanguage: data.sourceLanguage,
+      targetLanguage: data.targetLanguage,
     };
   } catch (error) {
-    throw error;
+    // Re-throw with user-friendly message
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error('Network error. Please check your connection and try again.');
   }
 }
 
