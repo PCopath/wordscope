@@ -15,42 +15,53 @@ export default function WordDefinitions({ definitions }: WordDefinitionsProps) {
 
   return (
     <div className="flex-1">
-      <div className="space-y-2">
+      <div className="space-y-4">
         {definitions.map((def, index) => (
           <div
             key={index}
-            className="bg-primary/10 dark:bg-primary/20 border-l-2 border-primary pl-3 pr-2 py-2 rounded-r text-sm"
+            className="bg-[#F2F2F2] dark:bg-muted border-l-8 border-black pl-4 pr-4 py-4 relative"
           >
-            <div className="flex items-center gap-2 mb-1">
-              <span className="bg-primary/20 dark:bg-primary/30 text-primary dark:text-primary-foreground px-1.5 py-0.5 rounded text-xs font-medium">
-                {def.partOfSpeech || 'Definition'}
-              </span>
-              <span className="text-xs text-muted-foreground">#{index + 1}</span>
-            </div>
+            {/* Turuncu partOfSpeech etiketi */}
+            {def.partOfSpeech && (
+              <div className="mb-3">
+                <span className="inline-block px-3 py-1 bg-[#FF6B35] text-white text-xs font-bold uppercase tracking-wide">
+                  {def.partOfSpeech}
+                </span>
+              </div>
+            )}
             
-            <p className="text-foreground text-xs leading-relaxed mb-1">
+            {/* Tanım - kalın siyah metin */}
+            <p className="text-black dark:text-foreground text-base font-bold leading-relaxed mb-3">
               {def.definition}
             </p>
             
+            {/* İnce gri yatay çizgi */}
             {def.translation && (
-              <p className="text-muted-foreground text-xs italic">
-                <strong>{targetLangName}:</strong> {def.translation}
-              </p>
+              <>
+                <div className="border-t border-gray-300 dark:border-gray-600 my-3"></div>
+                
+                {/* Çeviri - küçük font, açık gri */}
+                <p className="text-gray-600 dark:text-muted-foreground text-sm leading-relaxed">
+                  {def.translation}
+                </p>
+              </>
             )}
             
             {def.example && (
-              <p className="text-muted-foreground text-xs mt-1 italic">
-                <strong>Example:</strong> {def.example}
-              </p>
+              <div className="mt-3 pt-3 border-t border-gray-300 dark:border-gray-600">
+                <p className="text-sm text-foreground">
+                  <span className="font-medium">Example:</span> {def.example}
+                </p>
+              </div>
             )}
             
             {(def.synonyms && def.synonyms.length > 0) && (
-              <div className="mt-1 flex flex-wrap gap-1">
+              <div className="mt-3 pt-3 border-t border-gray-300 dark:border-gray-600 flex flex-wrap gap-1">
                 <span className="text-xs text-muted-foreground">Syn:</span>
                 {def.synonyms.slice(0, 2).map((synonym, synIndex) => (
                   <span
                     key={synIndex}
-                    className="bg-success/20 dark:bg-success/30 text-success dark:text-success-foreground px-1 py-0.5 rounded text-xs"
+                    className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-1 py-0.5 rounded text-xs"
                   >
                     {synonym}
                   </span>
@@ -62,12 +73,12 @@ export default function WordDefinitions({ definitions }: WordDefinitionsProps) {
             )}
             
             {(def.antonyms && def.antonyms.length > 0) && (
-              <div className="mt-1 flex flex-wrap gap-1">
+              <div className="mt-2 flex flex-wrap gap-1">
                 <span className="text-xs text-muted-foreground">Ant:</span>
                 {def.antonyms.slice(0, 1).map((antonym, antIndex) => (
                   <span
                     key={antIndex}
-                    className="bg-destructive/20 dark:bg-destructive/30 text-destructive dark:text-destructive-foreground px-1 py-0.5 rounded text-xs"
+                    className="bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 px-1 py-0.5 rounded text-xs"
                   >
                     {antonym}
                   </span>

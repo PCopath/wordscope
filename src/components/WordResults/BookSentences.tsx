@@ -38,7 +38,10 @@ export default function BookSentences({
 
   const highlightWord = (text: string, word: string) => {
     const regex = new RegExp(`\\b(${word})\\b`, 'gi');
-    return text.replace(regex, '<strong class="text-lg font-bold text-primary">$1</strong>');
+    return text.replace(
+      regex, 
+      '<mark class="bg-red-600 text-white italic px-1.5 py-0.5 border border-black inline-block relative" style="clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)">$1</mark>'
+    );
   };
 
   return (
