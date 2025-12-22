@@ -9,6 +9,7 @@ import {
   createRateLimitResponse,
 } from '@/lib/rate-limit';
 import { LANGUAGE_DETAILS } from '@/lib/constants/languages';
+import { logger } from '@/lib/logger';
 
 // Input validation schema
 const examplesSchema = z.object({
@@ -91,7 +92,7 @@ export async function POST(request: NextRequest) {
       throw error;
     }
   } catch (error) {
-    console.error('[API] Examples error:', error);
+    logger.error('[API] Examples error:', error);
 
     return NextResponse.json(
       { error: 'An unexpected error occurred. Please try again later.' },

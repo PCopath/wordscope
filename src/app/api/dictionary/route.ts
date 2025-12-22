@@ -6,6 +6,7 @@ import {
   RATE_LIMITS,
   createRateLimitResponse,
 } from '@/lib/rate-limit';
+import { logger } from '@/lib/logger';
 
 // Input validation schema
 const dictionarySchema = z.object({
@@ -86,7 +87,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('[API] Dictionary error:', error);
+    logger.error('[API] Dictionary error:', error);
 
     return NextResponse.json(
       { error: 'An unexpected error occurred. Please try again later.' },
@@ -103,7 +104,7 @@ async function fetchFromLexicala(
   const apiKey = process.env.LEXICALA_API_KEY;
 
   if (!apiKey || apiKey === 'your_rapidapi_key_here') {
-    console.log('[API] Lexicala API key not configured, skipping');
+    logger.info('[API] Lexicala API key not configured, skipping');
     return null;
   }
 
@@ -119,7 +120,7 @@ async function fetchFromLexicala(
     });
 
     if (!response.ok) {
-      console.warn(`[API] Lexicala returned ${response.status}, falling back`);
+      logger.warn(`[API] Lexicala returned ${response.status}, falling back`);
       return null;
     }
 
@@ -155,7 +156,7 @@ async function fetchFromLexicala(
       translations: [],
     };
   } catch (error) {
-    console.error('[API] Lexicala error:', error);
+    logger.error('[API] Lexicala error:', error);
     return null;
   }
 }
@@ -232,7 +233,7 @@ async function fetchFromFreeDictionary(
 
     return result;
   } catch (error) {
-    console.error('[API] Free Dictionary error:', error);
+    logger.error('[API] Free Dictionary error:', error);
     // Final fallback: simple translation
     const simpleTranslation = await translateText(word, targetLang, sourceLang);
     return {

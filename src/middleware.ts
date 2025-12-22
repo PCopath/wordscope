@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { logger } from '@/lib/logger';
 
 // Security logging helper (only logs suspicious requests in production)
 function logSuspiciousRequest(request: NextRequest, reason: string) {
@@ -13,8 +14,8 @@ function logSuspiciousRequest(request: NextRequest, reason: string) {
       timestamp: new Date().toISOString(),
     };
     
-    // Log to console (in production, this should be sent to a logging service)
-    console.warn('[SECURITY] Suspicious request detected:', JSON.stringify(suspiciousPatterns));
+    // Log using logger (can be extended to send to logging service)
+    logger.warn('[SECURITY] Suspicious request detected:', suspiciousPatterns);
   }
 }
 

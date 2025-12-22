@@ -6,6 +6,7 @@ import {
   RATE_LIMITS,
   createRateLimitResponse,
 } from '@/lib/rate-limit';
+import { logger } from '@/lib/logger';
 
 // Input validation schema
 const translateSchema = z.object({
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
     const apiKey = process.env.TRANSLATE_API_KEY;
 
     if (!apiKey) {
-      console.error('[API] Translation API key not configured');
+      logger.error('[API] Translation API key not configured');
       return NextResponse.json(
         { error: 'Translation service is not configured' },
         { status: 503 }
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
     );
 
     if (!response.ok) {
-      console.error(`[API] Google Translate error: ${response.status}`);
+      logger.error(`[API] Google Translate error: ${response.status}`);
 
       // Don't expose API error details to client
       return NextResponse.json(
@@ -101,7 +102,7 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     // Log error server-side only
-    console.error('[API] Translation error:', error);
+    logger.error('[API] Translation error:', error);
 
     // Return generic error to client (don't expose internals)
     return NextResponse.json(
