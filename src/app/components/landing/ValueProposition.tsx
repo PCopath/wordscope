@@ -1,85 +1,111 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { FileText, Search, BookMarked, Target } from 'lucide-react';
-import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
+import { SwissCard, SwissSectionNumber } from '@/components/swiss';
 
 const valueProps = [
   {
     icon: FileText,
+    number: '01',
     title: 'Upload & Read',
-    description: 'Upload PDF or text files and read in our intuitive interface.',
-    iconColor: 'text-blue-500',
-    iconBg: 'bg-blue-500/10',
+    description: 'Upload PDF or text files. Read in our reader interface with instant word lookup capability.',
   },
   {
     icon: Search,
+    number: '02',
     title: 'Instant Lookup',
-    description: 'Click any word for instant definitions and translations with context.',
-    iconColor: 'text-purple-500',
-    iconBg: 'bg-purple-500/10',
+    description: 'Click any word for definitions and translations. Context-aware results from your book.',
   },
   {
     icon: BookMarked,
+    number: '03',
     title: 'Save & Learn',
-    description: 'Build your personal vocabulary notebook organized by book.',
-    iconColor: 'text-green-500',
-    iconBg: 'bg-green-500/10',
+    description: 'Build your personal vocabulary notebook. Organized by book for contextual review.',
   },
   {
     icon: Target,
-    title: 'Practice with Quizzes',
-    description: 'Master your vocabulary with AI-generated quizzes from saved words.',
-    iconColor: 'text-orange-500',
-    iconBg: 'bg-orange-500/10',
+    number: '04',
+    title: 'Practice Quizzes',
+    description: 'Master vocabulary with AI-generated quizzes. Practice makes permanent.',
   },
 ];
 
 export default function ValueProposition() {
   return (
-    <section className="py-12 md:py-16 lg:py-20 bg-background">
-      <div className="max-w-6xl mx-auto px-4 md:px-6">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={fadeInUp}
-          transition={smoothTransition}
-          className="text-center mb-8 md:mb-12"
-        >
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
-            Everything You Need to Learn
-          </h2>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-            A complete learning ecosystem that transforms your reading into an immersive language learning experience
-          </p>
-        </motion.div>
+    <section className="relative bg-white border-b-4 border-black">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 swiss-diagonal opacity-50" />
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={staggerContainer}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8"
-        >
-          {valueProps.map((prop, index) => (
-            <motion.div
-              key={index}
-              variants={staggerItem}
-              className="bg-card rounded-xl p-6 border border-border hover:border-primary/20 transition-all hover:shadow-lg"
-            >
-              <div className={`w-12 h-12 ${prop.iconBg} rounded-xl flex items-center justify-center mb-4`}>
-                <prop.icon className={`w-6 h-6 ${prop.iconColor}`} />
-              </div>
-              <h3 className="text-lg md:text-xl font-semibold text-foreground mb-2">
-                {prop.title}
-              </h3>
-              <p className="text-sm md:text-base text-muted-foreground">
-                {prop.description}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
+      <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 py-24 md:py-32">
+
+        {/* Section Header */}
+        <div className="mb-24">
+          <SwissSectionNumber number="02" label="METHOD" className="mb-8" />
+          <h2 className="swiss-heading-lg max-w-4xl">
+            EVERYTHING YOU NEED TO LEARN
+          </h2>
+        </div>
+
+        {/* Grid of Features - 4 columns on desktop, 2 on tablet, 1 on mobile */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1">
+          {valueProps.map((prop, index) => {
+            const Icon = prop.icon;
+            return (
+              <SwissCard
+                key={index}
+                border={true}
+                borderWidth={4}
+                padding="lg"
+                hover="lift"
+                className="group"
+              >
+                {/* Number Prefix */}
+                <div className="text-accent text-sm font-bold tracking-widest mb-6">
+                  {prop.number}
+                </div>
+
+                {/* Icon - Large, Geometric */}
+                <div className="mb-8">
+                  <div className="w-20 h-20 border-4 border-black flex items-center justify-center group-hover:border-accent group-hover:bg-accent transition-all duration-150">
+                    <Icon className="w-10 h-10 group-hover:text-white transition-colors duration-150" />
+                  </div>
+                </div>
+
+                {/* Title - Swiss Heading */}
+                <h3 className="swiss-heading-sm mb-4">
+                  {prop.title}
+                </h3>
+
+                {/* Description - Body Copy */}
+                <p className="swiss-body text-sm">
+                  {prop.description}
+                </p>
+              </SwissCard>
+            );
+          })}
+        </div>
+
+        {/* Bottom Stats Bar - Full Width */}
+        <div className="mt-24 pt-12 border-t-4 border-black">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
+            <div>
+              <div className="text-5xl font-black mb-2">100%</div>
+              <div className="swiss-label">Free Forever</div>
+            </div>
+            <div>
+              <div className="text-5xl font-black mb-2">0</div>
+              <div className="swiss-label">Ads or Tracking</div>
+            </div>
+            <div>
+              <div className="text-5xl font-black mb-2">∞</div>
+              <div className="swiss-label">Book Uploads</div>
+            </div>
+            <div>
+              <div className="text-5xl font-black mb-2">24/7</div>
+              <div className="swiss-label">Always Available</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
