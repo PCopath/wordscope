@@ -1,8 +1,7 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { BookOpen, GraduationCap, Briefcase } from 'lucide-react';
-import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
+import { SwissCard, SwissSectionNumber } from '@/components/swiss';
 
 const useCases = [
   {
@@ -31,77 +30,70 @@ const stats = [
 
 export default function UseCases() {
   return (
-    <section className="py-12 md:py-16 lg:py-20 bg-background">
-      <div className="max-w-6xl mx-auto px-4 md:px-6">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={fadeInUp}
-          transition={smoothTransition}
-          className="text-center mb-8 md:mb-12"
-        >
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-            Perfect For
+    <section className="relative bg-muted border-b-4 border-black">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 swiss-grid-pattern" />
+
+      <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 py-24 md:py-32">
+        {/* Section Header */}
+        <div className="mb-16">
+          <SwissSectionNumber number="06" label="USE CASES" className="mb-8" />
+          <h2 className="swiss-heading-lg max-w-4xl mb-6">
+            PERFECT FOR
           </h2>
-          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="swiss-body text-lg max-w-2xl">
             Whether you&apos;re learning a new language, studying for exams, or advancing your career, WordScopeAI adapts to your needs.
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={staggerContainer}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-12"
-        >
-          {useCases.map((useCase, index) => (
-            <motion.div
-              key={index}
-              variants={staggerItem}
-              className="bg-card rounded-xl p-6 md:p-8 border border-border text-center hover:border-primary/20 transition-all hover:shadow-lg"
-            >
-              <div className={`w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 ${
-                index === 0 ? 'bg-blue-500/10' : index === 1 ? 'bg-purple-500/10' : 'bg-green-500/10'
-              }`}>
-                <useCase.icon className={`w-8 h-8 md:w-10 md:h-10 ${
-                  index === 0 ? 'text-blue-500' : index === 1 ? 'text-purple-500' : 'text-green-500'
-                }`} />
-              </div>
-              <h3 className="text-lg md:text-xl font-semibold text-foreground mb-2">
-                {useCase.title}
-              </h3>
-              <p className="text-sm md:text-base text-muted-foreground">
-                {useCase.description}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
+        {/* Use Cases Grid - 3 columns */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-1 mb-24">
+          {useCases.map((useCase, index) => {
+            const Icon = useCase.icon;
+            return (
+              <SwissCard
+                key={index}
+                pattern={index === 0 ? 'dots' : index === 1 ? 'diagonal' : 'none'}
+                border={true}
+                borderWidth={4}
+                padding="lg"
+                hover="accent"
+                className="text-center group"
+              >
+                {/* Icon - Geometric Container */}
+                <div className="w-20 h-20 border-4 border-black flex items-center justify-center mx-auto mb-6 group-hover:border-white group-hover:bg-white transition-all duration-150">
+                  <Icon className="w-10 h-10 group-hover:text-black transition-colors duration-150" />
+                </div>
 
-        {/* Statistics */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={staggerContainer}
-          className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8"
-        >
-          {stats.map((stat, index) => (
-            <motion.div
-              key={index}
-              variants={staggerItem}
-              className="text-center"
-            >
-              <div className="text-3xl md:text-4xl font-bold text-primary mb-2">
-                {stat.value}
+                {/* Title */}
+                <h3 className="swiss-heading-sm mb-4">
+                  {useCase.title}
+                </h3>
+
+                {/* Description */}
+                <p className="swiss-body text-sm">
+                  {useCase.description}
+                </p>
+              </SwissCard>
+            );
+          })}
+        </div>
+
+        {/* Statistics - 4 columns */}
+        <div className="pt-12 border-t-4 border-black">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
+            {stats.map((stat, index) => (
+              <div key={index} className="text-center">
+                <div className="text-5xl md:text-6xl font-black mb-3 text-black">
+                  {stat.value}
+                </div>
+                <div className="swiss-label">
+                  {stat.label}
+                </div>
               </div>
-              <div className="text-sm md:text-base text-muted-foreground">
-                {stat.label}
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

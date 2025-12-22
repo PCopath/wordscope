@@ -1,12 +1,11 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { fadeInDown } from '@/lib/animations';
 import Link from 'next/link';
+import { SwissButton } from '@/components/swiss';
 
 export default function LandingHeader() {
   const { user } = useAuth();
@@ -20,41 +19,38 @@ export default function LandingHeader() {
   ];
 
   return (
-    <motion.header
-      initial="hidden"
-      animate="visible"
-      variants={fadeInDown}
-      transition={{ duration: 0.3, ease: 'easeInOut' }}
-      className="backdrop-blur-md shadow-md border-b border-primary/20 sticky top-0 z-20 bg-background/95"
+    <header
+      className="sticky top-0 z-20 bg-white border-b-4 border-black"
       style={{
         paddingTop: 'env(safe-area-inset-top)',
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4 py-3 md:py-4">
+      <div className="max-w-[1600px] mx-auto px-6 md:px-12">
+        <div className="flex items-center justify-between gap-4 py-4 md:py-6">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-3">
             <Image
               src="/Cat_logo.png"
               alt="WordScopeAI"
-              width={32}
-              height={32}
-              className="w-8 h-8"
+              width={40}
+              height={40}
+              className="w-10 h-10"
             />
-            <span className="text-lg md:text-xl font-bold text-foreground">
-              WordScopeAI
+            <span className="swiss-heading-sm">
+              WORDSCOPEAI
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                className="swiss-nav-link swiss-label"
+                data-text={link.label}
               >
-                {link.label}
+                <span>{link.label}</span>
               </Link>
             ))}
           </nav>
@@ -62,33 +58,36 @@ export default function LandingHeader() {
           {/* Action Buttons */}
           <div className="flex items-center gap-3">
             {user ? (
-              <Link
+              <SwissButton
                 href="/app"
-                className="hidden md:inline-flex items-center justify-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold text-sm min-h-[44px]"
+                variant="primary"
+                className="hidden md:inline-flex"
               >
                 Get Started
-              </Link>
+              </SwissButton>
             ) : (
               <>
-                <Link
+                <SwissButton
                   href="/login"
-                  className="hidden md:inline-flex items-center justify-center px-4 py-2 bg-card border border-primary text-primary rounded-lg hover:bg-muted transition-colors font-semibold text-sm min-h-[44px]"
+                  variant="secondary"
+                  className="hidden md:inline-flex"
                 >
                   Sign In
-                </Link>
-                <Link
+                </SwissButton>
+                <SwissButton
                   href="/login"
-                  className="hidden md:inline-flex items-center justify-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold text-sm min-h-[44px]"
+                  variant="accent"
+                  className="hidden md:inline-flex"
                 >
                   Get Started
-                </Link>
+                </SwissButton>
               </>
             )}
 
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              className="md:hidden p-2 border-4 border-black bg-white hover:bg-black hover:text-white transition-all duration-150 min-w-[44px] min-h-[44px] flex items-center justify-center"
               aria-label="Menu"
             >
               {isMobileMenuOpen ? (
@@ -102,54 +101,52 @@ export default function LandingHeader() {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-t border-border py-4 space-y-3"
-          >
+          <div className="md:hidden border-t-4 border-black py-4 space-y-1">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                className="block px-4 py-3 swiss-label hover:bg-black hover:text-white transition-all duration-150 border-b-2 border-black last:border-b-0"
               >
                 {link.label}
               </Link>
             ))}
-            <div className="pt-4 border-t border-border space-y-2 px-4">
+            <div className="pt-4 border-t-4 border-black space-y-2 px-4">
               {user ? (
-                <Link
+                <SwissButton
                   href="/app"
+                  variant="primary"
+                  className="w-full"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="block w-full text-center px-4 py-2 bg-primary text-primary-foreground rounded-lg font-semibold text-sm min-h-[44px]"
                 >
                   Get Started
-                </Link>
+                </SwissButton>
               ) : (
                 <>
-                  <Link
+                  <SwissButton
                     href="/login"
+                    variant="secondary"
+                    className="w-full mb-2"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full text-center px-4 py-2 bg-card border border-primary text-primary rounded-lg font-semibold text-sm min-h-[44px] mb-2"
                   >
                     Sign In
-                  </Link>
-                  <Link
+                  </SwissButton>
+                  <SwissButton
                     href="/login"
+                    variant="accent"
+                    className="w-full"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full text-center px-4 py-2 bg-primary text-primary-foreground rounded-lg font-semibold text-sm min-h-[44px]"
                   >
                     Get Started
-                  </Link>
+                  </SwissButton>
                 </>
               )}
             </div>
-          </motion.div>
+          </div>
         )}
       </div>
-    </motion.header>
+    </header>
   );
 }
 
