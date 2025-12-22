@@ -4,7 +4,7 @@ import '@testing-library/jest-dom';
 import { TextEncoder, TextDecoder } from 'util';
 import { ReadableStream } from 'stream/web';
 
-global.TextEncoder = TextEncoder;
+global.TextEncoder = TextEncoder as typeof global.TextEncoder;
 global.TextDecoder = TextDecoder as typeof global.TextDecoder;
 
 // Polyfill for ReadableStream
@@ -321,11 +321,11 @@ try {
   const { RequestCookies, ResponseCookies } = require('next/dist/compiled/@edge-runtime/cookies');
   
   // Make RequestCookies and ResponseCookies available globally
-  if (typeof global.RequestCookies === 'undefined') {
-    global.RequestCookies = RequestCookies;
+  if (typeof (global as any).RequestCookies === 'undefined') {
+    (global as any).RequestCookies = RequestCookies;
   }
-  if (typeof global.ResponseCookies === 'undefined') {
-    global.ResponseCookies = ResponseCookies;
+  if (typeof (global as any).ResponseCookies === 'undefined') {
+    (global as any).ResponseCookies = ResponseCookies;
   }
 } catch (error) {
   // Fallback: Create mock implementations if import fails
@@ -365,8 +365,8 @@ try {
     }
   }
   
-  global.RequestCookies = MockRequestCookies as any;
-  global.ResponseCookies = MockResponseCookies as any;
+  (global as any).RequestCookies = MockRequestCookies;
+  (global as any).ResponseCookies = MockResponseCookies;
 }
 
 // Mock environment variables for tests

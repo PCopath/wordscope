@@ -2,7 +2,6 @@
 
 import { motion } from 'framer-motion';
 import { Lightbulb, Volume2 } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
 import { useLearningContext } from '@/context/LearningContext';
 import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
 import Highlighter from '@/components/ui/Highlighter';
@@ -13,7 +12,6 @@ interface ExampleSentencesListProps {
 }
 
 export default function ExampleSentencesList({ exampleSentences, word }: ExampleSentencesListProps) {
-  const { theme } = useTheme();
   const { sourceLanguage } = useLearningContext();
   
   if (!exampleSentences || exampleSentences.length === 0) {

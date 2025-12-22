@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { POST, GET } from '../route';
+import * as rateLimitModule from '@/lib/rate-limit';
 
 // Mock NextResponse
 jest.mock('next/server', () => {
@@ -8,7 +9,7 @@ jest.mock('next/server', () => {
     ...actual,
     NextResponse: {
       ...actual.NextResponse,
-      json: jest.fn((data: any, init?: { status?: number; headers?: Record<string, string> }) => {
+      json: jest.fn((data: unknown, init?: { status?: number; headers?: Record<string, string> }) => {
         // Create a mock response with body as string for easy parsing in tests
         const bodyText = JSON.stringify(data);
         const response = new Response(bodyText, {
@@ -19,7 +20,7 @@ jest.mock('next/server', () => {
           },
         });
         // Store body text for easy access in tests
-        (response as any)._bodyText = bodyText;
+        (response as Response & { _bodyText?: string })._bodyText = bodyText;
         return response;
       }),
     },
@@ -197,7 +198,7 @@ describe('Dictionary API Route', () => {
     });
 
     it('should return 429 when rate limit is exceeded', async () => {
-      const { checkRateLimit, createRateLimitResponse } = require('@/lib/rate-limit');
+      const { checkRateLimit, createRateLimitResponse } = jest.mocked(rateLimitModule);
 
       checkRateLimit.mockReturnValueOnce({
         success: false,

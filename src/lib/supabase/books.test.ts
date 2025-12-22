@@ -7,6 +7,7 @@ import {
   deleteBook,
 } from './books';
 import { Book } from '@/types/supabase';
+import * as storageModule from './storage';
 
 // Mock Supabase client
 const mockSupabaseClient = {
@@ -113,7 +114,7 @@ describe('Books Module', () => {
 
   describe('createBookWithPDF', () => {
     it('should create book with PDF successfully', async () => {
-      const { uploadBookPDF } = require('./storage');
+      const { uploadBookPDF } = jest.mocked(storageModule);
       const mockFile = new File(['content'], 'test.pdf', { type: 'application/pdf' });
       const mockUploadResult = {
         path: 'user-123/book-456.pdf',
@@ -163,7 +164,7 @@ describe('Books Module', () => {
     });
 
     it('should delete book if PDF upload fails', async () => {
-      const { uploadBookPDF } = require('./storage');
+      const { uploadBookPDF } = jest.mocked(storageModule);
       const mockFile = new File(['content'], 'test.pdf', { type: 'application/pdf' });
 
       const insertChain = {
@@ -195,7 +196,7 @@ describe('Books Module', () => {
     });
 
     it('should delete PDF if database update fails after upload', async () => {
-      const { uploadBookPDF, deleteBookPDF } = require('./storage');
+      const { uploadBookPDF, deleteBookPDF } = jest.mocked(storageModule);
       const mockFile = new File(['content'], 'test.pdf', { type: 'application/pdf' });
       const mockUploadResult = {
         path: 'user-123/book-456.pdf',
@@ -389,7 +390,7 @@ describe('Books Module', () => {
 
   describe('getBookWithSignedUrl', () => {
     it('should return book with signed URL when PDF exists', async () => {
-      const { getBookPDFUrl } = require('./storage');
+      const { getBookPDFUrl } = jest.mocked(storageModule);
       const bookWithPDF = {
         ...mockBook,
         pdf_storage_path: 'user-123/book-456.pdf',
@@ -437,7 +438,7 @@ describe('Books Module', () => {
     });
 
     it('should return book without signed URL when signed URL creation fails', async () => {
-      const { getBookPDFUrl } = require('./storage');
+      const { getBookPDFUrl } = jest.mocked(storageModule);
       const bookWithPDF = {
         ...mockBook,
         pdf_storage_path: 'user-123/book-456.pdf',
@@ -482,7 +483,7 @@ describe('Books Module', () => {
 
   describe('deleteBook', () => {
     it('should delete book successfully', async () => {
-      const { deleteBookPDF } = require('./storage');
+      const { deleteBookPDF } = jest.mocked(storageModule);
       const bookWithPDF = {
         ...mockBook,
         pdf_storage_path: 'user-123/book-456.pdf',
@@ -498,7 +499,10 @@ describe('Books Module', () => {
         }),
       };
 
-      const deleteChain: any = {
+      const deleteChain: {
+        delete: jest.Mock;
+        eq: jest.Mock;
+      } = {
         delete: jest.fn().mockReturnThis(),
         eq: jest.fn(),
       };
@@ -579,7 +583,7 @@ describe('Books Module', () => {
     });
 
     it('should continue deletion even if PDF deletion fails', async () => {
-      const { deleteBookPDF } = require('./storage');
+      const { deleteBookPDF } = jest.mocked(storageModule);
       const bookWithPDF = {
         ...mockBook,
         pdf_storage_path: 'user-123/book-456.pdf',
@@ -594,7 +598,10 @@ describe('Books Module', () => {
         }),
       };
 
-      const deleteChain: any = {
+      const deleteChain: {
+        delete: jest.Mock;
+        eq: jest.Mock;
+      } = {
         delete: jest.fn().mockReturnThis(),
         eq: jest.fn(),
       };
@@ -626,7 +633,10 @@ describe('Books Module', () => {
         }),
       };
 
-      const deleteChain: any = {
+      const deleteChain: {
+        delete: jest.Mock;
+        eq: jest.Mock;
+      } = {
         delete: jest.fn().mockReturnThis(),
         eq: jest.fn(),
       };
