@@ -125,7 +125,7 @@ export default function WordHeader({
   const speakWord = () => {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(word);
-      // Kaynak dile göre dil kodu ayarla
+      // Set language code according to source language
       const langMap: Record<string, string> = {
         'en': 'en-US',
         'pt': 'pt-BR',

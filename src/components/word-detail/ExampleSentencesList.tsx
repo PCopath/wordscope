@@ -54,7 +54,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
   const speakSentence = (sentence: string) => {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(sentence);
-      // Kaynak dile göre dil kodu ayarla
+      // Set language code according to source language
       const langMap: Record<string, string> = {
         'en': 'en-US',
         'pt': 'pt-BR',

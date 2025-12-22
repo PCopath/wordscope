@@ -2,7 +2,9 @@
 
 import { ArrowRight, Upload, BookOpen, Save, Target } from 'lucide-react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { SwissCard, SwissSectionNumber, SwissButton } from '@/components/swiss';
+import { scrollFadeInUp, scrollStaggerContainer, scrollStaggerItem, smoothTransition } from '@/lib/animations';
 
 const steps = [
   {
@@ -39,7 +41,14 @@ export default function HowItWorksPreview() {
 
       <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 py-24 md:py-32">
         {/* Section Header */}
-        <div className="mb-16">
+        <motion.div 
+          className="mb-16"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollFadeInUp}
+          transition={smoothTransition}
+        >
           <SwissSectionNumber number="04" label="PROCESS" className="mb-8" />
           <h2 className="swiss-heading-lg max-w-4xl mb-6">
             HOW WORDSCOPEAI WORKS
@@ -47,14 +56,24 @@ export default function HowItWorksPreview() {
           <p className="swiss-body text-lg max-w-2xl">
             Transform your reading into a learning journey in four simple steps.
           </p>
-        </div>
+        </motion.div>
 
         {/* Steps Grid - 4 columns on desktop, 2 on tablet, 1 on mobile */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1 mb-12 items-stretch">
+        <motion.div 
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1 mb-12 items-stretch"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollStaggerContainer}
+        >
           {steps.map((step, index) => {
             const Icon = step.icon;
             return (
-              <div key={index} className="relative flex flex-col">
+              <motion.div 
+                key={index} 
+                className="relative flex flex-col"
+                variants={scrollStaggerItem}
+              >
                 <SwissCard
                   pattern={index % 2 === 0 ? 'dots' : 'none'}
                   border={true}
@@ -91,13 +110,20 @@ export default function HowItWorksPreview() {
                     <ArrowRight className="w-6 h-6 text-black -ml-1" />
                   </div>
                 )}
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* CTA */}
-        <div className="text-center">
+        <motion.div 
+          className="text-center"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollFadeInUp}
+          transition={smoothTransition}
+        >
           <SwissButton
             href="/how-it-works"
             variant="secondary"
@@ -106,7 +132,7 @@ export default function HowItWorksPreview() {
           >
             Learn More About the Process
           </SwissButton>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

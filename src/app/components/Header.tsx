@@ -132,7 +132,7 @@ export default function Header() {
                     <>
                       <div className="absolute top-full right-0 mt-2 z-50 w-64 border-4 border-black bg-white p-2">
                         <div className="px-3 py-2 border-b-4 border-black mb-1">
-                          <p className="swiss-heading-sm">HESABIM</p>
+                          <p className="swiss-heading-sm">MY ACCOUNT</p>
                           <p className="swiss-label text-black/60 text-xs truncate mt-1">{user.email}</p>
                         </div>
                         
@@ -141,7 +141,7 @@ export default function Header() {
                           className="w-full flex items-center gap-2 px-3 py-2 swiss-label hover:bg-accent hover:text-white transition-all duration-150"
                         >
                           <LogOut className="w-4 h-4" />
-                          <span>Çıkış Yap</span>
+                          <span>Sign Out</span>
                         </button>
                       </div>
                       

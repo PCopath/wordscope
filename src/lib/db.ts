@@ -62,7 +62,7 @@ export const clientStorage = {
   
   clearAllCache: () => {
     if (typeof window !== 'undefined') {
-      // Tüm wordscope cache'ini temizle
+      // Clear all wordscope cache
       const keys = Object.keys(localStorage);
       keys.forEach(key => {
         if (key.startsWith('wordscope_')) {
@@ -202,7 +202,7 @@ export const clientStorage = {
 export const mockWordData: { [key: string]: WordData } = {
   'obscure': {
     word: 'obscure',
-    translation: 'belirsiz, anlaşılmaz',
+    translation: 'unclear, incomprehensible',
     sentences: [
       { sentence: 'The meaning was obscure to most readers.', pageNumber: 1 },
       { sentence: 'His intentions were obscure at first.', pageNumber: 2 },
@@ -216,7 +216,7 @@ export const mockWordData: { [key: string]: WordData } = {
   },
   'magnificent': {
     word: 'magnificent',
-    translation: 'muhteşem, görkemli',
+    translation: 'magnificent, splendid',
     sentences: [
       { sentence: 'The view from the mountain was magnificent.', pageNumber: 1 },
       { sentence: 'She wore a magnificent dress to the ball.', pageNumber: 2 },
@@ -230,7 +230,7 @@ export const mockWordData: { [key: string]: WordData } = {
   },
   'enormous': {
     word: 'enormous',
-    translation: 'muazzam, çok büyük',
+    translation: 'enormous, very large',
     sentences: [
       { sentence: 'The elephant was enormous compared to other animals.', pageNumber: 1 },
       { sentence: 'She felt enormous pressure to succeed.', pageNumber: 2 },

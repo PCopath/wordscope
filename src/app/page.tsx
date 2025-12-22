@@ -19,8 +19,8 @@ export default function Home() {
       
       <main>
         <HeroSection />
-        <ValueProposition />
         <HowItWorksPreview />
+        <ValueProposition />
         <KeyFeatures />
         <LearningFeatures />
         <UseCases />

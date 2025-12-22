@@ -1,7 +1,9 @@
 'use client';
 
 import { FileText, Search, BookMarked, Target } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { SwissCard, SwissSectionNumber } from '@/components/swiss';
+import { scrollFadeInUp, scrollStaggerContainer, scrollStaggerItem, smoothTransition } from '@/lib/animations';
 
 const valueProps = [
   {
@@ -39,26 +41,42 @@ export default function ValueProposition() {
       <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 py-24 md:py-32">
 
         {/* Section Header */}
-        <div className="mb-24">
+        <motion.div 
+          className="mb-24"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollFadeInUp}
+          transition={smoothTransition}
+        >
           <SwissSectionNumber number="02" label="METHOD" className="mb-8" />
           <h2 className="swiss-heading-lg max-w-4xl">
             EVERYTHING YOU NEED TO LEARN
           </h2>
-        </div>
+        </motion.div>
 
         {/* Grid of Features - 4 columns on desktop, 2 on tablet, 1 on mobile */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1">
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollStaggerContainer}
+        >
           {valueProps.map((prop, index) => {
             const Icon = prop.icon;
             return (
-              <SwissCard
+              <motion.div
                 key={index}
-                border={true}
-                borderWidth={4}
-                padding="lg"
-                hover="lift"
-                className="group"
+                variants={scrollStaggerItem}
               >
+                <SwissCard
+                  border={true}
+                  borderWidth={4}
+                  padding="lg"
+                  hover="lift"
+                  className="group"
+                >
                 {/* Number Prefix */}
                 <div className="text-accent text-sm font-bold tracking-widest mb-6">
                   {prop.number}
@@ -81,31 +99,37 @@ export default function ValueProposition() {
                   {prop.description}
                 </p>
               </SwissCard>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* Bottom Stats Bar - Full Width */}
-        <div className="mt-24 pt-12 border-t-4 border-black">
+        <motion.div 
+          className="mt-24 pt-12 border-t-4 border-black"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={scrollStaggerContainer}
+        >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
-            <div className="text-center">
-              <div className="text-5xl font-black mb-2">100%</div>
-              <div className="swiss-label">Free Forever</div>
-            </div>
-            <div className="text-center">
-              <div className="text-5xl font-black mb-2">0</div>
-              <div className="swiss-label">Ads or Tracking</div>
-            </div>
-            <div className="text-center">
-              <div className="text-5xl font-black mb-2">∞</div>
-              <div className="swiss-label">Book Uploads</div>
-            </div>
-            <div className="text-center">
-              <div className="text-5xl font-black mb-2">24/7</div>
-              <div className="swiss-label">Always Available</div>
-            </div>
+            {[
+              { value: '100%', label: 'Free Forever' },
+              { value: '0', label: 'Ads or Tracking' },
+              { value: '∞', label: 'Book Uploads' },
+              { value: '24/7', label: 'Always Available' },
+            ].map((stat, index) => (
+              <motion.div 
+                key={index}
+                className="text-center"
+                variants={scrollStaggerItem}
+              >
+                <div className="text-5xl font-black mb-2">{stat.value}</div>
+                <div className="swiss-label">{stat.label}</div>
+              </motion.div>
+            ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
