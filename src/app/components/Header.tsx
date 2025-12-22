@@ -124,11 +124,11 @@ export default function Header() {
                 {/* Notebook Button */}
                 <button
                   onClick={goToNotebook}
-                  className="hidden md:flex flex-col items-center justify-center gap-1 px-6 py-3 border-4 border-black bg-white hover:bg-black hover:text-white transition-all duration-150 min-h-[64px]"
+                  className="hidden md:flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 border-2 border-black bg-white hover:bg-black hover:text-white transition-all duration-150 h-12"
                   title="Notebook"
                 >
-                  <BookOpen className="w-5 h-5" />
-                  <span className="swiss-label text-xs">NOTEBOOK</span>
+                  <BookOpen className="w-4 h-4" />
+                  <span className="swiss-label text-[10px] leading-tight">NOTEBOOK</span>
                 </button>
 
                 {/* Separator */}
