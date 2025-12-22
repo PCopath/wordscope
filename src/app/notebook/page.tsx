@@ -3,14 +3,14 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Search, Trash2, Download, Play, BookMarked, ChevronDown, FileText, FileJson, Target } from 'lucide-react';
-import Image from 'next/image';
 import { SavedWord } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { notebookEvents } from '@/lib/events';
 import { useAuth } from '@/context/AuthContext';
 import { getNotebookWords, removeWordFromNotebook } from '@/lib/supabase/saved-words';
 import WordCard from '@/components/notebook/WordCard';
-import { fadeInDown, fadeInUp } from '@/lib/animations';
+import { fadeInUp } from '@/lib/animations';
+import { Header } from '../components';
 
 export default function NotebookPage() {
   const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
@@ -267,134 +267,98 @@ export default function NotebookPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={fadeInDown}
-        transition={{ duration: 0.3, ease: 'easeInOut' }}
-        className="backdrop-blur-md shadow-sm border-b border-border sticky top-0 z-20"
-        style={{
-          background: 'var(--header-bg)',
-          paddingTop: 'env(safe-area-inset-top)',
-        }}
-      >
-        <div className="max-w-6xl mx-auto px-4 py-2 md:py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <motion.button
-                onClick={() => window.location.href = '/'}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 transition-colors group"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                title="Home"
-              >
-                <Image
-                  src="/Cat_logo.png"
-                  alt="WordScopeAI"
-                  width={96}
-                  height={96}
-                  sizes="(max-width: 768px) 64px, 80px"
-                  className="w-16 h-16 md:w-20 md:h-20"
-                />
-                <div className="flex flex-col items-start">
-                  <span className="text-xl md:text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
-                    WordScopeAI
-                  </span>
-                  <p className="text-muted-foreground text-xs md:text-sm hidden md:block">
-                    Notebook - Manage and study your saved words
-                  </p>
-                </div>
-              </motion.button>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <div className="relative" ref={exportMenuRef}>
-                <motion.button
-                  onClick={() => setShowExportMenu(!showExportMenu)}
-                  className="flex items-center gap-2 px-3 md:px-4 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors border border-primary/20 shadow-sm hover:shadow-md min-h-[44px] min-w-[44px]"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  title="Export"
-                >
-                  <Download className="w-5 h-5 md:w-4 md:h-4" />
-                  <span className="hidden md:inline text-sm font-semibold">Export</span>
-                  <ChevronDown className={`w-4 h-4 transition-transform hidden md:block ${showExportMenu ? 'rotate-180' : ''}`} />
-                </motion.button>
-                
-                <AnimatePresence>
-                  {showExportMenu && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="absolute right-0 mt-2 w-56 bg-card rounded-lg shadow-xl border border-border z-50 py-1"
-                    >
-                    <button
-                      onClick={() => {
-                        handleExport('csv');
-                        setShowExportMenu(false);
-                      }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition-colors text-sm"
-                    >
-                      <FileText className="w-4 h-4 text-primary" />
-                      <div className="flex flex-col">
-                        <span className="font-medium text-foreground">CSV (Excel)</span>
-                        <span className="text-xs text-muted-foreground">Excel/Sheets uyumlu</span>
-                      </div>
-                    </button>
-                    
-                    <button
-                      onClick={() => {
-                        handleExport('txt');
-                        setShowExportMenu(false);
-                      }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition-colors text-sm"
-                    >
-                      <FileText className="w-4 h-4 text-primary" />
-                      <div className="flex flex-col">
-                        <span className="font-medium text-foreground">TXT (Metin)</span>
-                        <span className="text-xs text-muted-foreground">Readable format</span>
-                      </div>
-                    </button>
-                    
-                    <div className="border-t border-border my-1" />
-                    
-                    <button
-                      onClick={() => {
-                        handleExport('json');
-                        setShowExportMenu(false);
-                      }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted transition-colors text-sm"
-                    >
-                      <FileJson className="w-4 h-4 text-primary" />
-                      <div className="flex flex-col">
-                        <span className="font-medium text-foreground">JSON</span>
-                        <span className="text-xs text-muted-foreground">Teknik format</span>
-                      </div>
-                    </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-              
-              <motion.button
-                onClick={handleClearAll}
-                className="flex items-center gap-2 px-3 md:px-4 py-2.5 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 transition-colors border border-destructive/20 shadow-sm hover:shadow-md min-h-[44px] min-w-[44px]"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                title="Clear"
-              >
-                <Trash2 className="w-5 h-5 md:w-4 md:h-4" />
-                <span className="hidden md:inline text-sm font-semibold">Clear</span>
-              </motion.button>
-            </div>
-          </div>
-        </div>
-      </motion.div>
+      <Header />
 
       <main className="max-w-6xl mx-auto px-4 py-8">
+        {/* Notebook Actions Toolbar */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={fadeInUp}
+          transition={{ delay: 0.1 }}
+          className="flex items-center justify-end gap-3 mb-6"
+        >
+          <div className="relative" ref={exportMenuRef}>
+            <motion.button
+              onClick={() => setShowExportMenu(!showExportMenu)}
+              className="flex items-center gap-2 px-3 md:px-4 py-2.5 border-2 border-black bg-white hover:bg-black hover:text-white transition-all duration-150 min-h-[44px]"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              title="Export"
+            >
+              <Download className="w-4 h-4" />
+              <span className="hidden md:inline text-sm font-medium">Export</span>
+              <ChevronDown className={`w-4 h-4 transition-transform hidden md:block ${showExportMenu ? 'rotate-180' : ''}`} />
+            </motion.button>
+            
+            <AnimatePresence>
+              {showExportMenu && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute right-0 mt-2 w-56 border-4 border-black bg-white z-50 py-1"
+                >
+                  <button
+                    onClick={() => {
+                      handleExport('csv');
+                      setShowExportMenu(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-black hover:text-white transition-all duration-150 text-sm"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <div className="flex flex-col">
+                      <span className="font-medium">CSV (Excel)</span>
+                      <span className="text-xs text-black/60">Excel/Sheets uyumlu</span>
+                    </div>
+                  </button>
+                  
+                  <button
+                    onClick={() => {
+                      handleExport('txt');
+                      setShowExportMenu(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-black hover:text-white transition-all duration-150 text-sm"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <div className="flex flex-col">
+                      <span className="font-medium">TXT (Metin)</span>
+                      <span className="text-xs text-black/60">Readable format</span>
+                    </div>
+                  </button>
+                  
+                  <div className="border-t-2 border-black my-1" />
+                  
+                  <button
+                    onClick={() => {
+                      handleExport('json');
+                      setShowExportMenu(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-black hover:text-white transition-all duration-150 text-sm"
+                  >
+                    <FileJson className="w-4 h-4" />
+                    <div className="flex flex-col">
+                      <span className="font-medium">JSON</span>
+                      <span className="text-xs text-black/60">Teknik format</span>
+                    </div>
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          
+          <motion.button
+            onClick={handleClearAll}
+            className="flex items-center gap-2 px-3 md:px-4 py-2.5 border-2 border-accent text-accent hover:bg-accent hover:text-white transition-all duration-150 min-h-[44px]"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            title="Clear"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span className="hidden md:inline text-sm font-medium">Clear</span>
+          </motion.button>
+        </motion.div>
         {/* Stats */}
         <motion.div
           initial="hidden"

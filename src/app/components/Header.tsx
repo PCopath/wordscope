@@ -170,10 +170,12 @@ export default function Header() {
                   <SwissButton
                     onClick={goToLogin}
                     variant="primary"
+                    icon={User}
+                    iconPosition="left"
                     title="Sign In"
+                    className="h-12"
                   >
-                    <User className="w-4 h-4" />
-                    <span>Sign In</span>
+                    Sign In
                   </SwissButton>
                 </div>
               </>
