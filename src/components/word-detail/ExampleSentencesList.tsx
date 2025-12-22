@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Lightbulb, Volume2 } from 'lucide-react';
 import { useLearningContext } from '@/context/LearningContext';
@@ -13,6 +14,23 @@ interface ExampleSentencesListProps {
 
 export default function ExampleSentencesList({ exampleSentences, word }: ExampleSentencesListProps) {
   const { sourceLanguage } = useLearningContext();
+  
+  // Ensure voices are loaded (some browsers load voices asynchronously)
+  useEffect(() => {
+    if ('speechSynthesis' in window) {
+      const loadVoices = () => {
+        // Trigger voice loading
+        speechSynthesis.getVoices();
+      };
+      
+      loadVoices();
+      
+      // Some browsers fire 'voiceschanged' event when voices are loaded
+      if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    }
+  }, []);
   
   if (!exampleSentences || exampleSentences.length === 0) {
     return (
@@ -60,7 +78,11 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
 
   const speakSentence = (sentence: string) => {
     if ('speechSynthesis' in window) {
+      // Stop any ongoing speech
+      speechSynthesis.cancel();
+      
       const utterance = new SpeechSynthesisUtterance(sentence);
+      
       // Set language code according to source language
       const langMap: Record<string, string> = {
         'en': 'en-US',
@@ -72,9 +94,101 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
         'ru': 'ru-RU',
         'tr': 'tr-TR'
       };
-      utterance.lang = langMap[sourceLanguage] || 'en-US';
-      utterance.rate = 0.8;
-      speechSynthesis.speak(utterance);
+      
+      const targetLang = langMap[sourceLanguage] || 'en-US';
+      utterance.lang = targetLang;
+      
+      // Optimize speech settings
+      utterance.rate = 0.9;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+      
+      // Helper function to select the best voice
+      const selectBestVoice = () => {
+        const voices = speechSynthesis.getVoices();
+        if (voices.length === 0) {
+          // If voices aren't loaded yet, wait a bit and try again
+          setTimeout(() => {
+            const retryVoices = speechSynthesis.getVoices();
+            if (retryVoices.length > 0) {
+              setVoiceForUtterance(utterance, retryVoices, targetLang);
+              speechSynthesis.speak(utterance);
+            } else {
+              // Fallback: speak without voice selection
+              speechSynthesis.speak(utterance);
+            }
+          }, 100);
+          return;
+        }
+        
+        setVoiceForUtterance(utterance, voices, targetLang);
+        speechSynthesis.speak(utterance);
+      };
+      
+      // Helper function to set voice for utterance
+      const setVoiceForUtterance = (utt: SpeechSynthesisUtterance, voicesList: SpeechSynthesisVoice[], lang: string) => {
+        // For English, prefer high-quality voices (Google, Microsoft, or cloud-based voices)
+        // Also check for en-GB, en-AU, en-CA as alternatives for en-US
+        let selectedVoice: SpeechSynthesisVoice | undefined;
+        
+        if (lang === 'en-US') {
+          // First try: en-US with high-quality providers
+          selectedVoice = voicesList.find(voice => 
+            (voice.lang === 'en-US' || voice.lang.startsWith('en-US')) && 
+            (voice.name.includes('Google') || 
+             voice.name.includes('Microsoft') || 
+             voice.name.includes('Enhanced') ||
+             voice.name.includes('Premium') ||
+             voice.name.includes('Neural') ||
+             voice.localService === false) // Cloud-based voices are usually better
+          );
+          
+          // Second try: any en-US voice
+          if (!selectedVoice) {
+            selectedVoice = voicesList.find(voice => voice.lang === 'en-US');
+          }
+          
+          // Third try: other English variants (en-GB, en-AU, en-CA)
+          if (!selectedVoice) {
+            selectedVoice = voicesList.find(voice => 
+              voice.lang.startsWith('en-') && 
+              (voice.name.includes('Google') || voice.name.includes('Microsoft') || voice.localService === false)
+            );
+          }
+          
+          // Final fallback: any English voice
+          if (!selectedVoice) {
+            selectedVoice = voicesList.find(voice => voice.lang.startsWith('en-'));
+          }
+        } else {
+          // For other languages, prefer high-quality voices
+          selectedVoice = voicesList.find(voice => 
+            voice.lang === lang && 
+            (voice.name.includes('Google') || 
+             voice.name.includes('Microsoft') || 
+             voice.name.includes('Enhanced') ||
+             voice.name.includes('Premium') ||
+             voice.localService === false)
+          );
+          
+          // Fallback to any voice matching the language prefix
+          if (!selectedVoice) {
+            const langPrefix = lang.split('-')[0];
+            selectedVoice = voicesList.find(voice => voice.lang.startsWith(langPrefix));
+          }
+          
+          // Final fallback to any voice with the exact language code
+          if (!selectedVoice) {
+            selectedVoice = voicesList.find(voice => voice.lang === lang);
+          }
+        }
+        
+        if (selectedVoice) {
+          utt.voice = selectedVoice;
+        }
+      };
+      
+      selectBestVoice();
     }
   };
 
