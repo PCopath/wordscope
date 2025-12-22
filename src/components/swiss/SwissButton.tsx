@@ -10,6 +10,8 @@ interface SwissButtonProps {
   href?: string;
   className?: string;
   type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  title?: string;
 }
 
 /**
@@ -31,13 +33,21 @@ export function SwissButton({
   href,
   className = '',
   type = 'button',
+  disabled = false,
+  title,
 }: SwissButtonProps) {
   const baseStyles = 'inline-flex items-center justify-center gap-3 px-8 py-4 font-bold text-sm uppercase tracking-widest border-4 transition-all duration-150 min-h-[44px]';
 
   const variantStyles = {
-    primary: 'bg-black text-white border-black hover:bg-accent hover:border-accent',
-    secondary: 'bg-white text-black border-black hover:bg-black hover:text-white',
-    accent: 'bg-accent text-white border-accent hover:bg-black hover:border-black',
+    primary: disabled 
+      ? 'bg-muted text-black/40 border-black/40 cursor-not-allowed' 
+      : 'bg-black text-white border-black hover:bg-accent hover:border-accent',
+    secondary: disabled 
+      ? 'bg-muted text-black/40 border-black/40 cursor-not-allowed' 
+      : 'bg-white text-black border-black hover:bg-black hover:text-white',
+    accent: disabled 
+      ? 'bg-muted text-black/40 border-black/40 cursor-not-allowed' 
+      : 'bg-accent text-white border-accent hover:bg-black hover:border-black',
   };
 
   const combinedClassName = `${baseStyles} ${variantStyles[variant]} ${className}`;
@@ -50,16 +60,22 @@ export function SwissButton({
     </>
   );
 
-  if (href) {
+  if (href && !disabled) {
     return (
-      <a href={href} className={combinedClassName}>
+      <a href={href} className={combinedClassName} title={title}>
         {content}
       </a>
     );
   }
 
   return (
-    <button type={type} onClick={onClick} className={combinedClassName}>
+    <button 
+      type={type} 
+      onClick={onClick} 
+      className={combinedClassName}
+      disabled={disabled}
+      title={title}
+    >
       {content}
     </button>
   );

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 import { WordSearchProps } from '@/types';
+import { SwissButton } from '@/components/swiss';
 
 export default function WordSearch({ onSearch, isLoading = false }: WordSearchProps) {
   const [word, setWord] = useState('');
@@ -15,40 +16,44 @@ export default function WordSearch({ onSearch, isLoading = false }: WordSearchPr
   };
 
   return (
-    <div className="bg-card rounded-lg shadow-md border border-border p-4 md:p-6 mb-4 md:mb-6">
-      <h2 className="text-lg md:text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Search className="w-5 h-5 text-primary" />
-        Search Word
-      </h2>
+    <div className="bg-white border-4 border-black p-6 md:p-8 mb-6 md:mb-8">
+      <div className="flex items-center gap-3 mb-6 pb-4 border-b-4 border-black">
+        <div className="w-12 h-12 border-4 border-black flex items-center justify-center">
+          <Search className="w-6 h-6" />
+        </div>
+        <h2 className="swiss-heading-sm">
+          SEARCH WORD
+        </h2>
+      </div>
       
-      <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-3 md:gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-4 mb-4">
         <div className="flex-1">
           <input
             type="text"
             value={word}
             onChange={(e) => setWord(e.target.value)}
             placeholder="Type the word you want to search..."
-            className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-base"
+            className="w-full px-4 py-3 min-h-[44px] border-4 border-black bg-white focus:border-accent outline-none transition-all duration-150 text-base swiss-body"
             disabled={isLoading}
           />
         </div>
-        <button
+        <SwissButton
           type="submit"
+          variant="primary"
           disabled={!word.trim() || isLoading}
-          className="px-6 py-3 min-h-[44px] bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:bg-muted disabled:cursor-not-allowed transition-colors font-medium"
         >
           {isLoading ? (
-            <div className="flex items-center justify-center">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+            <>
+              <div className="w-4 h-4 border-4 border-white border-t-transparent swiss-spinner mr-2"></div>
               Searching...
-            </div>
+            </>
           ) : (
             'Search'
           )}
-        </button>
+        </SwissButton>
       </form>
       
-      <p className="text-sm text-muted-foreground mt-3">
+      <p className="swiss-body text-sm text-black/60">
         Search for a word to see sentences from the book and their translation.
       </p>
     </div>
