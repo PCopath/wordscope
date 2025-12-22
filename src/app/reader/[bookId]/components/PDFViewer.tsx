@@ -65,9 +65,6 @@ export default function PDFViewer({
   useEffect(() => {
     setIsClient(true)
 
-    let resizeTimer: NodeJS.Timeout
-    let lastInnerWidth = typeof window !== 'undefined' ? window.innerWidth : 0
-
     const calculateWidth = () => {
       if (typeof window !== 'undefined') {
         // Mobil için: ekran genişliği - padding (16px)
@@ -75,35 +72,32 @@ export default function PDFViewer({
         const width = window.innerWidth > 768
           ? Math.min(1000, window.innerWidth - 80)
           : window.innerWidth - 16
-
-        // Sadece önemli değişikliklerde güncelle (zoom'u ignore et)
-        setPageWidth(prevWidth => {
-          // 50px'den fazla değişiklik varsa güncelle (zoom değil, gerçek resize)
-          if (Math.abs(width - prevWidth) > 50) {
-            return width
-          }
-          return prevWidth
-        })
+        setPageWidth(width)
       }
     }
 
-    // Debounce ile resize event'ini yönet
-    const handleResize = () => {
-      // Sadece gerçek viewport genişliği değiştiğinde tetikle
-      // Zoom sırasında window.innerWidth değişmez
-      if (typeof window !== 'undefined' && window.innerWidth !== lastInnerWidth) {
-        lastInnerWidth = window.innerWidth
-        clearTimeout(resizeTimer)
-        resizeTimer = setTimeout(calculateWidth, 150)
-      }
-    }
-
+    // İlk yüklemede hesapla
     calculateWidth()
-    window.addEventListener('resize', handleResize)
+
+    // Sadece orientation change'de yeniden hesapla (zoom'u ignore et)
+    const handleOrientationChange = () => {
+      // Orientation change sonrası kısa bir gecikme ile hesapla
+      setTimeout(calculateWidth, 100)
+    }
+
+    // Modern browsers için screen.orientation API
+    if (screen.orientation) {
+      screen.orientation.addEventListener('change', handleOrientationChange)
+    }
+
+    // Fallback: orientationchange event (iOS Safari için)
+    window.addEventListener('orientationchange', handleOrientationChange)
 
     return () => {
-      window.removeEventListener('resize', handleResize)
-      clearTimeout(resizeTimer)
+      if (screen.orientation) {
+        screen.orientation.removeEventListener('change', handleOrientationChange)
+      }
+      window.removeEventListener('orientationchange', handleOrientationChange)
     }
   }, [])
 
@@ -219,7 +213,7 @@ export default function PDFViewer({
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-2 md:px-4 lg:px-6 touch-pan-y">
+    <div className="w-full max-w-5xl mx-auto px-2 md:px-4 lg:px-6">
       <div className="bg-card rounded-lg shadow-lg border border-border overflow-hidden">
         {isLoading && (
           <div className="flex items-center justify-center h-64 md:h-96">
@@ -232,7 +226,7 @@ export default function PDFViewer({
           </div>
         )}
 
-        <div className="w-full flex justify-center overflow-x-auto touch-pan-x touch-pinch-zoom reader-pdf-viewer">
+        <div className="w-full flex justify-center overflow-x-auto reader-pdf-viewer">
           {book.pdf_url && Document && Page && (
             <Document
               key={documentKey}

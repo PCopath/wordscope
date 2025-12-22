@@ -441,23 +441,27 @@ button, a, input, select, textarea {
    READER ZOOM SUPPORT
    ======================================== */
 
-/* Reader container - Allow pinch zoom on mobile */
-.reader-container {
-  touch-action: pan-y pinch-zoom;
+/* Reader sayfası için zoom desteği */
+.reader-pdf-viewer,
+.reader-text-viewer {
+  /* Tüm touch işlemlerine izin ver - zoom dahil */
+  touch-action: auto;
   -webkit-overflow-scrolling: touch;
-}
-
-.reader-content {
-  touch-action: pan-x pan-y pinch-zoom;
   user-select: text;
   -webkit-user-select: text;
 }
 
-/* PDF and Text viewer zoom support */
-@media (max-width: 768px) {
-  .reader-pdf-viewer,
-  .reader-text-viewer {
-    touch-action: pan-x pan-y pinch-zoom;
-    overflow: visible;
-  }
+/* react-pdf canvas ve text layer için zoom desteği */
+.react-pdf__Page {
+  touch-action: auto !important;
+}
+
+.react-pdf__Page__canvas {
+  touch-action: auto !important;
+}
+
+.react-pdf__Page__textContent {
+  touch-action: auto !important;
+  user-select: text;
+  -webkit-user-select: text;
 }
