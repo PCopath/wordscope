@@ -41,10 +41,10 @@ export default function ModelSelector({ onModelChange }: ModelSelectorProps) {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 hover:bg-muted transition-all duration-150 min-h-[44px]"
+        className="group flex items-center gap-2 px-3 py-2 border-2 border-black bg-white hover:bg-black hover:text-white transition-all duration-150 min-h-[44px]"
         title="AI Model Selection"
       >
-        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full bg-muted group-hover:bg-white/20 flex items-center justify-center transition-colors duration-150">
           <CurrentIcon className="w-4 h-4" />
         </div>
         <span className="swiss-body text-sm">

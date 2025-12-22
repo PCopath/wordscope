@@ -120,12 +120,14 @@ export function SwissCard({
     none: '',
   };
 
+  const isFlex = className.includes('flex');
+  
   return (
     <div className={`bg-white ${borderClass} ${paddingStyles[padding]} ${hoverStyles[hover]} ${className} relative`}>
       {pattern !== 'none' && (
         <div className={`absolute inset-0 ${patternClass}`} />
       )}
-      <div className="relative z-10">
+      <div className={`relative z-10 ${isFlex ? 'flex flex-col h-full' : ''}`}>
         {children}
       </div>
     </div>

@@ -88,19 +88,19 @@ export default function ValueProposition() {
         {/* Bottom Stats Bar - Full Width */}
         <div className="mt-24 pt-12 border-t-4 border-black">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
-            <div>
+            <div className="text-center">
               <div className="text-5xl font-black mb-2">100%</div>
               <div className="swiss-label">Free Forever</div>
             </div>
-            <div>
+            <div className="text-center">
               <div className="text-5xl font-black mb-2">0</div>
               <div className="swiss-label">Ads or Tracking</div>
             </div>
-            <div>
+            <div className="text-center">
               <div className="text-5xl font-black mb-2">∞</div>
               <div className="swiss-label">Book Uploads</div>
             </div>
-            <div>
+            <div className="text-center">
               <div className="text-5xl font-black mb-2">24/7</div>
               <div className="swiss-label">Always Available</div>
             </div>
