@@ -22,10 +22,10 @@ const useCases = [
 ];
 
 const stats = [
-  { value: '50K+', label: 'Active Users' },
-  { value: '1M+', label: 'Words Saved' },
-  { value: '25+', label: 'Languages' },
-  { value: '98%', label: 'Satisfaction' },
+  { value: '500+', label: 'Active Users' },
+  { value: '10K+', label: 'Words Saved' },
+  { value: '20+', label: 'Languages' },
+  { value: '95%', label: 'Satisfaction' },
 ];
 
 export default function UseCases() {

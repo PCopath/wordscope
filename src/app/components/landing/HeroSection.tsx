@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { SwissButton } from '@/components/swiss';
@@ -21,14 +22,28 @@ export default function HeroSection() {
               01. SYSTEM
             </div>
 
-            {/* Headline - Optimized Size */}
-            <h1 className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tight uppercase">
-              MASTER
-              <br />
-              NEW
-              <br />
-              <span className="text-accent">LANGUAGES</span>
-            </h1>
+            {/* Headline with Image - Side by Side */}
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tight uppercase flex-shrink-0">
+                MASTER
+                <br />
+                NEW
+                <br />
+                <span className="text-accent">LANGUAGES</span>
+              </h1>
+              
+              {/* Image - Smaller, to the right */}
+              <div className="flex-shrink-0">
+                <Image
+                  src="/Konu.png"
+                  alt="WordScopeAI"
+                  width={300}
+                  height={200}
+                  className="object-contain w-auto h-auto"
+                  priority
+                />
+              </div>
+            </div>
 
             {/* Body Copy - Flush Left */}
             <div className="max-w-xl space-y-3 md:space-y-4">

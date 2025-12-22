@@ -50,18 +50,18 @@ export default function HowItWorksPreview() {
         </div>
 
         {/* Steps Grid - 4 columns on desktop, 2 on tablet, 1 on mobile */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1 mb-12 items-stretch">
           {steps.map((step, index) => {
             const Icon = step.icon;
             return (
-              <div key={index} className="relative">
+              <div key={index} className="relative flex flex-col">
                 <SwissCard
                   pattern={index % 2 === 0 ? 'dots' : 'none'}
                   border={true}
                   borderWidth={4}
                   padding="lg"
                   hover="accent"
-                  className="group"
+                  className="group h-full flex flex-col"
                 >
                   {/* Number Prefix - Red Accent */}
                   <div className="flex items-center gap-4 mb-6">
@@ -79,7 +79,7 @@ export default function HowItWorksPreview() {
                   </h3>
 
                   {/* Description */}
-                  <p className="swiss-body text-sm">
+                  <p className="swiss-body text-sm flex-1">
                     {step.description}
                   </p>
                 </SwissCard>

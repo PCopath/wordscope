@@ -1,17 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { BookOpen, Menu, LogOut, User, X, Moon, Sun, Languages } from 'lucide-react';
+import { BookOpen, Menu, LogOut, User, X, Languages } from 'lucide-react';
 import Image from 'next/image';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
 import ModelSelector from '@/components/search/ModelSelector';
 import LearningPairSelector from '@/components/LearningPairSelector';
 import { SwissButton } from '@/components/swiss';
 
 export default function Header() {
   const { user, signOut } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -74,7 +72,7 @@ export default function Header() {
           </div>
 
           {/* Middle Controls Section */}
-          <div className="hidden md:flex items-center gap-3 flex-1 justify-center">
+          <div className="hidden md:flex items-center gap-4 flex-1 justify-center">
             {/* Language Settings */}
             <div className="relative">
               <button
@@ -96,20 +94,6 @@ export default function Header() {
                 </>
               )}
             </div>
-
-            {/* Dark Mode Toggle */}
-            <button
-              onClick={toggleTheme}
-              className="w-12 h-12 border-2 border-black bg-white hover:bg-black hover:text-white transition-all duration-150 flex items-center justify-center"
-              title={theme === 'dark' ? 'Light Theme' : 'Dark Theme'}
-              aria-label={theme === 'dark' ? 'Light Theme' : 'Dark Theme'}
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-5 h-5" />
-              ) : (
-                <Moon className="w-5 h-5" />
-              )}
-            </button>
 
             {/* Model Selector */}
             <div>
@@ -201,17 +185,24 @@ export default function Header() {
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
         <div className="md:hidden border-t-4 border-black bg-white relative z-20">
-          <div className="px-3 py-3 space-y-1">
-            {/* Settings Mobile */}
+          <div className="px-3 py-4 space-y-2">
+            {/* Language Settings Mobile */}
             <div className="p-2 border-4 border-black bg-muted">
               <LearningPairSelector />
             </div>
+
+            {/* Model Selector Mobile */}
+            <div className="p-2 border-4 border-black bg-muted">
+              <ModelSelector />
+            </div>
+
+            {/* Divider */}
             <div className="h-1 bg-black my-2" />
 
             {user ? (
               <>
                 {/* User Info */}
-                <div className="flex items-center gap-2 px-3 py-2 border-4 border-black bg-muted mb-2">
+                <div className="flex items-center gap-2 px-3 py-2.5 border-4 border-black bg-muted">
                   <User className="w-4 h-4 flex-shrink-0" />
                   <span className="swiss-label text-xs truncate">
                     {user.email}
@@ -230,49 +221,7 @@ export default function Header() {
                   <BookOpen className="w-4 h-4 flex-shrink-0" />
                   <span>Notebook</span>
                 </SwissButton>
-              </>
-            ) : (
-              <SwissButton
-                onClick={() => {
-                  goToLogin();
-                  setIsMobileMenuOpen(false);
-                }}
-                variant="primary"
-                className="w-full"
-              >
-                <User className="w-4 h-4 flex-shrink-0" />
-                <span>Sign In</span>
-              </SwissButton>
-            )}
 
-            {/* Divider */}
-            <div className="h-1 bg-black my-2" />
-
-            {/* Dark Mode Toggle */}
-            <button
-              onClick={toggleTheme}
-              className="w-full flex items-center gap-2 px-3 py-2.5 border-4 border-black bg-white hover:bg-black hover:text-white transition-all duration-150 min-h-[44px]"
-            >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="w-4 h-4 flex-shrink-0" />
-                  <span className="swiss-label">Light Theme</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4 flex-shrink-0" />
-                  <span className="swiss-label">Dark Theme</span>
-                </>
-              )}
-            </button>
-
-            {/* Model Selector */}
-            <div className="pt-1">
-              <ModelSelector />
-            </div>
-
-            {user && (
-              <>
                 {/* Divider */}
                 <div className="h-1 bg-black my-2" />
                 
@@ -288,6 +237,18 @@ export default function Header() {
                   <span className="swiss-label">Sign Out</span>
                 </button>
               </>
+            ) : (
+              <SwissButton
+                onClick={() => {
+                  goToLogin();
+                  setIsMobileMenuOpen(false);
+                }}
+                variant="primary"
+                className="w-full"
+              >
+                <User className="w-4 h-4 flex-shrink-0" />
+                <span>Sign In</span>
+              </SwissButton>
             )}
           </div>
         </div>
