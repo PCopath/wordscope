@@ -15,6 +15,7 @@ import PDFViewer from './PDFViewer'
 import TextViewer from './TextViewer'
 import SearchOverlay from './SearchOverlay'
 import PageNavigation from './PageNavigation'
+import WordSelectionPopup from './WordSelectionPopup'
 import { WordDetailCard } from '@/components/word-detail'
 import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook'
 
@@ -55,6 +56,10 @@ export default function ReaderClient({
   const [isClient, setIsClient] = useState(false)
   const sentencesPerPage = 10
   const wordDetailCardRef = useRef<HTMLDivElement>(null)
+
+  // Text selection state
+  const [selectedText, setSelectedText] = useState<string>('')
+  const [selectionPosition, setSelectionPosition] = useState<{ x: number; y: number } | null>(null)
 
   // URL update
   const updateUrl = useCallback((page?: number, highlight?: string) => {
@@ -230,7 +235,7 @@ export default function ReaderClient({
           // Get element position and account for toolbar height
           const elementPosition = element.getBoundingClientRect().top + window.pageYOffset
           const offset = 120 // For toolbar height and some spacing
-          
+
           window.scrollTo({
             top: elementPosition - offset,
             behavior: 'smooth'
@@ -239,6 +244,25 @@ export default function ReaderClient({
       }, 100)
     }
   }, [wordSearchResult, isWordSearching])
+
+  // Handle text selection from viewers
+  const handleTextSelect = useCallback((text: string, position: { x: number; y: number }) => {
+    // Only show popup for single words or short phrases
+    const words = text.trim().split(/\s+/)
+    if (words.length <= 3 && text.length <= 50) {
+      setSelectedText(text)
+      setSelectionPosition(position)
+    }
+  }, [])
+
+  // Close selection popup
+  const handleCloseSelectionPopup = useCallback(() => {
+    setSelectedText('')
+    setSelectionPosition(null)
+    // Clear browser selection
+    window.getSelection()?.removeAllRanges()
+  }, [])
+
 
   // Word search handler (same as main page)
   const handleWordSearch = useCallback(async (word: string) => {
@@ -442,6 +466,12 @@ export default function ReaderClient({
     }
   }, [book.text, wordSearchResult, allBookSentences, translationCache, sentencesPerPage, sourceLanguage, targetLanguage])
 
+  // Handle search from selection popup
+  const handleSearchFromSelection = useCallback((word: string) => {
+    handleCloseSelectionPopup()
+    handleWordSearch(word)
+  }, [handleCloseSelectionPopup, handleWordSearch])
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {/* Toolbar */}
@@ -474,6 +504,7 @@ export default function ReaderClient({
                 onPageChange={handlePageChange}
                 onDocumentLoad={handleDocumentLoad}
                 onError={handleError}
+                onTextSelect={handleTextSelect}
               />
             ) : (
               <TextViewer
@@ -483,6 +514,7 @@ export default function ReaderClient({
                 searchTerm={readerState.searchTerm}
                 onPageChange={handlePageChange}
                 onDocumentLoad={handleDocumentLoad}
+                onTextSelect={handleTextSelect}
               />
             )}
           </div>
@@ -541,11 +573,20 @@ export default function ReaderClient({
 
       {/* Notebook Panel - Mobile */}
       {book.text && (
-        <NotebookPanelMobile 
+        <NotebookPanelMobile
           onSearchWord={handleWordSearch}
           bookTitle={book.title}
         />
       )}
+
+      {/* Word Selection Popup */}
+      <WordSelectionPopup
+        selectedText={selectedText}
+        position={selectionPosition}
+        onSearch={handleSearchFromSelection}
+        onClose={handleCloseSelectionPopup}
+        isSearching={isWordSearching}
+      />
     </div>
   )
 }

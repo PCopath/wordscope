@@ -20,6 +20,7 @@ import TextViewer from '../reader/[bookId]/components/TextViewer';
 import ReaderToolbar from '../reader/[bookId]/components/ReaderToolbar';
 import SearchOverlay from '../reader/[bookId]/components/SearchOverlay';
 import PageNavigation from '../reader/[bookId]/components/PageNavigation';
+import WordSelectionPopup from '../reader/[bookId]/components/WordSelectionPopup';
 
 // Helper: BookData → Book conversion
 function convertBookDataToBook(bookData: BookData, signedUrl?: string): Book | null {
@@ -70,7 +71,11 @@ export default function AppPage() {
   const [booksRefreshTrigger, setBooksRefreshTrigger] = useState(0);
   const sentencesPerPage = 10;
   const wordDetailCardRef = useRef<HTMLDivElement>(null);
-  
+
+  // Text selection state
+  const [selectedText, setSelectedText] = useState<string>('');
+  const [selectionPosition, setSelectionPosition] = useState<{ x: number; y: number } | null>(null);
+
   const { user } = useAuth();
 
   // Client-side rendering kontrolü
@@ -587,6 +592,30 @@ export default function AppPage() {
     }
   }, [book, wordSearchResult, allBookSentences, translationCache, sentencesPerPage, sourceLanguage, targetLanguage]);
 
+  // Handle text selection from viewers
+  const handleTextSelect = useCallback((text: string, position: { x: number; y: number }) => {
+    // Only show popup for single words or short phrases
+    const words = text.trim().split(/\s+/);
+    if (words.length <= 3 && text.length <= 50) {
+      setSelectedText(text);
+      setSelectionPosition(position);
+    }
+  }, []);
+
+  // Close selection popup
+  const handleCloseSelectionPopup = useCallback(() => {
+    setSelectedText('');
+    setSelectionPosition(null);
+    // Clear browser selection
+    window.getSelection()?.removeAllRanges();
+  }, []);
+
+  // Handle search from selection popup
+  const handleSearchFromSelection = useCallback((word: string) => {
+    handleCloseSelectionPopup();
+    handleWordSearch(word);
+  }, [handleCloseSelectionPopup, handleWordSearch]);
+
   useEffect(() => {
     if (wordSearchResult && wordDetailCardRef.current && !isWordSearching) {
       setTimeout(() => {
@@ -647,6 +676,7 @@ export default function AppPage() {
                     onPageChange={handlePageChange}
                     onDocumentLoad={handleDocumentLoad}
                     onError={handleError}
+                    onTextSelect={handleTextSelect}
                   />
                 ) : (
                   <TextViewer
@@ -655,6 +685,7 @@ export default function AppPage() {
                     searchTerm={readerState.searchTerm}
                     onPageChange={handlePageChange}
                     onDocumentLoad={handleDocumentLoad}
+                    onTextSelect={handleTextSelect}
                   />
                 )}
               </div>
@@ -738,11 +769,20 @@ export default function AppPage() {
       )}
 
       {bookData && (
-        <NotebookPanelMobile 
+        <NotebookPanelMobile
           onSearchWord={handleWordSearch}
           bookTitle={bookData.title}
         />
       )}
+
+      {/* Word Selection Popup */}
+      <WordSelectionPopup
+        selectedText={selectedText}
+        position={selectionPosition}
+        onSearch={handleSearchFromSelection}
+        onClose={handleCloseSelectionPopup}
+        isSearching={isWordSearching}
+      />
 
       <Footer />
     </div>

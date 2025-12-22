@@ -1,13 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { FileText } from 'lucide-react'
 import { Book } from '@/types/supabase'
-import { 
-  splitTextIntoPages, 
-  highlightWordsInText, 
+import {
+  splitTextIntoPages,
+  highlightWordsInText,
   setActiveMatch,
-  formatPageNumber 
+  formatPageNumber
 } from '@/lib/reader-utils'
 import { HighlightedSegment } from '@/types'
 
@@ -17,6 +17,7 @@ interface TextViewerProps {
   searchTerm: string
   onPageChange: (page: number) => void
   onDocumentLoad: (numPages: number) => void
+  onTextSelect?: (text: string, position: { x: number; y: number }) => void
 }
 
 export default function TextViewer({
@@ -24,11 +25,42 @@ export default function TextViewer({
   currentPage,
   searchTerm,
   onPageChange: _onPageChange, // eslint-disable-line @typescript-eslint/no-unused-vars
-  onDocumentLoad
+  onDocumentLoad,
+  onTextSelect
 }: TextViewerProps) {
   const [pages, setPages] = useState<string[]>([])
   const [highlightedSegments, setHighlightedSegments] = useState<HighlightedSegment[]>([])
   const [numPages, setNumPages] = useState(0)
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  // Handle text selection
+  const handleMouseUp = useCallback(() => {
+    if (!onTextSelect) return
+
+    const selection = window.getSelection()
+    if (!selection || selection.isCollapsed) return
+
+    const selectedText = selection.toString().trim()
+    if (!selectedText) return
+
+    // Get selection position
+    const range = selection.getRangeAt(0)
+    const rect = range.getBoundingClientRect()
+
+    // Calculate position (center bottom of selection)
+    const x = rect.left + rect.width / 2
+    const y = rect.bottom + window.scrollY + 10
+
+    onTextSelect(selectedText, { x, y })
+  }, [onTextSelect])
+
+  // Handle touch selection (for mobile)
+  const handleTouchEnd = useCallback(() => {
+    // Small delay to allow selection to complete
+    setTimeout(() => {
+      handleMouseUp()
+    }, 100)
+  }, [handleMouseUp])
 
   // Split text into pages
   useEffect(() => {
@@ -90,7 +122,12 @@ export default function TextViewer({
 
         {/* Page content */}
         <div className="prose prose-sm md:prose md:prose-lg max-w-none dark:prose-invert">
-          <div className="leading-relaxed md:leading-relaxed text-foreground text-sm md:text-base">
+          <div
+            ref={contentRef}
+            className="leading-relaxed md:leading-relaxed text-foreground text-sm md:text-base select-text cursor-text"
+            onMouseUp={handleMouseUp}
+            onTouchEnd={handleTouchEnd}
+          >
             {highlightedSegments.map((segment, index) => (
               <span
                 key={index}

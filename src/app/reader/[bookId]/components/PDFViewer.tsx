@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { XCircle, FileText } from 'lucide-react'
 import { Book } from '@/types/supabase'
 import { highlightTextInPDF, clearAllHighlights, waitForTextLayer } from '@/lib/pdf-highlight'
@@ -19,7 +19,7 @@ if (typeof window !== 'undefined') {
   Document = reactPdf.Document
   Page = reactPdf.Page
   pdfjs = reactPdf.pdfjs
-  
+
   // PDF.js worker'ı yapılandır
   pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js'
 }
@@ -31,6 +31,7 @@ interface PDFViewerProps {
   onPageChange: (page: number) => void
   onDocumentLoad: (numPages: number) => void
   onError: (error: Error) => void
+  onTextSelect?: (text: string, position: { x: number; y: number }) => void
 }
 
 export default function PDFViewer({
@@ -39,7 +40,8 @@ export default function PDFViewer({
   searchTerm,
   onPageChange: _onPageChange, // eslint-disable-line @typescript-eslint/no-unused-vars
   onDocumentLoad,
-  onError
+  onError,
+  onTextSelect
 }: PDFViewerProps) {
   const [numPages, setNumPages] = useState<number>(0)
   const [isLoading, setIsLoading] = useState(true)
@@ -47,6 +49,36 @@ export default function PDFViewer({
   const [isClient, setIsClient] = useState(false)
   const [pageWidth, setPageWidth] = useState<number>(800)
   const [documentKey, setDocumentKey] = useState<string>(book.pdf_url || '')
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  // Handle text selection in PDF
+  const handleMouseUp = useCallback(() => {
+    if (!onTextSelect) return
+
+    const selection = window.getSelection()
+    if (!selection || selection.isCollapsed) return
+
+    const selectedText = selection.toString().trim()
+    if (!selectedText) return
+
+    // Get selection position
+    const range = selection.getRangeAt(0)
+    const rect = range.getBoundingClientRect()
+
+    // Calculate position (center bottom of selection)
+    const x = rect.left + rect.width / 2
+    const y = rect.bottom + window.scrollY + 10
+
+    onTextSelect(selectedText, { x, y })
+  }, [onTextSelect])
+
+  // Handle touch selection (for mobile)
+  const handleTouchEnd = useCallback(() => {
+    // Small delay to allow selection to complete
+    setTimeout(() => {
+      handleMouseUp()
+    }, 100)
+  }, [handleMouseUp])
 
   // Book değiştiğinde PDF'i sıfırla ve yeniden yükle
   useEffect(() => {
@@ -226,7 +258,12 @@ export default function PDFViewer({
           </div>
         )}
 
-        <div className="w-full flex justify-center overflow-x-auto reader-pdf-viewer">
+        <div
+          ref={containerRef}
+          className="w-full flex justify-center overflow-x-auto reader-pdf-viewer select-text"
+          onMouseUp={handleMouseUp}
+          onTouchEnd={handleTouchEnd}
+        >
           {book.pdf_url && Document && Page && (
             <Document
               key={documentKey}

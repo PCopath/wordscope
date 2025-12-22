@@ -465,3 +465,99 @@ button, a, input, select, textarea {
   user-select: text;
   -webkit-user-select: text;
 }
+
+/* ========================================
+   WORD SELECTION POPUP
+   ======================================== */
+
+/* Selection popup animation */
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(5px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+.word-selection-popup {
+  animation: popup-in 150ms ease-out;
+}
+
+/* Text selection styling in reader */
+.reader-text-viewer ::selection,
+.reader-pdf-viewer ::selection {
+  background-color: rgba(255, 48, 0, 0.25);
+  color: inherit;
+}
+
+.reader-text-viewer ::-moz-selection,
+.reader-pdf-viewer ::-moz-selection {
+  background-color: rgba(255, 48, 0, 0.25);
+  color: inherit;
+}
+
+/* Ensure text is selectable */
+.select-text {
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+}
+
+/* Cursor for text content */
+.cursor-text {
+  cursor: text;
+}
+
+/* ========================================
+   HIGHLIGHTER MARKER EFFECT
+   ======================================== */
+
+/* Realistic highlighter pen effect */
+.highlighter-mark {
+  position: relative;
+  display: inline;
+  padding: 0.125rem 0.25rem;
+  margin: 0 -0.125rem;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: all 200ms ease-out;
+}
+
+/* Subtle glow effect */
+.highlighter-mark::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: inherit;
+  filter: blur(8px);
+  opacity: 0.4;
+  z-index: -1;
+  border-radius: 3px;
+}
+
+/* Hover effect - intensify the highlight */
+.highlighter-mark:hover {
+  filter: brightness(1.1);
+  transform: scale(1.02);
+}
+
+/* Animation for newly highlighted text */
+@keyframes highlighter-draw {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.highlighter-mark.animate {
+  background-size: 0% 100%;
+  background-repeat: no-repeat;
+  animation: highlighter-draw 400ms ease-out forwards;
+}
