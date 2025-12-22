@@ -274,7 +274,7 @@ export default function ReaderToolbar({
           </div>
 
           {/* Right side - Enhanced Search */}
-          <div className="flex items-center gap-1.5 md:gap-2 flex-1 md:flex-initial md:min-w-[400px] lg:min-w-[500px] max-w-[600px] ml-1 md:ml-2">
+          <div className="flex items-center gap-1.5 md:gap-2 flex-1 md:flex-initial md:min-w-[320px] lg:min-w-[400px] xl:min-w-[500px] max-w-[600px] ml-1 md:ml-2">
             <form 
               onSubmit={(e) => { e.preventDefault(); handleWordSearch(); }} 
               className="flex gap-1.5 md:gap-2 w-full items-center relative"

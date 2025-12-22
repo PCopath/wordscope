@@ -49,7 +49,7 @@ export default function HowItWorksPreview() {
           variants={scrollFadeInUp}
           transition={smoothTransition}
         >
-          <SwissSectionNumber number="04" label="PROCESS" className="mb-8" />
+          <SwissSectionNumber number="02" label="PROCESS" className="mb-8" />
           <h2 className="swiss-heading-lg max-w-4xl mb-6">
             HOW WORDSCOPEAI WORKS
           </h2>
@@ -84,7 +84,7 @@ export default function HowItWorksPreview() {
                 >
                   {/* Number Prefix - Red Accent */}
                   <div className="flex items-center gap-4 mb-6">
-                    <div className="text-accent text-4xl font-black">
+                    <div className="text-accent group-hover:text-white transition-colors duration-150 text-4xl font-black">
                       {step.number}
                     </div>
                     <div className="w-12 h-12 border-4 border-black flex items-center justify-center group-hover:border-white group-hover:bg-white transition-all duration-150">

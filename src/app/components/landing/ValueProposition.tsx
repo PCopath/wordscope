@@ -49,7 +49,7 @@ export default function ValueProposition() {
           variants={scrollFadeInUp}
           transition={smoothTransition}
         >
-          <SwissSectionNumber number="02" label="METHOD" className="mb-8" />
+          <SwissSectionNumber number="03" label="METHOD" className="mb-8" />
           <h2 className="swiss-heading-lg max-w-4xl">
             EVERYTHING YOU NEED TO LEARN
           </h2>

@@ -91,12 +91,12 @@ export default function FAQPreview() {
               >
                 <button
                   onClick={() => toggleItem(index)}
-                  className="w-full flex items-center justify-between text-left"
+                  className="w-full flex items-center justify-between text-left min-h-[44px] py-2"
                 >
                   <span className="swiss-heading-sm pr-4 group-hover:text-white transition-colors duration-150">
                     {faq.question}
                   </span>
-                  <div className={`w-8 h-8 border-4 border-black flex items-center justify-center flex-shrink-0 swiss-plus-rotate ${
+                  <div className={`w-10 h-10 md:w-8 md:h-8 border-4 border-black flex items-center justify-center flex-shrink-0 swiss-plus-rotate ${
                     isOpen ? 'rotate-90' : ''
                   }`}>
                     <Plus className="w-5 h-5" />
