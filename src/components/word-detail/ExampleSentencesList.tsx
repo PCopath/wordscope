@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Lightbulb, Volume2 } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 import { useLearningContext } from '@/context/LearningContext';
 import { fadeInUp, staggerContainer, staggerItem, smoothTransition } from '@/lib/animations';
 import Highlighter from '@/components/ui/Highlighter';
@@ -12,6 +13,7 @@ interface ExampleSentencesListProps {
 }
 
 export default function ExampleSentencesList({ exampleSentences, word }: ExampleSentencesListProps) {
+  const { theme } = useTheme();
   const { sourceLanguage } = useLearningContext();
   
   if (!exampleSentences || exampleSentences.length === 0) {
@@ -49,7 +51,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
     return parts.map((part, index) => {
       if (part.toLowerCase() === word.toLowerCase()) {
         return (
-          <Highlighter key={index} color="yellow">
+          <Highlighter key={index} color="orange">
             {part}
           </Highlighter>
         );
@@ -88,15 +90,15 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
     >
       {/* Header Section */}
       <div className="border-b-2 border-border p-4 md:p-6 bg-muted/30">
-        <div className="flex items-center gap-3 md:gap-4">
-          <div className="w-10 h-10 md:w-12 md:h-12 bg-foreground flex items-center justify-center flex-shrink-0">
-            <Lightbulb className="w-5 h-5 md:w-6 md:h-6 text-background" />
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-foreground flex items-center justify-center">
+            <Lightbulb className="w-5 h-5 text-background" />
           </div>
           <div>
-            <h3 className="text-base md:text-lg lg:text-xl font-black uppercase tracking-tight">
+            <h3 className="text-base md:text-lg font-black uppercase tracking-tight">
               Example Sentences
             </h3>
-            <p className="text-xs md:text-sm text-muted-foreground uppercase tracking-wide mt-0.5">
+            <p className="text-xs text-muted-foreground uppercase tracking-wide mt-0.5">
               AI-Generated Examples
             </p>
           </div>
@@ -109,7 +111,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
           variants={staggerContainer}
           initial="hidden"
           animate="visible"
-          className="space-y-0"
+          className="space-y-3"
         >
           {exampleSentences.map((sentence, index) => {
             const parts = sentence.split('\n');
@@ -120,42 +122,40 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
               <motion.div
                 key={index}
                 variants={staggerItem}
-                className="relative border-l-[6px] border-accent bg-pink-50 dark:bg-pink-950/20 p-4 md:p-5 hover:bg-pink-100 dark:hover:bg-pink-950/30 transition-colors group border-b border-border last:border-b-0"
+                className="border-l-4 border-accent bg-accent/5 p-4 hover:bg-accent/10 transition-colors group"
               >
-                <div className="flex flex-col gap-3 md:gap-4">
-                  {/* Number badge and label */}
+                <div className="flex flex-col gap-3">
+                  {/* Number badge */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      {/* Red square number badge */}
-                      <div className="w-8 h-8 md:w-9 md:h-9 bg-accent text-white flex items-center justify-center text-sm md:text-base font-black flex-shrink-0">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 bg-accent text-accent-foreground flex items-center justify-center text-xs font-black">
                         {index + 1}
                       </div>
-                      <span className="text-xs md:text-sm font-black uppercase tracking-wider text-foreground">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Example {index + 1}
                       </span>
                     </div>
 
-                    {/* Play button */}
                     <motion.button
                       onClick={() => speakSentence(sourceSentence)}
-                      className="flex items-center gap-2 px-3 md:px-4 py-2 bg-foreground text-background text-xs font-black uppercase tracking-wider hover:bg-accent hover:text-white transition-colors touch-target min-h-[44px] min-w-[44px] border-2 border-foreground"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 bg-foreground text-background text-xs font-bold uppercase tracking-wide hover:bg-accent hover:text-accent-foreground transition-colors touch-target"
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
                       title="Pronounce sentence"
                     >
-                      <Volume2 className="w-4 h-4 md:w-5 md:h-5" />
+                      <Volume2 className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Play</span>
                     </motion.button>
                   </div>
 
                   {/* Sentence content */}
-                  <div className="space-y-2 md:space-y-2.5 pl-0 md:pl-1">
-                    <p className="text-foreground text-base md:text-lg leading-relaxed font-medium">
+                  <div className="space-y-2">
+                    <p className="text-foreground text-base leading-relaxed font-normal">
                       {highlightWord(sourceSentence, word)}
                     </p>
 
                     {targetTranslation && (
-                      <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
+                      <p className="text-muted-foreground text-sm leading-relaxed italic">
                         {targetTranslation}
                       </p>
                     )}
@@ -175,7 +175,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
           transition={{ delay: 0.3 }}
           className="text-center"
         >
-          <p className="text-xs md:text-sm text-muted-foreground uppercase tracking-wider font-medium">
+          <p className="text-xs text-muted-foreground uppercase tracking-wider">
             AI-Generated • Usage Examples
           </p>
         </motion.div>
