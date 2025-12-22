@@ -461,7 +461,7 @@ export default function ReaderClient({
       />
 
       {/* Main content */}
-      <main className="flex-1 p-4 pt-4 pb-4 md:pb-24 lg:pb-20">
+      <main className="flex-1 p-4 pt-4 pb-4 md:pb-24 lg:pb-20 touch-pan-y">
         <div className="max-w-6xl mx-auto space-y-6">
           {/* Book Reader */}
           <div className="order-1 md:order-1">

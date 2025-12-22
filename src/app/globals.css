@@ -436,3 +436,28 @@ button, a, input, select, textarea {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* ========================================
+   READER ZOOM SUPPORT
+   ======================================== */
+
+/* Reader container - Allow pinch zoom on mobile */
+.reader-container {
+  touch-action: pan-y pinch-zoom;
+  -webkit-overflow-scrolling: touch;
+}
+
+.reader-content {
+  touch-action: pan-x pan-y pinch-zoom;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* PDF and Text viewer zoom support */
+@media (max-width: 768px) {
+  .reader-pdf-viewer,
+  .reader-text-viewer {
+    touch-action: pan-x pan-y pinch-zoom;
+    overflow: visible;
+  }
+}

@@ -64,22 +64,47 @@ export default function PDFViewer({
   // Client-side kontrolü ve genişlik hesaplaması
   useEffect(() => {
     setIsClient(true)
-    
+
+    let resizeTimer: NodeJS.Timeout
+    let lastInnerWidth = typeof window !== 'undefined' ? window.innerWidth : 0
+
     const calculateWidth = () => {
       if (typeof window !== 'undefined') {
         // Mobil için: ekran genişliği - padding (16px)
         // Desktop için: maksimum 1000px, ama container genişliğine göre
-        const width = window.innerWidth > 768 
-          ? Math.min(1000, window.innerWidth - 80) 
+        const width = window.innerWidth > 768
+          ? Math.min(1000, window.innerWidth - 80)
           : window.innerWidth - 16
-        setPageWidth(width)
+
+        // Sadece önemli değişikliklerde güncelle (zoom'u ignore et)
+        setPageWidth(prevWidth => {
+          // 50px'den fazla değişiklik varsa güncelle (zoom değil, gerçek resize)
+          if (Math.abs(width - prevWidth) > 50) {
+            return width
+          }
+          return prevWidth
+        })
       }
     }
-    
+
+    // Debounce ile resize event'ini yönet
+    const handleResize = () => {
+      // Sadece gerçek viewport genişliği değiştiğinde tetikle
+      // Zoom sırasında window.innerWidth değişmez
+      if (typeof window !== 'undefined' && window.innerWidth !== lastInnerWidth) {
+        lastInnerWidth = window.innerWidth
+        clearTimeout(resizeTimer)
+        resizeTimer = setTimeout(calculateWidth, 150)
+      }
+    }
+
     calculateWidth()
-    window.addEventListener('resize', calculateWidth)
-    
-    return () => window.removeEventListener('resize', calculateWidth)
+    window.addEventListener('resize', handleResize)
+
+    return () => {
+      window.removeEventListener('resize', handleResize)
+      clearTimeout(resizeTimer)
+    }
   }, [])
 
   const handleDocumentLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
@@ -194,7 +219,7 @@ export default function PDFViewer({
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-2 md:px-4 lg:px-6">
+    <div className="w-full max-w-5xl mx-auto px-2 md:px-4 lg:px-6 touch-pan-y">
       <div className="bg-card rounded-lg shadow-lg border border-border overflow-hidden">
         {isLoading && (
           <div className="flex items-center justify-center h-64 md:h-96">
@@ -206,8 +231,8 @@ export default function PDFViewer({
             </div>
           </div>
         )}
-        
-        <div className="w-full flex justify-center overflow-x-auto">
+
+        <div className="w-full flex justify-center overflow-x-auto touch-pan-x touch-pinch-zoom reader-pdf-viewer">
           {book.pdf_url && Document && Page && (
             <Document
               key={documentKey}
