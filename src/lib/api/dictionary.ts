@@ -15,6 +15,82 @@ export interface WordDetails {
   translations: string[];
 }
 
+// Lexicala API - Multilingual dictionary support
+// Uses /search endpoint which supports more languages than /search-definitions
+async function fetchFromLexicala(
+  word: string,
+  languageCode: string
+): Promise<WordDetails | null> {
+  const apiKey = process.env.NEXT_PUBLIC_LEXICALA_API_KEY;
+
+  if (!apiKey || apiKey === 'your_rapidapi_key_here') {
+    console.warn('[Dictionary] Lexicala API key not configured, skipping Lexicala');
+    return null;
+  }
+
+  try {
+    // Use language code directly (e.g., "de", "fr", "es") instead of language name
+    // The /search endpoint supports language codes and more languages
+    const url = `https://lexicala1.p.rapidapi.com/search?text=${encodeURIComponent(word)}&language=${encodeURIComponent(languageCode)}`;
+
+    console.log(`[Dictionary] 🔍 Trying Lexicala API for word: "${word}" (language: ${languageCode})`);
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'x-rapidapi-host': 'lexicala1.p.rapidapi.com',
+        'x-rapidapi-key': apiKey,
+      },
+    });
+
+    if (!response.ok) {
+      console.warn(`[Dictionary] ⚠️ Lexicala API returned ${response.status} for word: "${word}", falling back to Free Dictionary`);
+      return null;
+    }
+
+    const data = await response.json();
+
+    // Parse Lexicala /search endpoint response
+    const definitions: WordDefinition[] = [];
+    const results = data.results || [];
+
+    results.forEach((result: Record<string, unknown>) => {
+      // Get part of speech from headword
+      const headword = result.headword as Record<string, unknown> | undefined;
+      const partOfSpeech = headword?.pos as string | undefined;
+      
+      const senses = (result.senses || []) as Array<Record<string, unknown>>;
+
+      senses.forEach((sense: Record<string, unknown>) => {
+        if (sense.definition) {
+          definitions.push({
+            definition: (sense.definition as string) || '',
+            example: ((sense.examples as string[]) || [])?.[0],
+            partOfSpeech: partOfSpeech || (sense.partOfSpeech as string) || undefined,
+            synonyms: (sense.synonyms as string[]) || [],
+            antonyms: (sense.antonyms as string[]) || [],
+          });
+        }
+      });
+    });
+
+    if (definitions.length === 0) {
+      console.warn(`[Dictionary] ⚠️ Lexicala API returned no definitions for word: "${word}", falling back to Free Dictionary`);
+      return null;
+    }
+
+    console.log(`[Dictionary] ✅ Lexicala API success! Found ${definitions.length} definition(s) for "${word}"`);
+    return {
+      word: word,
+      definitions: definitions,
+      translations: [],
+    };
+  } catch (error) {
+    console.error(`[Dictionary] ❌ Lexicala API error for word "${word}":`, error);
+    return null;
+  }
+}
+
 // Free Dictionary API - Detaylı kelime bilgileri
 export async function getWordDefinitions(
   word: string,
@@ -22,15 +98,66 @@ export async function getWordDefinitions(
   targetLang: string = 'tr'
 ): Promise<WordDetails> {
   try {
+    // Step 1: Try Lexicala API for non-English languages
+    if (sourceLang !== 'en') {
+      const lexicalaResult = await fetchFromLexicala(word, sourceLang);
+      if (lexicalaResult && lexicalaResult.definitions.length > 0) {
+        console.log(`[Dictionary] 📚 Using LEXICALA API definitions for "${word}" (${sourceLang} → ${targetLang})`);
+        // Lexicala'dan tanımlar geldi, şimdi bunları işleyelim
+        const MAX_DEFINITIONS = 10;
+        const limitedDefinitions = lexicalaResult.definitions.slice(0, MAX_DEFINITIONS);
+        const translations: string[] = [];
+
+        // Tanımları hedef dile çevir
+        for (const def of limitedDefinitions) {
+          try {
+            // Tanım kaynak dilde, hedef dile çevir
+            const targetTranslation = await translateWithGoogle(
+              def.definition,
+              targetLang,
+              sourceLang
+            );
+            translations.push(targetTranslation.translatedText);
+            def.translation = targetTranslation.translatedText;
+
+            // Örnek cümleyi işle (eğer varsa)
+            if (def.example) {
+              try {
+                // Örneği kaynak dilde bırak (kullanıcı kaynak dilde öğreniyor)
+                // Gerekirse hedef dile çevrilebilir ama şimdilik kaynak dilde bırakıyoruz
+              } catch {
+                // Örnek çevirisi başarısız olursa, orijinal örneği kullan
+              }
+            }
+          } catch {
+            // Çeviri başarısız olursa, orijinal tanımı kullan
+            translations.push(def.definition);
+          }
+        }
+
+        console.log(`[Dictionary] ✅ Returning ${limitedDefinitions.length} definition(s) from LEXICALA`);
+        return {
+          word: word,
+          definitions: limitedDefinitions,
+          translations: translations.slice(0, MAX_DEFINITIONS),
+        };
+      } else {
+        console.log(`[Dictionary] ⚠️ Lexicala failed or returned no results for "${word}", falling back to Free Dictionary API`);
+      }
+    }
+
+    // Step 2: Fallback to Free Dictionary API (English or if Lexicala failed)
+    console.log(`[Dictionary] 📚 Using FREE DICTIONARY API for "${word}" (${sourceLang} → ${targetLang})`);
     let lookupWord = word;
-    
+
     // If source is not English, translate to English first (Pivot strategy)
     if (sourceLang !== 'en') {
        try {
          const pivotTranslation = await translateWithGoogle(word, 'en', sourceLang);
          lookupWord = pivotTranslation.translatedText;
+         console.log(`[Dictionary] 🔄 Pivot translation: "${word}" (${sourceLang}) → "${lookupWord}" (en) for Free Dictionary lookup`);
        } catch (e) {
-         console.warn('Pivot translation failed, trying original word', e);
+         console.warn(`[Dictionary] ⚠️ Pivot translation failed for "${word}", trying original word`, e);
        }
     }
 
@@ -38,11 +165,13 @@ export async function getWordDefinitions(
     
     if (!response.ok) {
       if (response.status === 404) {
+        console.log(`[Dictionary] ⚠️ Free Dictionary API returned 404 for "${lookupWord}", using simple translation fallback`);
         // Dictionary'de bulunamadı - sadece çeviri yap
         // Eğer kaynak dil İngilizce değilse, pivot translation zaten yapıldı
         // Bu durumda orijinal kelimeyi hedef dile çevir
         try {
           const simpleTranslation = await translateWithGoogle(word, targetLang, sourceLang);
+          console.log(`[Dictionary] 📝 Using SIMPLE TRANSLATION fallback for "${word}"`);
           // Çeviriyi basit bir tanım olarak göster
           return {
              word: word,
@@ -54,6 +183,7 @@ export async function getWordDefinitions(
           };
         } catch {
           // Çeviri de başarısız
+          console.error(`[Dictionary] ❌ All methods failed for "${word}"`);
           return {
              word: word,
              definitions: [],
@@ -63,6 +193,8 @@ export async function getWordDefinitions(
       }
       throw new Error(`Free Dictionary API hatası: ${response.status}`);
     }
+    
+    console.log(`[Dictionary] ✅ Free Dictionary API success! Parsing definitions for "${lookupWord}"`);
     
     const data = await response.json();
     
@@ -212,14 +344,17 @@ export async function getWordDefinitions(
       }
     }
     
+    console.log(`[Dictionary] ✅ Returning ${limitedDefinitions.length} definition(s) from FREE DICTIONARY`);
     return {
       word: word,
       definitions: limitedDefinitions, 
       translations: translations.slice(0, MAX_DEFINITIONS) 
     };
-  } catch {
+  } catch (error) {
+     console.error(`[Dictionary] ❌ Error in getWordDefinitions for "${word}":`, error);
      // Final fallback - sadece çeviri yap
      try {
+        console.log(`[Dictionary] 📝 Using FINAL FALLBACK (simple translation) for "${word}"`);
         const simpleTranslation = await translateWithGoogle(word, targetLang, sourceLang);
         // Çeviriyi basit bir tanım olarak göster
         return {
@@ -232,6 +367,7 @@ export async function getWordDefinitions(
         };
      } catch {
         // Her şey başarısız - boş sonuç döndür
+        console.error(`[Dictionary] ❌ All fallback methods failed for "${word}"`);
         return {
           word: word,
           definitions: [],
