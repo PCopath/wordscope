@@ -57,7 +57,7 @@ export default function UseCases() {
 
         {/* Use Cases Grid - 3 columns */}
         <motion.div 
-          className="grid grid-cols-1 md:grid-cols-3 gap-1 mb-24"
+          className="grid grid-cols-1 md:grid-cols-3 gap-1 mb-24 items-stretch"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-100px' }}
@@ -69,6 +69,7 @@ export default function UseCases() {
               <motion.div
                 key={index}
                 variants={scrollStaggerItem}
+                className="h-full"
               >
                 <SwissCard
                 pattern={index === 0 ? 'dots' : index === 1 ? 'diagonal' : 'none'}
@@ -76,7 +77,7 @@ export default function UseCases() {
                 borderWidth={4}
                 padding="lg"
                 hover="accent"
-                className="text-center group"
+                className="text-center group flex flex-col h-full"
               >
                 {/* Icon - Geometric Container */}
                 <div className="w-20 h-20 border-4 border-black flex items-center justify-center mx-auto mb-6 group-hover:border-white group-hover:bg-white transition-all duration-150">

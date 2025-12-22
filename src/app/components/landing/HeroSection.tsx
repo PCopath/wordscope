@@ -13,8 +13,11 @@ export default function HeroSection() {
 
   return (
     <section className="relative overflow-hidden bg-white border-b-4 border-black">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 swiss-diagonal opacity-50" />
+
       {/* Asymmetric Grid Layout - 7:5 ratio */}
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12 py-12 md:py-16 lg:py-20">
+      <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 py-12 md:py-16 lg:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
 
           {/* Left Side - Massive Typography (7 columns) */}
