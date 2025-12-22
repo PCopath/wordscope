@@ -42,7 +42,7 @@ export default function ReaderPreview() {
               serendipitous
             </h3>
             <p className="swiss-label text-black/60 text-xs">
-              /serən'dipitəs/
+              /serən&apos;dipitəs/
             </p>
           </div>
 

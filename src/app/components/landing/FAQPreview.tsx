@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { ArrowRight, HelpCircle, Plus } from 'lucide-react';
-import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { SwissCard, SwissSectionNumber, SwissButton } from '@/components/swiss';
 import { scrollFadeInUp, scrollStaggerContainer, scrollStaggerItem, smoothTransition } from '@/lib/animations';

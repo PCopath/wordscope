@@ -219,7 +219,7 @@ async function generateWithOtherHFModels(
   }
 
   // All models failed, return fallback
-  return getFallbackExamples(word, sourceLang, targetLang);
+  return getFallbackExamples(word, sourceLang);
 }
 
 // Process generated text into examples
@@ -264,7 +264,7 @@ async function processGeneratedText(
   }
 
   if (sentences.length < count) {
-    const fallback = getFallbackExamples(word, sourceLang, targetLang);
+    const fallback = getFallbackExamples(word, sourceLang);
     sentences = [...sentences, ...fallback.slice(0, count - sentences.length)];
   }
 
@@ -324,7 +324,7 @@ async function translateText(
 }
 
 // Fallback examples
-function getFallbackExamples(word: string, sourceLang: string, targetLang: string): string[] {
+function getFallbackExamples(word: string, sourceLang: string): string[] {
   if (sourceLang === 'pt') {
     return [
       `A palavra "${word}" é comumente usada em conversas do dia a dia.`,
