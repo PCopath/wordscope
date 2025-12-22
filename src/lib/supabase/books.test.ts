@@ -498,13 +498,15 @@ describe('Books Module', () => {
         }),
       };
 
-      const deleteChain = {
+      const deleteChain: any = {
         delete: jest.fn().mockReturnThis(),
-        eq: jest.fn().mockReturnThis(),
+        eq: jest.fn(),
       };
       
-      // Mock the final call that returns the result
-      deleteChain.eq.mockResolvedValueOnce({ error: null });
+      // Configure eq to return chain on first call, result on second call
+      deleteChain.eq
+        .mockReturnValueOnce(deleteChain) // First eq('id', id) returns chain
+        .mockResolvedValueOnce({ error: null }); // Second eq('user_id', userId) returns result
 
       mockSupabaseClient.from
         .mockReturnValueOnce(getBookQueryChain)
@@ -592,13 +594,15 @@ describe('Books Module', () => {
         }),
       };
 
-      const deleteChain = {
+      const deleteChain: any = {
         delete: jest.fn().mockReturnThis(),
-        eq: jest.fn().mockReturnThis(),
+        eq: jest.fn(),
       };
       
-      // Mock the final call that returns the result
-      deleteChain.eq.mockResolvedValueOnce({ error: null });
+      // Configure eq to return chain on first call, result on second call
+      deleteChain.eq
+        .mockReturnValueOnce(deleteChain) // First eq('id', id) returns chain
+        .mockResolvedValueOnce({ error: null }); // Second eq('user_id', userId) returns result
 
       mockSupabaseClient.from
         .mockReturnValueOnce(getBookQueryChain)
@@ -622,15 +626,15 @@ describe('Books Module', () => {
         }),
       };
 
-      const deleteChain = {
+      const deleteChain: any = {
         delete: jest.fn().mockReturnThis(),
-        eq: jest.fn().mockReturnThis(),
+        eq: jest.fn(),
       };
       
-      // Mock the final call that returns the result
-      deleteChain.eq.mockResolvedValueOnce({
-        error: { message: 'Deletion failed' },
-      });
+      // Configure eq to return chain on first call, error on second call
+      deleteChain.eq
+        .mockReturnValueOnce(deleteChain) // First eq('id', id) returns chain
+        .mockResolvedValueOnce({ error: { message: 'Deletion failed' } }); // Second eq returns error
 
       mockSupabaseClient.from
         .mockReturnValueOnce(getBookQueryChain)
