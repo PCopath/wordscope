@@ -5,9 +5,9 @@ import {
   getBookById,
   getBookWithSignedUrl,
   deleteBook,
-} from './books';
+} from '../books';
 import { Book } from '@/types/supabase';
-import * as storageModule from './storage';
+import * as storageModule from '../storage';
 
 // Mock Supabase client
 const mockSupabaseClient = {
@@ -18,14 +18,14 @@ const mockSupabaseClient = {
 };
 
 // Mock storage functions
-jest.mock('./storage', () => ({
+jest.mock('../storage', () => ({
   uploadBookPDF: jest.fn(),
   getBookPDFUrl: jest.fn(),
   deleteBookPDF: jest.fn(),
 }));
 
 // Mock client
-jest.mock('./client', () => ({
+jest.mock('../client', () => ({
   createClient: jest.fn(() => mockSupabaseClient),
 }));
 
