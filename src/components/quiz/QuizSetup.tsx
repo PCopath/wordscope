@@ -16,7 +16,7 @@ export default function QuizSetup({ onStartQuiz, selectedWords }: QuizSetupProps
   const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
   const [settings, setSettings] = useState<QuizSettings>({
     questionCount: 10,
-    questionTypes: ['translation', 'definition'],
+    questionTypes: ['translation', 'definition', 'usage'],
     selectedBooks: ['all'],
     difficulty: 'medium'
   });
