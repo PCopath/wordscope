@@ -9,6 +9,7 @@ import { notebookEvents } from '@/lib/events';
 import { useAuth } from '@/context/AuthContext';
 import { getNotebookWords, removeWordFromNotebook } from '@/lib/supabase/saved-words';
 import WordCard from '@/components/notebook/WordCard';
+import WordDetailModal from '@/components/notebook/WordDetailModal';
 import { fadeInUp } from '@/lib/animations';
 import { Header } from '../components';
 
@@ -19,6 +20,8 @@ export default function NotebookPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isClient, setIsClient] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [selectedWord, setSelectedWord] = useState<SavedWord | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const exportMenuRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
 
@@ -123,9 +126,14 @@ export default function NotebookPage() {
     }
   };
 
-  const handleSearchWord = (word: string) => {
-    // Navigate back to main page with search
-    window.location.href = `/?search=${encodeURIComponent(word)}`;
+  const handleWordClick = (word: SavedWord) => {
+    setSelectedWord(word);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedWord(null);
   };
 
   const handleClearAll = () => {
@@ -421,7 +429,7 @@ export default function NotebookPage() {
                   placeholder="Search words..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-background text-foreground"
+                  className="w-full pl-10 pr-4 py-3 border-2 border-black rounded-lg focus:ring-2 focus:ring-black/20 focus:border-black outline-none bg-background text-foreground"
                 />
               </div>
             </div>
@@ -430,7 +438,7 @@ export default function NotebookPage() {
               <select
                 value={selectedBook}
                 onChange={(e) => setSelectedBook(e.target.value)}
-                className="w-full px-4 py-3 border border-input rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-background text-foreground"
+                className="w-full px-4 py-3 border-2 border-black rounded-lg focus:ring-2 focus:ring-black/20 focus:border-black outline-none bg-background text-foreground"
               >
                 <option value="all">All Books</option>
                 {getUniqueBooks().map(book => (
@@ -483,7 +491,7 @@ export default function NotebookPage() {
                   <WordCard
                     word={word}
                     onRemove={handleRemoveWord}
-                    onSearch={handleSearchWord}
+                    onClick={handleWordClick}
                   />
                 </div>
               );
@@ -541,6 +549,13 @@ export default function NotebookPage() {
           </motion.div>
         )}
       </main>
+
+      {/* Word Detail Modal */}
+      <WordDetailModal
+        word={selectedWord}
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+      />
     </div>
   );
 }

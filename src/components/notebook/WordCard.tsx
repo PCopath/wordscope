@@ -8,21 +8,22 @@ import { scaleIn } from '@/lib/animations';
 interface WordCardProps {
   word: SavedWord;
   onRemove: (word: string, bookTitle: string) => void;
-  onSearch: (word: string) => void;
+  onClick: (word: SavedWord) => void;
 }
 
-export default function WordCard({ word, onRemove, onSearch }: WordCardProps) {
+export default function WordCard({ word, onRemove, onClick }: WordCardProps) {
   // Get word text and translation (normalized or fallback)
   const wordText = word.word?.word || word.wordString || 'unknown';
   const translation = word.word?.translation || word.translation || 'translation not found';
   const definition = word.word?.allDefinitions?.[0]?.definition || word.firstDefinition;
 
-  const handleRemove = () => {
+  const handleRemove = (e: React.MouseEvent) => {
+    e.stopPropagation();
     onRemove(wordText, word.bookTitle);
   };
 
-  const handleSearch = () => {
-    onSearch(wordText);
+  const handleClick = () => {
+    onClick(word);
   };
 
   return (
@@ -36,12 +37,8 @@ export default function WordCard({ word, onRemove, onSearch }: WordCardProps) {
       whileTap={{ scale: 0.98 }}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <motion.button
-            onClick={handleSearch}
-            className="text-left w-full group"
-            whileHover={{ x: 2 }}
-          >
+        <div className="flex-1 min-w-0 cursor-pointer" onClick={handleClick}>
+          <div className="group">
             <h4 className="font-semibold text-foreground group-hover:text-primary transition-colors truncate">
               {wordText}
             </h4>
@@ -53,7 +50,7 @@ export default function WordCard({ word, onRemove, onSearch }: WordCardProps) {
                 {definition}
               </p>
             )}
-          </motion.button>
+          </div>
           
           <div className="flex items-center gap-3 mt-3">
             <div className="flex items-center gap-1 text-xs text-muted-foreground">

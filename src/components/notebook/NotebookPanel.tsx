@@ -138,7 +138,7 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
                       <WordCard
                         word={word}
                         onRemove={handleRemoveWord}
-                        onSearch={onSearchWord}
+                        onClick={() => onSearchWord(word.word?.word || word.wordString || '')}
                       />
                   </motion.div>
                 );
@@ -321,8 +321,9 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
                         <WordCard
                           word={word}
                           onRemove={handleRemoveWord}
-                          onSearch={(word) => {
-                            onSearchWord(word);
+                          onClick={(clickedWord) => {
+                            const wordText = clickedWord.word?.word || clickedWord.wordString || '';
+                            onSearchWord(wordText);
                             setIsOpen(false);
                           }}
                         />
