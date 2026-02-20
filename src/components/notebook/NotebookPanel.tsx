@@ -94,7 +94,7 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
     window.location.href = '/notebook';
   };
 
-  if (!isClient || savedWords.length === 0) {
+  if (!isClient) {
     return null;
   }
 
@@ -137,52 +137,63 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
 
         {/* Content */}
         <div className="p-4 max-h-[60vh] overflow-y-auto">
-          <AnimatePresence>
-            <motion.div
-              variants={fadeInUp}
-              initial="hidden"
-              animate="visible"
-              className="space-y-3"
-            >
-              {displayWords.map((word, index) => {
-                const wordId = word.id || word.word?.id || `temp-${index}`;
-                return (
-                  <motion.div
-                    key={`${wordId}-${word.bookTitle}`}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                  >
-                      <WordCard
-                        word={word}
-                        onRemove={handleRemoveWord}
-                        onClick={() => onSearchWord(word.word?.word || word.wordString || '')}
-                      />
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-          </AnimatePresence>
+          {savedWords.length === 0 ? (
+            <div className="py-8 flex flex-col items-center gap-3 text-center">
+              <BookOpen className="w-8 h-8 text-muted-foreground/40" />
+              <p className="text-sm text-muted-foreground">
+                Click on a word while reading to save it here.
+              </p>
+            </div>
+          ) : (
+            <>
+              <AnimatePresence>
+                <motion.div
+                  variants={fadeInUp}
+                  initial="hidden"
+                  animate="visible"
+                  className="space-y-3"
+                >
+                  {displayWords.map((word, index) => {
+                    const wordId = word.id || word.word?.id || `temp-${index}`;
+                    return (
+                      <motion.div
+                        key={`${wordId}-${word.bookTitle}`}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                      >
+                        <WordCard
+                          word={word}
+                          onRemove={handleRemoveWord}
+                          onClick={() => onSearchWord(word.word?.word || word.wordString || '')}
+                        />
+                      </motion.div>
+                    );
+                  })}
+                </motion.div>
+              </AnimatePresence>
 
-          {hasMoreWords && (
-            <motion.button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="w-full mt-3 p-2 text-sm text-primary hover:bg-primary/10 rounded-lg transition-colors flex items-center justify-center gap-2"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              {isExpanded ? (
-                <>
-                  <ChevronUp className="w-4 h-4" />
-                  Show Less
-                </>
-              ) : (
-                <>
-                  <ChevronDown className="w-4 h-4" />
-                  {savedWords.length - 3} More
-                </>
+              {hasMoreWords && (
+                <motion.button
+                  onClick={() => setIsExpanded(!isExpanded)}
+                  className="w-full mt-3 p-2 text-sm text-primary hover:bg-primary/10 rounded-lg transition-colors flex items-center justify-center gap-2"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  {isExpanded ? (
+                    <>
+                      <ChevronUp className="w-4 h-4" />
+                      Show Less
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="w-4 h-4" />
+                      {savedWords.length - 3} More
+                    </>
+                  )}
+                </motion.button>
               )}
-            </motion.button>
+            </>
           )}
         </div>
 
@@ -277,7 +288,7 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
     }
   };
 
-  if (!isClient || savedWords.length === 0) {
+  if (!isClient) {
     return null;
   }
 
@@ -294,9 +305,11 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
         transition={{ delay: 0.5 }}
       >
         <BookOpen className="w-6 h-6 mx-auto" />
-        <span className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-          {savedWords.length}
-        </span>
+        {savedWords.length > 0 && (
+          <span className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+            {savedWords.length}
+          </span>
+        )}
       </motion.button>
 
       {/* Bottom Sheet */}
@@ -343,29 +356,38 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
 
               {/* Content */}
               <div className="px-6 py-4 max-h-[50vh] overflow-y-auto">
-                <div className="space-y-3">
-                  {savedWords.map((word, index) => {
-                    const wordId = word.id || word.word?.id || `temp-${index}`;
-                    return (
-                      <motion.div
-                        key={`${wordId}-${word.bookTitle}`}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                      >
-                        <WordCard
-                          word={word}
-                          onRemove={handleRemoveWord}
-                          onClick={(clickedWord) => {
-                            const wordText = clickedWord.word?.word || clickedWord.wordString || '';
-                            onSearchWord(wordText);
-                            setIsOpen(false);
-                          }}
-                        />
-                      </motion.div>
-                    );
-                  })}
-                </div>
+                {savedWords.length === 0 ? (
+                  <div className="py-8 flex flex-col items-center gap-3 text-center">
+                    <BookOpen className="w-8 h-8 text-muted-foreground/40" />
+                    <p className="text-sm text-muted-foreground">
+                      Click on a word while reading to save it here.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {savedWords.map((word, index) => {
+                      const wordId = word.id || word.word?.id || `temp-${index}`;
+                      return (
+                        <motion.div
+                          key={`${wordId}-${word.bookTitle}`}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: index * 0.1 }}
+                        >
+                          <WordCard
+                            word={word}
+                            onRemove={handleRemoveWord}
+                            onClick={(clickedWord) => {
+                              const wordText = clickedWord.word?.word || clickedWord.wordString || '';
+                              onSearchWord(wordText);
+                              setIsOpen(false);
+                            }}
+                          />
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </motion.div>
           </>
