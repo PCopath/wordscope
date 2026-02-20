@@ -303,15 +303,26 @@ export async function getBookWords(userId: string, bookId: string): Promise<Save
   return transformedData
 }
 
-export async function removeWordFromNotebook(userId: string, word: string, bookTitle: string): Promise<void> {
+export async function removeWordFromNotebook(id: string): Promise<void> {
   const supabase = createClient()
-  
+
+  const { error } = await supabase
+    .from('saved_words')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    throw error
+  }
+}
+
+export async function clearAllWordsFromNotebook(userId: string): Promise<void> {
+  const supabase = createClient()
+
   const { error } = await supabase
     .from('saved_words')
     .delete()
     .eq('user_id', userId)
-    .eq('word', word)
-    .eq('book_title', bookTitle)
 
   if (error) {
     throw error

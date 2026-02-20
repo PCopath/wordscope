@@ -7,7 +7,7 @@ import { scaleIn } from '@/lib/animations';
 
 interface WordCardProps {
   word: SavedWord;
-  onRemove: (word: string, bookTitle: string) => void;
+  onRemove: (savedWord: SavedWord) => void;
   onClick: (word: SavedWord) => void;
 }
 
@@ -19,7 +19,7 @@ export default function WordCard({ word, onRemove, onClick }: WordCardProps) {
 
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onRemove(wordText, word.bookTitle);
+    onRemove(word);
   };
 
   const handleClick = () => {

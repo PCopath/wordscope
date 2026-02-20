@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useLearningContext } from '@/context/LearningContext';
 import { saveWordToNotebook, isWordSaved } from '@/lib/supabase/saved-words';
 import { DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE, SourceLanguageCode, TargetLanguageCode } from '@/lib/constants/languages';
+import { notebookEvents } from '@/lib/events';
 
 interface WordHeaderProps {
   word: string;
@@ -129,6 +130,21 @@ export default function WordHeader({
         });
         setIsSaved(true);
         onWordSaved?.(savedWord);
+        // Dispatch with full word data so the panel can update instantly (no re-fetch needed)
+        notebookEvents.dispatch({
+          ...savedWord,
+          word: {
+            id: savedWord.wordId || '',
+            word,
+            translation,
+            allDefinitions: definitions,
+            aiExampleSentences: exampleSentences?.slice(0, 3),
+            sourceLanguageCode: sourceLanguageCode || DEFAULT_SOURCE_LANGUAGE,
+            targetLanguageCode: targetLanguageCode || DEFAULT_TARGET_LANGUAGE,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        });
       }
     } catch {
       alert('An error occurred while saving the word.');

@@ -7,7 +7,7 @@ import { SavedWord } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { notebookEvents } from '@/lib/events';
 import { useAuth } from '@/context/AuthContext';
-import { getNotebookWords } from '@/lib/supabase/saved-words';
+import { getNotebookWords, removeWordFromNotebook } from '@/lib/supabase/saved-words';
 import WordCard from './WordCard';
 import { slideInLeft, slideInUp, fadeInUp, smoothTransition } from '@/lib/animations';
 
@@ -59,17 +59,35 @@ export default function NotebookPanel({ onSearchWord, bookTitle }: NotebookPanel
 
   useEffect(() => {
     if (isClient) {
-      const cleanup = notebookEvents.listen(loadWords);
+      const cleanup = notebookEvents.listen((newWord) => {
+        if (newWord) {
+          // Instantly add the new word to state — no Supabase re-fetch needed
+          setSavedWords(prev => {
+            if (prev.some(w => w.id === newWord.id)) return prev; // avoid duplicate
+            const shouldInclude = !bookTitle || newWord.bookTitle === bookTitle;
+            return shouldInclude ? [newWord, ...prev] : prev;
+          });
+        } else {
+          loadWords(); // full reload for delete/clear events
+        }
+      });
       return cleanup;
     }
-  }, [isClient, loadWords]);
+  }, [isClient, loadWords, bookTitle]);
 
-  const handleRemoveWord = (word: string, bookTitle: string) => {
-    clientStorage.removeFromNotebook(word, bookTitle);
-    setSavedWords(prev => prev.filter(w => {
-      const wordText = w.word?.word || w.wordString || '';
-      return !(wordText === word && w.bookTitle === bookTitle);
-    }));
+  const handleRemoveWord = async (savedWord: SavedWord) => {
+    const wordText = savedWord.word?.word || savedWord.wordString || '';
+    setSavedWords(prev => prev.filter(w => w !== savedWord));
+
+    if (user && savedWord.id) {
+      try {
+        await removeWordFromNotebook(savedWord.id);
+      } catch {
+        loadWords();
+      }
+    } else {
+      clientStorage.removeFromNotebook(wordText, savedWord.bookTitle);
+    }
   };
 
   const handleViewAll = () => {
@@ -229,17 +247,34 @@ export function NotebookPanelMobile({ onSearchWord, bookTitle }: NotebookPanelPr
 
   useEffect(() => {
     if (isClient) {
-      const cleanup = notebookEvents.listen(loadWords);
+      const cleanup = notebookEvents.listen((newWord) => {
+        if (newWord) {
+          setSavedWords(prev => {
+            if (prev.some(w => w.id === newWord.id)) return prev;
+            const shouldInclude = !bookTitle || newWord.bookTitle === bookTitle;
+            return shouldInclude ? [newWord, ...prev] : prev;
+          });
+        } else {
+          loadWords();
+        }
+      });
       return cleanup;
     }
-  }, [isClient, loadWords]);
+  }, [isClient, loadWords, bookTitle]);
 
-  const handleRemoveWord = (word: string, bookTitle: string) => {
-    clientStorage.removeFromNotebook(word, bookTitle);
-    setSavedWords(prev => prev.filter(w => {
-      const wordText = w.word?.word || w.wordString || '';
-      return !(wordText === word && w.bookTitle === bookTitle);
-    }));
+  const handleRemoveWord = async (savedWord: SavedWord) => {
+    const wordText = savedWord.word?.word || savedWord.wordString || '';
+    setSavedWords(prev => prev.filter(w => w !== savedWord));
+
+    if (user && savedWord.id) {
+      try {
+        await removeWordFromNotebook(savedWord.id);
+      } catch {
+        loadWords();
+      }
+    } else {
+      clientStorage.removeFromNotebook(wordText, savedWord.bookTitle);
+    }
   };
 
   if (!isClient || savedWords.length === 0) {

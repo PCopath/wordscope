@@ -7,7 +7,7 @@ import { SavedWord } from '@/types';
 import { clientStorage } from '@/lib/db';
 import { notebookEvents } from '@/lib/events';
 import { useAuth } from '@/context/AuthContext';
-import { getNotebookWords, removeWordFromNotebook } from '@/lib/supabase/saved-words';
+import { getNotebookWords, removeWordFromNotebook, clearAllWordsFromNotebook } from '@/lib/supabase/saved-words';
 import WordCard from '@/components/notebook/WordCard';
 import WordDetailModal from '@/components/notebook/WordDetailModal';
 import { fadeInUp } from '@/lib/animations';
@@ -73,7 +73,16 @@ export default function NotebookPage() {
 
   useEffect(() => {
     if (isClient) {
-      const cleanup = notebookEvents.listen(loadWords);
+      const cleanup = notebookEvents.listen((newWord) => {
+        if (newWord) {
+          setSavedWords(prev => {
+            if (prev.some(w => w.id === newWord.id)) return prev;
+            return [newWord, ...prev];
+          });
+        } else {
+          loadWords();
+        }
+      });
       return cleanup;
     }
   }, [isClient, loadWords]);
@@ -99,30 +108,20 @@ export default function NotebookPage() {
     setFilteredWords(filtered);
   }, [savedWords, selectedBook, searchTerm]);
 
-  const handleRemoveWord = async (word: string, bookTitle: string) => {
-    if (user) {
-      // Remove from Supabase for authenticated users
+  const handleRemoveWord = async (savedWord: SavedWord) => {
+    const wordText = savedWord.word?.word || savedWord.wordString || '';
+    // Optimistically update UI
+    setSavedWords(prev => prev.filter(w => w !== savedWord));
+
+    if (user && savedWord.id) {
       try {
-        await removeWordFromNotebook(user.id, word, bookTitle);
-        setSavedWords(prev => prev.filter(w => {
-          const wordText = w.word?.word || w.wordString || '';
-          return !(wordText === word && w.bookTitle === bookTitle);
-        }));
+        await removeWordFromNotebook(savedWord.id);
       } catch {
-        // Fallback to localStorage
-        clientStorage.removeFromNotebook(word, bookTitle);
-        setSavedWords(prev => prev.filter(w => {
-          const wordText = w.word?.word || w.wordString || '';
-          return !(wordText === word && w.bookTitle === bookTitle);
-        }));
+        // Rollback on failure
+        loadWords();
       }
     } else {
-      // Remove from localStorage for non-authenticated users
-      clientStorage.removeFromNotebook(word, bookTitle);
-      setSavedWords(prev => prev.filter(w => {
-        const wordText = w.word?.word || w.wordString || '';
-        return !(wordText === word && w.bookTitle === bookTitle);
-      }));
+      clientStorage.removeFromNotebook(wordText, savedWord.bookTitle);
     }
   };
 
@@ -136,11 +135,19 @@ export default function NotebookPage() {
     setSelectedWord(null);
   };
 
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
     if (confirm('Are you sure you want to delete all words?')) {
-      clientStorage.clearNotebook();
       setSavedWords([]);
       setFilteredWords([]);
+      if (user) {
+        try {
+          await clearAllWordsFromNotebook(user.id);
+        } catch {
+          loadWords();
+        }
+      } else {
+        clientStorage.clearNotebook();
+      }
     }
   };
 
