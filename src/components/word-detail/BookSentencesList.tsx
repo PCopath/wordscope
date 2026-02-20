@@ -71,12 +71,18 @@ export default function BookSentencesList({
     );
   }
 
-  const highlightWord = (sentence: string, word: string) => {
-    const regex = new RegExp(`\\b(${word})\\b`, 'gi');
+  const highlightWord = (sentence: string, searchWord: string, allowSuffix = false) => {
+    const escaped = searchWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Use Unicode-aware boundaries (\p{L} matches any Unicode letter, including Turkish chars)
+    // allowSuffix=true: match the stem even when followed by letters (Turkish agglutinative suffixes)
+    const pattern = allowSuffix
+      ? `(?<![\\p{L}\\p{M}])(${escaped})`
+      : `(?<![\\p{L}\\p{M}])(${escaped})(?![\\p{L}\\p{M}])`;
+    const regex = new RegExp(pattern, 'giu');
     const parts = sentence.split(regex);
 
     return parts.map((part, index) => {
-      if (part.toLowerCase() === word.toLowerCase()) {
+      if (part.toLowerCase() === searchWord.toLowerCase()) {
         return (
           <Highlighter key={index} color="orange">
             {part}
@@ -174,7 +180,7 @@ export default function BookSentencesList({
                         {/* Translation if exists */}
                         {translation && (
                           <p className="text-muted-foreground text-xs md:text-sm leading-relaxed italic break-words">
-                            {wordTranslation ? highlightWord(translation, wordTranslation) : translation}
+                            {wordTranslation ? highlightWord(translation, wordTranslation, true) : translation}
                           </p>
                         )}
                       </div>
