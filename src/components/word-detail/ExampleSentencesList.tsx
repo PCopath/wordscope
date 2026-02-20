@@ -10,9 +10,10 @@ import Highlighter from '@/components/ui/Highlighter';
 interface ExampleSentencesListProps {
   exampleSentences: string[];
   word: string;
+  wordTranslation?: string;
 }
 
-export default function ExampleSentencesList({ exampleSentences, word }: ExampleSentencesListProps) {
+export default function ExampleSentencesList({ exampleSentences, word, wordTranslation }: ExampleSentencesListProps) {
   const { sourceLanguage } = useLearningContext();
   
   // Ensure voices are loaded (some browsers load voices asynchronously)
@@ -268,7 +269,7 @@ export default function ExampleSentencesList({ exampleSentences, word }: Example
 
                     {targetTranslation && (
                       <p className="text-muted-foreground text-sm leading-relaxed italic">
-                        {targetTranslation}
+                        {wordTranslation ? highlightWord(targetTranslation, wordTranslation) : targetTranslation}
                       </p>
                     )}
                   </div>

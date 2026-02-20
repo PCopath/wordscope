@@ -10,6 +10,7 @@ import {
 } from '@/lib/rate-limit';
 import { LANGUAGE_DETAILS } from '@/lib/constants/languages';
 import { logger } from '@/lib/logger';
+import { getSessionFromRequest } from '@/lib/supabase/api-auth';
 
 // Input validation schema
 const examplesSchema = z.object({
@@ -28,6 +29,12 @@ export async function POST(request: NextRequest) {
 
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
+    }
+
+    // Auth check (cookie-based, no network call)
+    const session = await getSessionFromRequest(request);
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Parse and validate input
@@ -269,19 +276,16 @@ async function processGeneratedText(
     sentences = [...sentences, ...fallback.slice(0, count - sentences.length)];
   }
 
-  // Translate examples to target language
-  const examplesWithTranslation: string[] = [];
+  // Translate all examples in parallel (one batch, not sequential)
+  const translations = await Promise.allSettled(
+    sentences.map(sentence => translateText(sentence, targetLang, sourceLang))
+  );
 
-  for (const sentence of sentences) {
-    const translation = await translateText(sentence, targetLang, sourceLang);
-    if (translation) {
-      examplesWithTranslation.push(`${sentence}\n${translation}`);
-    } else {
-      examplesWithTranslation.push(sentence);
-    }
-  }
-
-  return examplesWithTranslation;
+  return sentences.map((sentence, i) => {
+    const result = translations[i];
+    const translation = result.status === 'fulfilled' ? result.value : null;
+    return translation ? `${sentence}\n${translation}` : sentence;
+  });
 }
 
 // Translate text

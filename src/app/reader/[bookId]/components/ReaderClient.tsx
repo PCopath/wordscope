@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Book } from '@/types/supabase'
 import { ReaderState, SearchResult, SavedWord } from '@/types'
 import { updateReaderUrl, findSentencesWithWord } from '@/lib/reader-utils'
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db'
-import { getWordDefinitions, translateWithGoogle, generateExamples, WordDefinition } from '@/lib/api'
+import { getWordDefinitions, translateWithGoogle, generateExamples, batchTranslateWithGoogle, WordDefinition } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
 import { useLearningContext } from '@/context/LearningContext'
 import { getNotebookWords } from '@/lib/supabase/saved-words'
@@ -18,6 +18,44 @@ import PageNavigation from './PageNavigation'
 import WordSelectionPopup from './WordSelectionPopup'
 import { WordDetailCard } from '@/components/word-detail'
 import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook'
+
+// Translates a page of sentences using batch API — uncached ones translated in one request
+async function translateSentences(
+  sentences: { sentence: string; pageNumber: number }[],
+  targetLang: string,
+  sourceLang: string,
+  cache: Map<string, string>,
+  setCache: React.Dispatch<React.SetStateAction<Map<string, string>>>
+): Promise<{ sentence: string; pageNumber: number }[]> {
+  const uncached = sentences.filter(s => !cache.has(s.sentence))
+
+  let newTranslations: string[] = []
+  if (uncached.length > 0) {
+    try {
+      const result = await batchTranslateWithGoogle(
+        uncached.map(s => s.sentence),
+        targetLang,
+        sourceLang
+      )
+      newTranslations = result.translatedTexts
+      setCache(prev => {
+        const next = new Map(prev)
+        uncached.forEach((s, i) => { if (newTranslations[i]) next.set(s.sentence, newTranslations[i]) })
+        return next
+      })
+    } catch {
+      newTranslations = uncached.map(() => '')
+    }
+  }
+
+  return sentences.map(sd => {
+    const cached = cache.get(sd.sentence)
+    if (cached) return { sentence: `${sd.sentence}\n${cached}`, pageNumber: sd.pageNumber }
+    const idx = uncached.findIndex(u => u.sentence === sd.sentence)
+    const translated = idx !== -1 ? newTranslations[idx] : ''
+    return { sentence: translated ? `${sd.sentence}\n${translated}` : sd.sentence, pageNumber: sd.pageNumber }
+  })
+}
 
 interface ReaderClientProps {
   book: Book
@@ -310,82 +348,44 @@ export default function ReaderClient({
         wordDefinitions = existingWord.allDefinitions || []
         exampleSentences = existingWord.aiExampleSentences || []
       } else {
-        // Word not in database - fetch from API
-        
-        // Get translation
+        // Word not in database - fetch translation, definitions and examples in parallel
         const wordLower = word.toLowerCase()
         const mockData = mockWordData[wordLower]
-        
-        if (mockData?.translation) {
-          translation = mockData.translation
-        } else {
-          try {
-            const result = await translateWithGoogle(word, targetLanguage, sourceLanguage)
-            translation = result.translatedText
-          } catch {
-            translation = `${word}: translation not found`
-          }
-        }
-        
-        // Get word definitions
-        try {
-          const wordDetails = await getWordDefinitions(word, sourceLanguage, targetLanguage)
-          wordDefinitions = wordDetails.definitions.map((def, index) => ({
-            ...def,
-            translation: wordDetails.translations[index]
-          }))
-        } catch {
-          wordDefinitions = []
-        }
-        
-        // Generate AI sentences if not available (only if not in database)
-        if (mockExamples[wordLower]) {
-          exampleSentences = mockExamples[wordLower]
-        } else {
-          try {
-            const result = await generateExamples(word, 3, undefined, sourceLanguage, targetLanguage)
-            exampleSentences = result.examples
-          } catch {
-            exampleSentences = []
-          }
-        }
+
+        const [translationResult, definitionsResult, examplesResult] = await Promise.allSettled([
+          mockData?.translation
+            ? Promise.resolve({ translatedText: mockData.translation, sourceLanguage, targetLanguage })
+            : translateWithGoogle(word, targetLanguage, sourceLanguage),
+          getWordDefinitions(word, sourceLanguage, targetLanguage),
+          mockExamples[wordLower]
+            ? Promise.resolve({ examples: mockExamples[wordLower] })
+            : generateExamples(word, 3, undefined, sourceLanguage, targetLanguage),
+        ])
+
+        translation = translationResult.status === 'fulfilled'
+          ? translationResult.value.translatedText
+          : `${word}: translation not found`
+
+        wordDefinitions = definitionsResult.status === 'fulfilled'
+          ? definitionsResult.value.definitions.map((def, index) => ({
+              ...def,
+              translation: definitionsResult.value.translations[index]
+            }))
+          : []
+
+        exampleSentences = examplesResult.status === 'fulfilled'
+          ? examplesResult.value.examples
+          : []
       }
       
-      // Translate book sentences (only current page)
+      // Translate book sentences (only current page) — batch translate uncached ones
       const startIndex = (initialPage - 1) * sentencesPerPage
       const endIndex = startIndex + sentencesPerPage
       const currentPageSentences = allSentences.slice(startIndex, endIndex)
-      
-      const bookSentencesWithTranslation: { sentence: string; pageNumber: number }[] = []
-      
-      for (const sentenceData of currentPageSentences) {
-        const cacheKey = sentenceData.sentence
-        
-        if (translationCache.has(cacheKey)) {
-          const cachedTranslation = translationCache.get(cacheKey)!
-          bookSentencesWithTranslation.push({
-            sentence: `${sentenceData.sentence}\n${cachedTranslation}`,
-            pageNumber: sentenceData.pageNumber
-          })
-        } else {
-          try {
-            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage)
-            const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`
-            
-            setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText))
-            
-            bookSentencesWithTranslation.push({
-              sentence: combinedSentence,
-              pageNumber: sentenceData.pageNumber
-            })
-          } catch {
-            bookSentencesWithTranslation.push({
-              sentence: sentenceData.sentence,
-              pageNumber: sentenceData.pageNumber
-            })
-          }
-        }
-      }
+
+      const bookSentencesWithTranslation = await translateSentences(
+        currentPageSentences, targetLanguage, sourceLanguage, translationCache, setTranslationCache
+      )
 
       const totalPages = Math.ceil(allSentences.length / sentencesPerPage)
       
@@ -423,37 +423,10 @@ export default function ReaderClient({
       const startIndex = (newPage - 1) * sentencesPerPage
       const endIndex = startIndex + sentencesPerPage
       const currentPageSentences = allBookSentences.slice(startIndex, endIndex)
-      
-      const bookSentencesWithTranslation: { sentence: string; pageNumber: number }[] = []
-      
-      for (const sentenceData of currentPageSentences) {
-        const cacheKey = sentenceData.sentence
-        
-        if (translationCache.has(cacheKey)) {
-          const cachedTranslation = translationCache.get(cacheKey)!
-          bookSentencesWithTranslation.push({
-            sentence: `${sentenceData.sentence}\n${cachedTranslation}`,
-            pageNumber: sentenceData.pageNumber
-          })
-        } else {
-          try {
-            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage)
-            const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`
-            
-            setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText))
-            
-            bookSentencesWithTranslation.push({
-              sentence: combinedSentence,
-              pageNumber: sentenceData.pageNumber
-            })
-          } catch {
-            bookSentencesWithTranslation.push({
-              sentence: sentenceData.sentence,
-              pageNumber: sentenceData.pageNumber
-            })
-          }
-        }
-      }
+
+      const bookSentencesWithTranslation = await translateSentences(
+        currentPageSentences, targetLanguage, sourceLanguage, translationCache, setTranslationCache
+      )
 
       const updatedResult: SearchResult = {
         ...wordSearchResult,

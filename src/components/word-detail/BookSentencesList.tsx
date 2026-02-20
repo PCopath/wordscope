@@ -10,6 +10,7 @@ import Highlighter from '@/components/ui/Highlighter';
 interface BookSentencesListProps {
   bookSentences: SentenceWithPage[];
   word: string;
+  wordTranslation?: string;
   currentPage: number;
   totalPages: number;
   onPageChange?: (page: number) => void;
@@ -17,11 +18,12 @@ interface BookSentencesListProps {
   onShowInBook?: (pageNumber: number, word: string) => void; // Callback to show in main page PDF viewer
 }
 
-export default function BookSentencesList({ 
-  bookSentences, 
-  word, 
-  currentPage, 
-  totalPages, 
+export default function BookSentencesList({
+  bookSentences,
+  word,
+  wordTranslation,
+  currentPage,
+  totalPages,
   onPageChange,
   bookId,
   onShowInBook
@@ -172,7 +174,7 @@ export default function BookSentencesList({
                         {/* Translation if exists */}
                         {translation && (
                           <p className="text-muted-foreground text-xs md:text-sm leading-relaxed italic break-words">
-                            {highlightWord(translation, word)}
+                            {wordTranslation ? highlightWord(translation, wordTranslation) : translation}
                           </p>
                         )}
                       </div>

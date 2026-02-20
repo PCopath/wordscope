@@ -7,10 +7,12 @@ import {
   createRateLimitResponse,
 } from '@/lib/rate-limit';
 import { logger } from '@/lib/logger';
+import { getSessionFromRequest } from '@/lib/supabase/api-auth';
 
-// Input validation schema
+// Input validation schema — supports single text OR batch texts array
 const translateSchema = z.object({
-  text: z.string().min(1).max(5000, 'Text must be 5000 characters or less'),
+  text: z.string().min(1).max(5000, 'Text must be 5000 characters or less').optional(),
+  texts: z.array(z.string().min(1).max(5000)).min(1).max(20).optional(),
   targetLang: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/, 'Invalid language code format'),
   sourceLang: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/, 'Invalid language code format').optional(),
 });
@@ -23,6 +25,12 @@ export async function POST(request: NextRequest) {
 
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
+    }
+
+    // Auth check (cookie-based, no network call)
+    const session = await getSessionFromRequest(request);
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Parse and validate input
@@ -42,7 +50,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { text, targetLang, sourceLang = 'auto' } = validationResult.data;
+    const { text, texts, targetLang, sourceLang = 'auto' } = validationResult.data;
+
+    if (!text && !texts) {
+      return NextResponse.json({ error: 'Either text or texts must be provided' }, { status: 400 });
+    }
 
     // Get API key from environment (server-side only)
     const apiKey = process.env.TRANSLATE_API_KEY;
@@ -55,7 +67,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Call Google Translate API
+    // Build q param: batch if texts[], single if text
+    const qValue = texts ?? text as string;
+
+    // Call Google Translate API — supports both single string and array
     const response = await fetch(
       `https://translation.googleapis.com/language/translate/v2?key=${apiKey}`,
       {
@@ -64,7 +79,7 @@ export async function POST(request: NextRequest) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          q: text,
+          q: qValue,
           target: targetLang,
           source: sourceLang === 'auto' ? undefined : sourceLang,
           format: 'text',
@@ -74,8 +89,6 @@ export async function POST(request: NextRequest) {
 
     if (!response.ok) {
       logger.error(`[API] Google Translate error: ${response.status}`);
-
-      // Don't expose API error details to client
       return NextResponse.json(
         { error: 'Translation service error. Please try again later.' },
         { status: 500 }
@@ -83,28 +96,37 @@ export async function POST(request: NextRequest) {
     }
 
     const data = await response.json();
+    const translations = data.data.translations as { translatedText: string; detectedSourceLanguage?: string }[];
 
-    // Return translated text with rate limit headers
+    const rateLimitHeaders = {
+      'X-RateLimit-Limit': rateLimitResult.limit.toString(),
+      'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
+      'X-RateLimit-Reset': rateLimitResult.reset.toString(),
+    };
+
+    // Batch response
+    if (texts) {
+      return NextResponse.json(
+        {
+          translatedTexts: translations.map(t => t.translatedText),
+          sourceLanguage: translations[0]?.detectedSourceLanguage || sourceLang,
+          targetLanguage: targetLang,
+        },
+        { status: 200, headers: rateLimitHeaders }
+      );
+    }
+
+    // Single response (backward compatible)
     return NextResponse.json(
       {
-        translatedText: data.data.translations[0].translatedText,
-        sourceLanguage: data.data.translations[0].detectedSourceLanguage || sourceLang,
+        translatedText: translations[0].translatedText,
+        sourceLanguage: translations[0].detectedSourceLanguage || sourceLang,
         targetLanguage: targetLang,
       },
-      {
-        status: 200,
-        headers: {
-          'X-RateLimit-Limit': rateLimitResult.limit.toString(),
-          'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
-          'X-RateLimit-Reset': rateLimitResult.reset.toString(),
-        },
-      }
+      { status: 200, headers: rateLimitHeaders }
     );
   } catch (error) {
-    // Log error server-side only
     logger.error('[API] Translation error:', error);
-
-    // Return generic error to client (don't expose internals)
     return NextResponse.json(
       { error: 'An unexpected error occurred. Please try again later.' },
       { status: 500 }

@@ -93,6 +93,7 @@ export default function WordDetailModal({ word, isOpen, onClose }: WordDetailMod
                       <BookSentencesList
                         bookSentences={bookSentences}
                         word={wordText}
+                        wordTranslation={translation}
                         currentPage={1}
                         totalPages={1}
                         onPageChange={() => {}}
@@ -107,7 +108,7 @@ export default function WordDetailModal({ word, isOpen, onClose }: WordDetailMod
                         <span className="w-1 h-6 bg-blue-500 rounded-full"></span>
                         AI Example Sentences
                       </h3>
-                      <ExampleSentencesList exampleSentences={aiExampleSentences} word={wordText} />
+                      <ExampleSentencesList exampleSentences={aiExampleSentences} word={wordText} wordTranslation={translation} />
                     </div>
                   )}
 

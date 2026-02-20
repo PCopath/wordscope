@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import UploadSection from '@/components/upload/UploadSection';
 import { WordDetailCard } from '@/components/word-detail';
 import { NotebookPanel, NotebookPanelMobile } from '@/components/notebook';
@@ -10,7 +10,7 @@ import { BookData, SearchResult, WordDefinition, SavedWord, ReaderState } from '
 import { Book } from '@/types/supabase';
 import { findSentencesWithWord } from '@/lib/pdf';
 import { clientStorage, mockWordData, mockExamples } from '@/lib/db';
-import { getWordDefinitions, translateWithGoogle, generateExamples } from '@/lib/api';
+import { getWordDefinitions, translateWithGoogle, generateExamples, batchTranslateWithGoogle } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useLearningContext } from '@/context/LearningContext';
 import { getNotebookWords } from '@/lib/supabase/saved-words';
@@ -21,6 +21,44 @@ import ReaderToolbar from '../reader/[bookId]/components/ReaderToolbar';
 import SearchOverlay from '../reader/[bookId]/components/SearchOverlay';
 import PageNavigation from '../reader/[bookId]/components/PageNavigation';
 import WordSelectionPopup from '../reader/[bookId]/components/WordSelectionPopup';
+
+// Translates a page of sentences using batch API — uncached ones translated in one request
+async function translateSentences(
+  sentences: { sentence: string; pageNumber: number }[],
+  targetLang: string,
+  sourceLang: string,
+  cache: Map<string, string>,
+  setCache: React.Dispatch<React.SetStateAction<Map<string, string>>>
+): Promise<{ sentence: string; pageNumber: number }[]> {
+  const uncached = sentences.filter(s => !cache.has(s.sentence));
+
+  let newTranslations: string[] = [];
+  if (uncached.length > 0) {
+    try {
+      const result = await batchTranslateWithGoogle(
+        uncached.map(s => s.sentence),
+        targetLang,
+        sourceLang
+      );
+      newTranslations = result.translatedTexts;
+      setCache(prev => {
+        const next = new Map(prev);
+        uncached.forEach((s, i) => { if (newTranslations[i]) next.set(s.sentence, newTranslations[i]); });
+        return next;
+      });
+    } catch {
+      newTranslations = uncached.map(() => '');
+    }
+  }
+
+  return sentences.map(sd => {
+    const cached = cache.get(sd.sentence);
+    if (cached) return { sentence: `${sd.sentence}\n${cached}`, pageNumber: sd.pageNumber };
+    const idx = uncached.findIndex(u => u.sentence === sd.sentence);
+    const translated = idx !== -1 ? newTranslations[idx] : '';
+    return { sentence: translated ? `${sd.sentence}\n${translated}` : sd.sentence, pageNumber: sd.pageNumber };
+  });
+}
 
 // Helper: BookData → Book conversion
 function convertBookDataToBook(bookData: BookData, signedUrl?: string): Book | null {
@@ -341,38 +379,9 @@ export default function AppPage() {
           const endIndex = startIndex + sentencesPerPage;
           const currentPageSentences = allSentences.slice(startIndex, endIndex);
           
-          const bookSentencesWithTranslation: { sentence: string; pageNumber: number }[] = [];
-          
-          for (const sentenceData of currentPageSentences) {
-            const cacheKey = sentenceData.sentence;
-            
-            if (translationCache.has(cacheKey)) {
-              const cachedTranslation = translationCache.get(cacheKey)!;
-              bookSentencesWithTranslation.push({
-                sentence: `${sentenceData.sentence}\n${cachedTranslation}`,
-                pageNumber: sentenceData.pageNumber
-              });
-            } else {
-              try {
-                const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage);
-                const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
-                
-                setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
-                
-                bookSentencesWithTranslation.push({
-                  sentence: combinedSentence,
-                  pageNumber: sentenceData.pageNumber
-                });
-              } catch {
-                bookSentencesWithTranslation.push({
-                  sentence: sentenceData.sentence,
-                  pageNumber: sentenceData.pageNumber
-                });
-              }
-            }
-          }
-          
-          bookSentencesToUse = bookSentencesWithTranslation;
+          bookSentencesToUse = await translateSentences(
+            currentPageSentences, targetLanguage, sourceLanguage, translationCache, setTranslationCache
+          );
         }
         
         const updatedCachedResult: SearchResult = {
@@ -409,76 +418,43 @@ export default function AppPage() {
         wordDefinitions = existingWord.allDefinitions || [];
         exampleSentences = existingWord.aiExampleSentences || [];
       } else {
+        // Fetch translation, definitions and examples in parallel
         const wordLower = word.toLowerCase();
         const mockData = mockWordData[wordLower];
-        
-        if (mockData?.translation) {
-          translation = mockData.translation;
-        } else {
-          try {
-            const result = await translateWithGoogle(word, targetLanguage, sourceLanguage);
-            translation = result.translatedText;
-            } catch {
-              translation = `${word}: translation not found`;
-            }
-        }
-        
-        try {
-          const wordDetails = await getWordDefinitions(word, sourceLanguage, targetLanguage);
-          wordDefinitions = wordDetails.definitions.map((def, index) => ({
-            ...def,
-            translation: wordDetails.translations[index]
-          }));
-        } catch {
-          wordDefinitions = [];
-        }
-        
-        if (mockExamples[wordLower]) {
-          exampleSentences = mockExamples[wordLower];
-        } else {
-          try {
-            const result = await generateExamples(word, 3, undefined, sourceLanguage, targetLanguage);
-            exampleSentences = result.examples;
-          } catch {
-            exampleSentences = [];
-          }
-        }
+
+        const [translationResult, definitionsResult, examplesResult] = await Promise.allSettled([
+          mockData?.translation
+            ? Promise.resolve({ translatedText: mockData.translation, sourceLanguage, targetLanguage })
+            : translateWithGoogle(word, targetLanguage, sourceLanguage),
+          getWordDefinitions(word, sourceLanguage, targetLanguage),
+          mockExamples[wordLower]
+            ? Promise.resolve({ examples: mockExamples[wordLower] })
+            : generateExamples(word, 3, undefined, sourceLanguage, targetLanguage),
+        ]);
+
+        translation = translationResult.status === 'fulfilled'
+          ? translationResult.value.translatedText
+          : `${word}: translation not found`;
+
+        wordDefinitions = definitionsResult.status === 'fulfilled'
+          ? definitionsResult.value.definitions.map((def, index) => ({
+              ...def,
+              translation: definitionsResult.value.translations[index]
+            }))
+          : [];
+
+        exampleSentences = examplesResult.status === 'fulfilled'
+          ? examplesResult.value.examples
+          : [];
       }
-      
+
       const startIndex = (initialPage - 1) * sentencesPerPage;
       const endIndex = startIndex + sentencesPerPage;
       const currentPageSentences = allSentences.slice(startIndex, endIndex);
-      
-      const bookSentencesWithTranslation: { sentence: string; pageNumber: number }[] = [];
-      
-      for (const sentenceData of currentPageSentences) {
-        const cacheKey = sentenceData.sentence;
-        
-        if (translationCache.has(cacheKey)) {
-          const cachedTranslation = translationCache.get(cacheKey)!;
-          bookSentencesWithTranslation.push({
-            sentence: `${sentenceData.sentence}\n${cachedTranslation}`,
-            pageNumber: sentenceData.pageNumber
-          });
-        } else {
-          try {
-            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage);
-            const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
-            
-            setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
-            
-            bookSentencesWithTranslation.push({
-              sentence: combinedSentence,
-              pageNumber: sentenceData.pageNumber
-            });
-          } catch {
-            bookSentencesWithTranslation.push({
-              sentence: sentenceData.sentence,
-              pageNumber: sentenceData.pageNumber
-            });
-          }
-        }
-      }
+
+      const bookSentencesWithTranslation = await translateSentences(
+        currentPageSentences, targetLanguage, sourceLanguage, translationCache, setTranslationCache
+      );
 
       const totalPages = Math.ceil(allSentences.length / sentencesPerPage);
       
@@ -548,36 +524,9 @@ export default function AppPage() {
       const endIndex = startIndex + sentencesPerPage;
       const currentPageSentences = sentencesToUse.slice(startIndex, endIndex);
       
-      const bookSentencesWithTranslation: { sentence: string; pageNumber: number }[] = [];
-      
-      for (const sentenceData of currentPageSentences) {
-        const cacheKey = sentenceData.sentence;
-        
-        if (translationCache.has(cacheKey)) {
-          const cachedTranslation = translationCache.get(cacheKey)!;
-          bookSentencesWithTranslation.push({
-            sentence: `${sentenceData.sentence}\n${cachedTranslation}`,
-            pageNumber: sentenceData.pageNumber
-          });
-        } else {
-          try {
-            const result = await translateWithGoogle(sentenceData.sentence, targetLanguage, sourceLanguage);
-            const combinedSentence = `${sentenceData.sentence}\n${result.translatedText}`;
-            
-            setTranslationCache(prev => new Map(prev).set(cacheKey, result.translatedText));
-            
-            bookSentencesWithTranslation.push({
-              sentence: combinedSentence,
-              pageNumber: sentenceData.pageNumber
-            });
-          } catch {
-            bookSentencesWithTranslation.push({
-              sentence: sentenceData.sentence,
-              pageNumber: sentenceData.pageNumber
-            });
-          }
-        }
-      }
+      const bookSentencesWithTranslation = await translateSentences(
+        currentPageSentences, targetLanguage, sourceLanguage, translationCache, setTranslationCache
+      );
 
       const updatedResult: SearchResult = {
         ...wordSearchResult,

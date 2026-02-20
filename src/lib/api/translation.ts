@@ -55,6 +55,40 @@ export async function translateWithGoogle(
   }
 }
 
+export interface BatchTranslationResponse {
+  translatedTexts: string[];
+  sourceLanguage: string;
+  targetLanguage: string;
+}
+
+// Batch translate multiple texts in a single Google Translate API call
+export async function batchTranslateWithGoogle(
+  texts: string[],
+  targetLang: string = 'tr',
+  sourceLang: string = 'en'
+): Promise<BatchTranslationResponse> {
+  if (texts.length === 0) return { translatedTexts: [], sourceLanguage: sourceLang, targetLanguage: targetLang };
+
+  const response = await fetch('/api/translate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ texts, targetLang, sourceLang }),
+  });
+
+  if (!response.ok) {
+    if (response.status === 429) throw new Error('Too many requests. Please wait a moment and try again.');
+    const errorData = await response.json();
+    throw new Error(errorData.error || 'Translation service error');
+  }
+
+  const data = await response.json();
+  return {
+    translatedTexts: data.translatedTexts,
+    sourceLanguage: data.sourceLanguage,
+    targetLanguage: data.targetLanguage,
+  };
+}
+
 // MyMemory API (Ücretsiz alternatif)
 export async function translateWithMyMemory(
   text: string, 

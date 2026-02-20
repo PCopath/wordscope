@@ -115,6 +115,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
           <BookSentencesList
             bookSentences={result.bookSentences}
             word={result.word}
+            wordTranslation={result.translation}
             currentPage={result.currentPage}
             totalPages={result.totalPages}
             onPageChange={onPageChange}
@@ -125,6 +126,7 @@ export default function WordDetailCard({ result, isLoading = false, onPageChange
           <ExampleSentencesList
             exampleSentences={result.exampleSentences}
             word={result.word}
+            wordTranslation={result.translation}
           />
 
           {result.bookSentences.length === 0 && result.exampleSentences.length === 0 && (
