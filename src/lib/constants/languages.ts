@@ -32,15 +32,22 @@ export interface LanguageDetail {
   name: string;
   nativeName: string;
   flag: string;
+  countryCode: string;
 }
 
 export const LANGUAGE_DETAILS: Record<string, LanguageDetail> = {
-  en: { name: 'English', nativeName: 'English', flag: '🇺🇸' },
-  tr: { name: 'Turkish', nativeName: 'Türkçe', flag: '🇹🇷' },
-  de: { name: 'German', nativeName: 'Deutsch', flag: '🇩🇪' },
-  fr: { name: 'French', nativeName: 'Français', flag: '🇫🇷' },
-  es: { name: 'Spanish', nativeName: 'Español', flag: '🇪🇸' },
-  it: { name: 'Italian', nativeName: 'Italiano', flag: '🇮🇹' },
-  pt: { name: 'Portuguese', nativeName: 'Português', flag: '🇵🇹' },
-  ru: { name: 'Russian', nativeName: 'Русский', flag: '🇷🇺' },
+  en: { name: 'English', nativeName: 'English', flag: '🇺🇸', countryCode: 'us' },
+  tr: { name: 'Turkish', nativeName: 'Türkçe', flag: '🇹🇷', countryCode: 'tr' },
+  de: { name: 'German', nativeName: 'Deutsch', flag: '🇩🇪', countryCode: 'de' },
+  fr: { name: 'French', nativeName: 'Français', flag: '🇫🇷', countryCode: 'fr' },
+  es: { name: 'Spanish', nativeName: 'Español', flag: '🇪🇸', countryCode: 'es' },
+  it: { name: 'Italian', nativeName: 'Italiano', flag: '🇮🇹', countryCode: 'it' },
+  pt: { name: 'Portuguese', nativeName: 'Português', flag: '🇵🇹', countryCode: 'pt' },
+  ru: { name: 'Russian', nativeName: 'Русский', flag: '🇷🇺', countryCode: 'ru' },
 };
+
+export function getFlagUrl(langCode: string, width: number = 40): string {
+  const detail = LANGUAGE_DETAILS[langCode];
+  if (!detail) return '';
+  return `https://flagcdn.com/w${width}/${detail.countryCode}.png`;
+}
