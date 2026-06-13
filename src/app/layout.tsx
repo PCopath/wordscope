@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { LearningContextProvider } from "@/context/LearningContext";
+import ServiceWorkerRegister from "@/app/components/ServiceWorkerRegister";
 
 // Swiss International Style uses Inter (grotesque sans-serif) for all typography
 const inter = Inter({
@@ -19,6 +20,7 @@ export const viewport = {
   maximumScale: 5,
   userScalable: true,
   viewportFit: 'cover',
+  themeColor: '#000000',
 }
 
 export const metadata: Metadata = {
@@ -83,6 +85,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://wordscopeai.com",
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "WordScope",
+  },
 };
 
 export default function RootLayout({
@@ -99,6 +106,7 @@ export default function RootLayout({
           paddingRight: 'env(safe-area-inset-right)',
         }}
       >
+        <ServiceWorkerRegister />
         <ThemeProvider>
           <AuthProvider>
             <LearningContextProvider>
