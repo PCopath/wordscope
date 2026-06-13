@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, FileText, CheckCircle, AlertCircle } from 'lucide-react';
 import { UploadBookProps, BookData } from '@/types';
 import { extractTextFromPDF } from '@/lib/pdf';
+import { validatePdfFile } from '@/lib/file-validation';
 import { clientStorage } from '@/lib/db';
 import { createBookWithPDF } from '@/lib/supabase/books';
 import { fadeInUp, scaleIn, smoothTransition } from '@/lib/animations';
@@ -32,8 +33,9 @@ export default function UploadSection({ onBookUploaded }: UploadBookProps) {
   }, [uploadedBook, isClient]);
 
   const handleFileUpload = async (file: File) => {
-    if (file.type !== 'application/pdf') {
-      setUploadError('Please upload only PDF files.');
+    const validation = await validatePdfFile(file);
+    if (!validation.valid) {
+      setUploadError(validation.error ?? 'Invalid file.');
       return;
     }
 

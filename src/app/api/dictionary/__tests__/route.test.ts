@@ -27,6 +27,11 @@ jest.mock('next/server', () => {
   };
 });
 
+// Mock auth — treat all requests as authenticated so route logic is exercised
+jest.mock('@/lib/supabase/api-auth', () => ({
+  getUserFromRequest: jest.fn(async () => ({ id: 'test-user-id' })),
+}));
+
 // Mock the logger
 jest.mock('@/lib/logger', () => ({
   logger: {

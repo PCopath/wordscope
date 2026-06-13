@@ -17,9 +17,21 @@ export default function ExampleSentences({ exampleSentences, word }: ExampleSent
 
   if (exampleSentences.length === 0) return null;
 
+  // Vurgulamayı güvenli şekilde yapar: ham HTML enjeksiyonu yerine React node döndürür.
+  // `word` regex'e girmeden önce kaçırılır (regex injection / ReDoS önlenir).
   const highlightWord = (text: string, word: string) => {
-    const regex = new RegExp(`\\b(${word})\\b`, 'gi');
-    return text.replace(regex, '<strong class="text-lg font-bold text-success">$1</strong>');
+    if (!word) return text;
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(\\b${escaped}\\b)`, 'gi');
+    return text.split(regex).map((part, index) =>
+      part.toLowerCase() === word.toLowerCase() ? (
+        <strong key={index} className="text-lg font-bold text-success">
+          {part}
+        </strong>
+      ) : (
+        part
+      )
+    );
   };
 
   return (
@@ -42,15 +54,13 @@ export default function ExampleSentences({ exampleSentences, word }: ExampleSent
             >
               {isClient ? (
                 <>
-                  <p 
-                    className="text-foreground leading-relaxed mb-2"
-                    dangerouslySetInnerHTML={{ __html: highlightWord(englishSentence, word) }}
-                  />
+                  <p className="text-foreground leading-relaxed mb-2">
+                    {highlightWord(englishSentence, word)}
+                  </p>
                   {turkishTranslation && (
-                    <p 
-                      className="text-muted-foreground text-sm italic leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: highlightWord(turkishTranslation, word) }}
-                    />
+                    <p className="text-muted-foreground text-sm italic leading-relaxed">
+                      {highlightWord(turkishTranslation, word)}
+                    </p>
                   )}
                 </>
               ) : (

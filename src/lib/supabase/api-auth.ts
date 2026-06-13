@@ -2,11 +2,15 @@ import { createServerClient } from '@supabase/ssr';
 import { NextRequest } from 'next/server';
 
 /**
- * Reads the Supabase session from request cookies without a network call.
- * Uses getSession() (local JWT decode, ~1-2ms) rather than getUser() (network call).
- * Sufficient for protecting API routes against unauthenticated access.
+ * Authenticates a request by validating the Supabase auth token.
+ *
+ * Uses getUser(), which revalidates the JWT against the Supabase Auth server,
+ * rather than getSession(), which only decodes the cookie locally and is NOT
+ * safe to trust on the server (the cookie could be forged/tampered). This
+ * prevents unauthenticated callers from forging a session cookie to abuse the
+ * paid API endpoints. Returns the authenticated user, or null if invalid.
  */
-export async function getSessionFromRequest(request: NextRequest) {
+export async function getUserFromRequest(request: NextRequest) {
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -22,6 +26,7 @@ export async function getSessionFromRequest(request: NextRequest) {
     }
   );
 
-  const { data: { session } } = await supabase.auth.getSession();
-  return session;
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error) return null;
+  return user;
 }

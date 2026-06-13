@@ -10,7 +10,7 @@ import {
 } from '@/lib/rate-limit';
 import { LANGUAGE_DETAILS } from '@/lib/constants/languages';
 import { logger } from '@/lib/logger';
-import { getSessionFromRequest } from '@/lib/supabase/api-auth';
+import { getUserFromRequest } from '@/lib/supabase/api-auth';
 
 // Input validation schema
 const examplesSchema = z.object({
@@ -32,8 +32,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Auth check (cookie-based, no network call)
-    const session = await getSessionFromRequest(request);
-    if (!session) {
+    const user = await getUserFromRequest(request);
+    if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

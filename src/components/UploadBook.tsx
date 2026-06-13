@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { BookOpen, CheckCircle, XCircle, FileText } from 'lucide-react';
 import { UploadBookProps, BookData } from '@/types';
 import { extractTextFromPDF } from '@/lib/pdf';
+import { validatePdfFile } from '@/lib/file-validation';
 import { clientStorage } from '@/lib/db';
 
 export default function UploadBook({ onBookUploaded }: UploadBookProps) {
@@ -29,8 +30,9 @@ export default function UploadBook({ onBookUploaded }: UploadBookProps) {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (file.type !== 'application/pdf') {
-      setUploadError('Please upload only PDF files.');
+    const validation = await validatePdfFile(file);
+    if (!validation.valid) {
+      setUploadError(validation.error ?? 'Invalid file.');
       return;
     }
 

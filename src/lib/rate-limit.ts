@@ -43,8 +43,12 @@ export interface RateLimitResult {
 }
 
 /**
- * Get client identifier from request
- * Uses X-Forwarded-For header (Vercel provides this) or a fallback
+ * Get client identifier from request.
+ *
+ * Uses only the client IP (from X-Forwarded-For / X-Real-IP, which Vercel sets).
+ * We intentionally do NOT mix in the User-Agent: it is fully client-controlled,
+ * so combining it would let an attacker reset their quota just by rotating the
+ * UA string on each request. Keying on IP alone keeps the limit enforceable.
  */
 export function getClientIdentifier(request: Request): string {
   // In Vercel, the real IP is in x-forwarded-for header
@@ -53,11 +57,7 @@ export function getClientIdentifier(request: Request): string {
 
   const ip = forwardedFor?.split(',')[0].trim() || realIp || 'unknown';
 
-  // Combine with user-agent for better uniqueness
-  const userAgent = request.headers.get('user-agent') || 'unknown';
-  const identifier = `${ip}-${userAgent}`;
-
-  return identifier;
+  return ip;
 }
 
 /**

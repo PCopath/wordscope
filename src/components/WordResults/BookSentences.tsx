@@ -36,11 +36,24 @@ export default function BookSentences({
 
   if (bookSentences.length === 0) return null;
 
+  // Vurgulamayı güvenli şekilde yapar: ham HTML enjeksiyonu yerine React node döndürür.
+  // `word` regex'e girmeden önce kaçırılır (regex injection / ReDoS önlenir).
   const highlightWord = (text: string, word: string) => {
-    const regex = new RegExp(`\\b(${word})\\b`, 'gi');
-    return text.replace(
-      regex, 
-      '<mark class="bg-red-600 text-white italic px-1.5 py-0.5 border border-black inline-block relative" style="clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)">$1</mark>'
+    if (!word) return text;
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(\\b${escaped}\\b)`, 'gi');
+    return text.split(regex).map((part, index) =>
+      part.toLowerCase() === word.toLowerCase() ? (
+        <mark
+          key={index}
+          className="bg-red-600 text-white italic px-1.5 py-0.5 border border-black inline-block relative"
+          style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)' }}
+        >
+          {part}
+        </mark>
+      ) : (
+        part
+      )
     );
   };
 
@@ -87,15 +100,13 @@ export default function BookSentences({
               
               {isClient ? (
                 <>
-                  <p 
-                    className="text-foreground leading-relaxed mb-2 pr-20"
-                    dangerouslySetInnerHTML={{ __html: highlightWord(englishSentence, word) }}
-                  />
+                  <p className="text-foreground leading-relaxed mb-2 pr-20">
+                    {highlightWord(englishSentence, word)}
+                  </p>
                   {turkishTranslation && (
-                    <p 
-                      className="text-muted-foreground text-sm italic leading-relaxed pr-20"
-                      dangerouslySetInnerHTML={{ __html: highlightWord(turkishTranslation, word) }}
-                    />
+                    <p className="text-muted-foreground text-sm italic leading-relaxed pr-20">
+                      {highlightWord(turkishTranslation, word)}
+                    </p>
                   )}
                 </>
               ) : (
