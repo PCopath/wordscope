@@ -5,6 +5,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { LearningContextProvider } from "@/context/LearningContext";
 import ServiceWorkerRegister from "@/app/components/ServiceWorkerRegister";
+import { Analytics } from "@vercel/analytics/next";
 
 // Swiss International Style uses Inter (grotesque sans-serif) for all typography
 const inter = Inter({
@@ -114,6 +115,7 @@ export default function RootLayout({
             </LearningContextProvider>
           </AuthProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
