@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-require-imports, @typescript-eslint/no-unused-vars */
 import '@testing-library/jest-dom';
 
 // Polyfill for Next.js Request/Response

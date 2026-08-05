@@ -1,7 +1,7 @@
 {
   "name": "wordscope",
   "version": "1.0.0",
-  "description": "İngilizce kitaplar için akıllı okuma yardımcısı",
+  "description": "AI-assisted reading and contextual vocabulary learning",
   "private": true,
   "icon": "/Cat_logo.png",
   "scripts": {
@@ -14,16 +14,14 @@
     "test:coverage": "jest --coverage"
   },
   "dependencies": {
-    "@google-cloud/vision": "^5.3.4",
     "@google/generative-ai": "^0.24.1",
     "@huggingface/inference": "^4.11.1",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.75.0",
     "@vercel/analytics": "^2.0.1",
-
     "framer-motion": "^12.23.24",
     "lucide-react": "^0.545.0",
-    "next": "15.5.9",
+    "next": "^16.3.0",
     "pdfjs-dist": "^5.4.296",
     "react": "19.1.0",
     "react-dom": "19.1.0",
@@ -31,7 +29,6 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.1",
@@ -41,7 +38,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.5.9",
+    "eslint-config-next": "^16.3.0",
     "jest": "^30.2.0",
     "jest-environment-jsdom": "^30.2.0",
     "tailwindcss": "^4",

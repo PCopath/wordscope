@@ -44,14 +44,19 @@ export async function uploadBookPDF(
     throw new Error(`PDF yüklenirken hata oluştu: ${error.message}`)
   }
 
-  // Public URL al
-  const { data: urlData } = supabase.storage
+  // Keep the bucket private and return a short-lived URL for the current session.
+  const { data: urlData, error: signedUrlError } = await supabase.storage
     .from(BUCKET_NAME)
-    .getPublicUrl(filePath)
+    .createSignedUrl(filePath, 3600)
+
+  if (signedUrlError) {
+    await supabase.storage.from(BUCKET_NAME).remove([filePath])
+    throw new Error(`PDF erişim bağlantısı oluşturulamadı: ${signedUrlError.message}`)
+  }
 
   return {
     path: data.path,
-    url: urlData.publicUrl,
+    url: urlData.signedUrl,
     size: file.size
   }
 }

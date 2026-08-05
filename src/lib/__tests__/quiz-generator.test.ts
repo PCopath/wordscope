@@ -15,10 +15,12 @@ describe('Quiz Generator', () => {
       firstDefinition: 'The occurrence of events by chance',
       quizBookSentence: 'It was pure serendipity that we met.',
       occurrenceCount: 5,
-      createdAt: new Date().toISOString(),
+      savedAt: new Date().toISOString(),
       word: {
         id: 'word1',
         word: 'serendipity',
+        sourceLanguageCode: 'en',
+        targetLanguageCode: 'tr',
         translation: 'tesadüf',
         allDefinitions: [
           {
@@ -40,10 +42,12 @@ describe('Quiz Generator', () => {
       firstDefinition: 'Lasting for a very short time',
       quizBookSentence: 'The beauty of flowers is ephemeral.',
       occurrenceCount: 3,
-      createdAt: new Date().toISOString(),
+      savedAt: new Date().toISOString(),
       word: {
         id: 'word2',
         word: 'ephemeral',
+        sourceLanguageCode: 'en',
+        targetLanguageCode: 'tr',
         translation: 'geçici',
         allDefinitions: [
           {
@@ -65,10 +69,12 @@ describe('Quiz Generator', () => {
       firstDefinition: 'Present everywhere',
       quizBookSentence: 'Smartphones are ubiquitous in modern society.',
       occurrenceCount: 7,
-      createdAt: new Date().toISOString(),
+      savedAt: new Date().toISOString(),
       word: {
         id: 'word3',
         word: 'ubiquitous',
+        sourceLanguageCode: 'en',
+        targetLanguageCode: 'tr',
         translation: 'her yerde bulunan',
         allDefinitions: [
           {
@@ -90,10 +96,12 @@ describe('Quiz Generator', () => {
       firstDefinition: 'A feeling of sadness',
       quizBookSentence: 'A deep melancholy came over him.',
       occurrenceCount: 2,
-      createdAt: new Date().toISOString(),
+      savedAt: new Date().toISOString(),
       word: {
         id: 'word4',
         word: 'melancholy',
+        sourceLanguageCode: 'en',
+        targetLanguageCode: 'tr',
         translation: 'hüzün',
         allDefinitions: [
           {
@@ -110,6 +118,7 @@ describe('Quiz Generator', () => {
     questionCount: 4,
     questionTypes: ['translation', 'definition', 'usage'],
     selectedBooks: ['all'],
+    difficulty: 'medium',
   };
 
   describe('generateQuiz', () => {
