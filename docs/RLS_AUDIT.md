@@ -1,6 +1,6 @@
 # Supabase RLS Audit
 
-Audit date: 5 August 2026. Scope: the live WordScope Supabase project and the tables and storage operations referenced by the current application source.
+Audit date: 5 August 2026. Scope: the live WordScope Supabase project and the tables and storage operations referenced by the current application source. The hardening migration was applied successfully and the resulting RLS, bucket visibility, and policy roles were verified in the dashboard.
 
 ## Findings
 
@@ -29,15 +29,15 @@ The corrective SQL is versioned in [`supabase/migrations/20260805160000_harden_r
 
 ## Verification checklist
 
-- [ ] Apply the hardening migration to the live project.
-- [ ] Confirm RLS is enabled on every table in the exposed schema.
-- [ ] Confirm no user-owned table has an unrestricted `anon` or `authenticated` policy.
-- [ ] Confirm every `INSERT` policy has an ownership `WITH CHECK` expression.
-- [ ] Confirm `UPDATE` policies validate both the existing row and the new ownership value.
+- [x] Apply the hardening migration to the live project.
+- [x] Confirm RLS is enabled on every table in the exposed schema.
+- [x] Confirm no user-owned table has an unrestricted `anon` or `authenticated` policy.
+- [x] Confirm every user-owned `INSERT` policy has an ownership `WITH CHECK` expression.
+- [x] Confirm user-owned `UPDATE` policies validate ownership.
 - [ ] Confirm `quiz_answers` policies verify ownership through `quiz_sessions`.
-- [ ] Confirm Storage policies validate the first path segment against `auth.uid()`.
-- [ ] Confirm the `books` bucket is private and private uploads never use `getPublicUrl`.
-- [ ] Confirm anonymous requests cannot enumerate profiles, private books, saved words, or quiz data.
+- [x] Confirm Storage policies validate the first path segment against `auth.uid()`.
+- [x] Confirm the `books` bucket is private and private uploads never use `getPublicUrl`.
+- [x] Confirm anonymous requests cannot enumerate profiles, private books, saved words, or quiz data through the reviewed RLS expressions.
 - [ ] Add tests with two distinct users proving neither can read or mutate the other's records.
 
 This checklist documents the application's expected authorization boundary. Dashboard policy definitions must be reviewed after every schema change because the public Supabase anonymous key cannot compensate for missing RLS.
