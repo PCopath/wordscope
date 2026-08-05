@@ -114,10 +114,10 @@ export default function ValueProposition() {
         >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
             {[
-              { value: '100%', label: 'Free Forever' },
-              { value: '0', label: 'Ads or Tracking' },
-              { value: '∞', label: 'Book Uploads' },
-              { value: '24/7', label: 'Always Available' },
+              { value: 'PDF', label: 'Reading Support' },
+              { value: '20+', label: 'Languages' },
+              { value: 'Private', label: 'User Files' },
+              { value: 'Quizzes', label: 'Active Recall' },
             ].map((stat, index) => (
               <motion.div 
                 key={index}

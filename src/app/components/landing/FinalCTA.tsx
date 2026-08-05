@@ -83,9 +83,9 @@ export default function FinalCTA() {
           >
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl mx-auto">
               {[
-                { label: 'No Credit Card' },
-                { label: 'Free Forever' },
-                { label: 'Start Immediately' },
+                { label: 'Private Workspace' },
+                { label: 'Contextual Learning' },
+                { label: 'Active Recall' },
               ].map((item, index) => (
                 <motion.div 
                   key={index}
@@ -124,7 +124,7 @@ export default function FinalCTA() {
             </div>
           </motion.div>
 
-          {/* Large Number Stat */}
+          {/* Product promise */}
           <motion.div 
             className="pt-24"
             initial="hidden"
@@ -135,10 +135,10 @@ export default function FinalCTA() {
           >
             <div className="inline-block border-4 border-accent px-12 py-8">
               <div className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-black text-accent leading-none">
-                100%
+                READ
               </div>
               <div className="swiss-label text-white mt-4">
-                Satisfaction Guaranteed
+                Learn in Context
               </div>
             </div>
           </motion.div>

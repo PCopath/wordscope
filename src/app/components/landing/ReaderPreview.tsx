@@ -76,7 +76,7 @@ export default function ReaderPreview() {
               <Check className="w-3 h-3 text-white" />
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="swiss-label text-black font-bold text-xs">245</span>
+              <span className="swiss-label text-black font-bold text-xs">Demo</span>
               <span className="swiss-label text-black/60 text-xs">Words</span>
               <span className="swiss-label text-black/60 text-xs">Saved</span>
             </div>
