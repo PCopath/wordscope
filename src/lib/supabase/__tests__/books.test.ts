@@ -462,6 +462,34 @@ describe('Books Module', () => {
       expect(result).toEqual(bookWithPDF);
     });
 
+    it('should create a signed URL for a curated default book', async () => {
+      const { getBookPDFUrl } = jest.mocked(storageModule);
+      const defaultBookWithPDF = {
+        ...mockDefaultBook,
+        pdf_storage_path: 'curated/invisible-man.pdf',
+      };
+
+      const queryChain = {
+        select: jest.fn().mockReturnThis(),
+        or: jest.fn().mockReturnThis(),
+        order: jest.fn().mockResolvedValue({
+          data: [defaultBookWithPDF],
+          error: null,
+        }),
+      };
+
+      mockSupabaseClient.from.mockReturnValue(queryChain);
+      getBookPDFUrl.mockResolvedValue({
+        url: 'https://example.supabase.co/storage/v1/object/sign/books/curated/invisible-man.pdf',
+        expiresAt: new Date(Date.now() + 3600 * 1000).toISOString(),
+      });
+
+      const result = await getBookWithSignedUrl(defaultBookWithPDF.id, mockUserId);
+
+      expect(getBookPDFUrl).toHaveBeenCalledWith(defaultBookWithPDF.pdf_storage_path);
+      expect(result?.pdf_url).toContain('/object/sign/books/curated/invisible-man.pdf');
+    });
+
     it('should return book without signed URL when userId is empty', async () => {
       const queryChain = {
         select: jest.fn().mockReturnThis(),
