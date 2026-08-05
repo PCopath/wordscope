@@ -34,7 +34,7 @@ The corrective SQL is versioned in [`supabase/migrations/20260805160000_harden_r
 - [x] Confirm no user-owned table has an unrestricted `anon` or `authenticated` policy.
 - [x] Confirm every user-owned `INSERT` policy has an ownership `WITH CHECK` expression.
 - [x] Confirm user-owned `UPDATE` policies validate ownership.
-- [ ] Confirm `quiz_answers` policies verify ownership through `quiz_sessions`.
+- [x] Confirm `quiz_answers` policies verify ownership through `quiz_sessions`.
 - [x] Confirm Storage policies validate the first path segment against `auth.uid()`.
 - [x] Confirm the `books` bucket is private and private uploads never use `getPublicUrl`.
 - [x] Confirm anonymous requests cannot enumerate profiles, private books, saved words, or quiz data through the reviewed RLS expressions.
