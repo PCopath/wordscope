@@ -1,6 +1,19 @@
 # Supabase RLS Audit
 
-Audit scope: the tables and storage operations referenced by the current application source.
+Audit date: 5 August 2026. Scope: the live WordScope Supabase project and the tables and storage operations referenced by the current application source.
+
+## Findings
+
+| Severity | Finding | Remediation |
+| --- | --- | --- |
+| Critical | `saved_words` had ownership policies but RLS was disabled, so the policies were not enforced | Enable RLS |
+| Critical | The `books` bucket was public and had a public read policy | Make the bucket private and require owner-scoped signed URLs |
+| Critical | The storage insert policy checked only `bucket_id`, so it did not enforce an authenticated owner path | Restrict insert, select, update, and delete to `auth.uid()` as the first path segment |
+| High | `words` and unused `word_sentences` tables had RLS disabled and no policies | Enable RLS; permit only the minimum operations needed by signed-in users |
+| Pass | RLS was enabled on `profiles`, `books`, `quiz_sessions`, and `quiz_answers` | Keep policies under migration control and test cross-user isolation |
+| Pass | Sampled ownership policies used `auth.uid()` and book reads allowed only the owner or curated rows with a null owner | Retest after schema changes |
+
+The corrective SQL is versioned in [`supabase/migrations/20260805160000_harden_rls.sql`](../supabase/migrations/20260805160000_harden_rls.sql).
 
 ## Required policy model
 
@@ -16,14 +29,15 @@ Audit scope: the tables and storage operations referenced by the current applica
 
 ## Verification checklist
 
-- [ ] RLS is enabled on every table in the exposed schema.
-- [ ] No user-owned table has an unrestricted `anon` or `authenticated` policy.
-- [ ] Every `INSERT` policy has an ownership `WITH CHECK` expression.
-- [ ] `UPDATE` policies validate both the existing row and the new ownership value.
-- [ ] `quiz_answers` policies verify ownership through `quiz_sessions`.
-- [ ] Storage policies validate the first path segment against `auth.uid()`.
-- [ ] The `books` bucket is private; private uploads are never exposed through `getPublicUrl`.
-- [ ] Anonymous requests cannot enumerate profiles, private books, saved words, or quiz data.
-- [ ] Tests cover two distinct users and prove that neither can read or mutate the other's records.
+- [ ] Apply the hardening migration to the live project.
+- [ ] Confirm RLS is enabled on every table in the exposed schema.
+- [ ] Confirm no user-owned table has an unrestricted `anon` or `authenticated` policy.
+- [ ] Confirm every `INSERT` policy has an ownership `WITH CHECK` expression.
+- [ ] Confirm `UPDATE` policies validate both the existing row and the new ownership value.
+- [ ] Confirm `quiz_answers` policies verify ownership through `quiz_sessions`.
+- [ ] Confirm Storage policies validate the first path segment against `auth.uid()`.
+- [ ] Confirm the `books` bucket is private and private uploads never use `getPublicUrl`.
+- [ ] Confirm anonymous requests cannot enumerate profiles, private books, saved words, or quiz data.
+- [ ] Add tests with two distinct users proving neither can read or mutate the other's records.
 
 This checklist documents the application's expected authorization boundary. Dashboard policy definitions must be reviewed after every schema change because the public Supabase anonymous key cannot compensate for missing RLS.
