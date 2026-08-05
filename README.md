@@ -18,7 +18,7 @@ An AI-assisted reading workspace for learning vocabulary from real books and PDF
 
 ## Tech stack
 
-- Next.js 15, React 19, TypeScript, and Tailwind CSS
+- Next.js 16, React 19, TypeScript, and Tailwind CSS
 - Supabase Auth, Postgres, and Storage
 - Google Gemini, Google Translate, and dictionary APIs behind server routes
 - Jest and Testing Library
