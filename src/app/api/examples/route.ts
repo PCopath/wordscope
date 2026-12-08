@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { word, count, sourceLang, targetLang, preferredModel } = validationResult.data;
+    const { word, count, sourceLang, targetLang } = validationResult.data;
 
     // Set timeout for the entire operation (30 seconds)
     const controller = new AbortController();
@@ -62,28 +62,14 @@ export async function POST(request: NextRequest) {
     try {
       let examples: string[] = [];
 
-      // Try preferred model first
-      if (preferredModel === 'deepseek') {
-        examples = await generateWithDeepSeek(word, count, sourceLang, targetLang);
-      } else if (preferredModel === 'gemini') {
+      // DeepSeek / Hugging Face is currently unavailable — route all requests through Gemini
+      try {
         examples = await generateWithGemini(word, count, sourceLang, targetLang);
-      } else {
-        // Auto: Try Gemini (fastest & lowest-cost) -> DeepSeek -> Other HF models
-        try {
-          examples = await generateWithGemini(word, count, sourceLang, targetLang);
-        } catch (geminiError) {
-          logger.warn('[API] Gemini example generation failed, falling back to DeepSeek', {
-            error: geminiError instanceof Error ? geminiError.message : String(geminiError),
-          });
-          try {
-            examples = await generateWithDeepSeek(word, count, sourceLang, targetLang);
-          } catch (deepseekError) {
-            logger.warn('[API] DeepSeek example generation failed, falling back to other HF models', {
-              error: deepseekError instanceof Error ? deepseekError.message : String(deepseekError),
-            });
-            examples = await generateWithOtherHFModels(word, count, sourceLang, targetLang);
-          }
-        }
+      } catch (geminiError) {
+        logger.warn('[API] Gemini example generation failed, returning fallback examples', {
+          error: geminiError instanceof Error ? geminiError.message : String(geminiError),
+        });
+        examples = getFallbackExamples(word, sourceLang);
       }
 
       clearTimeout(timeoutId);
@@ -111,71 +97,6 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
-
-const HF_CHAT_COMPLETIONS_URL = 'https://router.huggingface.co/v1/chat/completions';
-
-async function callHuggingFaceChatCompletion(
-  apiKey: string,
-  model: string,
-  messages: { role: 'system' | 'user'; content: string }[]
-): Promise<string | undefined> {
-  const response = await fetch(HF_CHAT_COMPLETIONS_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model,
-      messages,
-      max_tokens: 200,
-      temperature: 0.7,
-    }),
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => '');
-    throw new Error(`Hugging Face router error (${response.status}): ${errorText.slice(0, 300)}`);
-  }
-
-  const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-
-  return data.choices?.[0]?.message?.content;
-}
-
-// Generate examples with DeepSeek
-async function generateWithDeepSeek(
-  word: string,
-  count: number,
-  sourceLang: string,
-  targetLang: string
-): Promise<string[]> {
-  const apiKey = process.env.HUGGINGFACE_API_KEY;
-
-  if (!apiKey) {
-    throw new Error('Hugging Face API key not configured');
-  }
-
-  const model = 'deepseek-ai/DeepSeek-V3-0324';
-  const generatedText = await callHuggingFaceChatCompletion(apiKey, model, [
-    {
-      role: 'system',
-      content: `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang} dilinde yaz. Sadece cümleleri ver, başka açıklama yapma.`,
-    },
-    {
-      role: 'user',
-      content: `"${word}" kelimesi için ${count} adet örnek cümle oluştur.`,
-    },
-  ]);
-
-  if (!generatedText) {
-    throw new Error('No content generated');
-  }
-
-  return await processGeneratedText(generatedText, word, count, sourceLang, targetLang);
 }
 
 // Generate examples with Gemini
@@ -212,49 +133,6 @@ async function generateWithGemini(
   }
 
   return await processGeneratedText(generatedText, word, count, sourceLang, targetLang);
-}
-
-// Generate examples with other HF models
-async function generateWithOtherHFModels(
-  word: string,
-  count: number,
-  sourceLang: string,
-  targetLang: string
-): Promise<string[]> {
-  const apiKey = process.env.HUGGINGFACE_API_KEY;
-
-  if (!apiKey) {
-    throw new Error('Hugging Face API key not configured');
-  }
-
-  const models = ['meta-llama/Llama-3.1-8B-Instruct', 'Qwen/Qwen3.5-9B'];
-
-  for (const model of models) {
-    try {
-      const generatedText = await callHuggingFaceChatCompletion(apiKey, model, [
-        {
-          role: 'system',
-          content: `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang} dilinde yaz. Sadece cümleleri ver, başka açıklama yapma.`,
-        },
-        {
-          role: 'user',
-          content: `"${word}" kelimesi için ${count} adet örnek cümle oluştur.`,
-        },
-      ]);
-
-      if (generatedText) {
-        const examples = await processGeneratedText(generatedText, word, count, sourceLang, targetLang);
-        if (examples.length > 0) {
-          return examples;
-        }
-      }
-    } catch {
-      continue; // Try next model
-    }
-  }
-
-  // All models failed, return fallback
-  return getFallbackExamples(word, sourceLang);
 }
 
 // Process generated text into examples

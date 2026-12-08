@@ -36,8 +36,8 @@ export async function generateExamples(
   // Get user preference from localStorage if not provided
   if (!preferredModel && typeof window !== 'undefined') {
     const savedModel = localStorage.getItem('preferredModel');
-    if (savedModel && ['deepseek', 'gemini', 'auto'].includes(savedModel)) {
-      preferredModel = savedModel as 'deepseek' | 'gemini' | 'auto';
+    if (savedModel && ['gemini', 'auto'].includes(savedModel)) {
+      preferredModel = savedModel as 'gemini' | 'auto';
     }
   }
 
