@@ -69,13 +69,19 @@ export async function POST(request: NextRequest) {
       } else if (preferredModel === 'gemini') {
         examples = await generateWithGemini(word, count, sourceLang, targetLang);
       } else {
-        // Auto: Try DeepSeek -> Gemini -> Other HF models
+        // Auto: Try Gemini (fastest & lowest-cost) -> DeepSeek -> Other HF models
         try {
-          examples = await generateWithDeepSeek(word, count, sourceLang, targetLang);
-        } catch {
+          examples = await generateWithGemini(word, count, sourceLang, targetLang);
+        } catch (geminiError) {
+          logger.warn('[API] Gemini example generation failed, falling back to DeepSeek', {
+            error: geminiError instanceof Error ? geminiError.message : String(geminiError),
+          });
           try {
-            examples = await generateWithGemini(word, count, sourceLang, targetLang);
-          } catch {
+            examples = await generateWithDeepSeek(word, count, sourceLang, targetLang);
+          } catch (deepseekError) {
+            logger.warn('[API] DeepSeek example generation failed, falling back to other HF models', {
+              error: deepseekError instanceof Error ? deepseekError.message : String(deepseekError),
+            });
             examples = await generateWithOtherHFModels(word, count, sourceLang, targetLang);
           }
         }
@@ -163,7 +169,13 @@ async function generateWithGemini(
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = genAI.getGenerativeModel({
+    model: 'gemini-3.1-flash-lite',
+    generationConfig: {
+      maxOutputTokens: 250,
+      temperature: 0.7,
+    },
+  });
 
   const langName = LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang;
   const prompt = `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. "${word}" kelimesi için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${langName} dilinde yaz. Sadece cümleleri numaralandırarak ver (1. 2. 3. gibi), başka açıklama yapma.`;
