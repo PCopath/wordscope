@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { InferenceClient } from '@huggingface/inference';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import {
   checkRateLimit,
@@ -114,6 +113,39 @@ export async function POST(request: NextRequest) {
   }
 }
 
+const HF_CHAT_COMPLETIONS_URL = 'https://router.huggingface.co/v1/chat/completions';
+
+async function callHuggingFaceChatCompletion(
+  apiKey: string,
+  model: string,
+  messages: { role: 'system' | 'user'; content: string }[]
+): Promise<string | undefined> {
+  const response = await fetch(HF_CHAT_COMPLETIONS_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model,
+      messages,
+      max_tokens: 200,
+      temperature: 0.7,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => '');
+    throw new Error(`Hugging Face router error (${response.status}): ${errorText.slice(0, 300)}`);
+  }
+
+  const data = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+
+  return data.choices?.[0]?.message?.content;
+}
+
 // Generate examples with DeepSeek
 async function generateWithDeepSeek(
   word: string,
@@ -127,26 +159,17 @@ async function generateWithDeepSeek(
     throw new Error('Hugging Face API key not configured');
   }
 
-  const client = new InferenceClient(apiKey);
   const model = 'deepseek-ai/DeepSeek-V3-0324';
-
-  const chatCompletion = await client.chatCompletion({
-    model: model,
-    messages: [
-      {
-        role: 'system',
-        content: `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang} dilinde yaz. Sadece cümleleri ver, başka açıklama yapma.`,
-      },
-      {
-        role: 'user',
-        content: `"${word}" kelimesi için ${count} adet örnek cümle oluştur.`,
-      },
-    ],
-    max_tokens: 200,
-    temperature: 0.7,
-  });
-
-  const generatedText = chatCompletion.choices[0]?.message?.content;
+  const generatedText = await callHuggingFaceChatCompletion(apiKey, model, [
+    {
+      role: 'system',
+      content: `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang} dilinde yaz. Sadece cümleleri ver, başka açıklama yapma.`,
+    },
+    {
+      role: 'user',
+      content: `"${word}" kelimesi için ${count} adet örnek cümle oluştur.`,
+    },
+  ]);
 
   if (!generatedText) {
     throw new Error('No content generated');
@@ -204,28 +227,20 @@ async function generateWithOtherHFModels(
     throw new Error('Hugging Face API key not configured');
   }
 
-  const client = new InferenceClient(apiKey);
-  const models = ['microsoft/DialoGPT-medium', 'gpt2', 'distilgpt2'];
+  const models = ['meta-llama/Llama-3.1-8B-Instruct', 'Qwen/Qwen3.5-9B'];
 
   for (const model of models) {
     try {
-      const chatCompletion = await client.chatCompletion({
-        model: model,
-        messages: [
-          {
-            role: 'system',
-            content: `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang} dilinde yaz. Sadece cümleleri ver, başka açıklama yapma.`,
-          },
-          {
-            role: 'user',
-            content: `"${word}" kelimesi için ${count} adet örnek cümle oluştur.`,
-          },
-        ],
-        max_tokens: 200,
-        temperature: 0.7,
-      });
-
-      const generatedText = chatCompletion.choices[0]?.message?.content;
+      const generatedText = await callHuggingFaceChatCompletion(apiKey, model, [
+        {
+          role: 'system',
+          content: `Sen bir ${LANGUAGE_DETAILS[sourceLang]?.name || sourceLang} öğretmenisin. Verilen kelime için ${count} adet farklı anlamda örnek cümle oluştur. Cümleler günlük hayatta kullanılan, anlaşılır ve eğitici olsun. Cümleleri ${LANGUAGE_DETAILS[sourceLang]?.nativeName || sourceLang} dilinde yaz. Sadece cümleleri ver, başka açıklama yapma.`,
+        },
+        {
+          role: 'user',
+          content: `"${word}" kelimesi için ${count} adet örnek cümle oluştur.`,
+        },
+      ]);
 
       if (generatedText) {
         const examples = await processGeneratedText(generatedText, word, count, sourceLang, targetLang);
