@@ -15,7 +15,6 @@ export default function LandingFooter() {
       { label: 'FAQ', href: '/faq' },
     ],
     resources: [
-      { label: 'Avrupa Portekizcesi · A2', href: '/portekizce-a2.html' },
       { label: 'Blog', href: '#' },
       { label: 'Documentation', href: '#' },
       { label: 'Support', href: '#' },
